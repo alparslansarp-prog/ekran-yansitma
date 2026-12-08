@@ -1,0 +1,145 @@
+# Ekran Yansıtma Protokolü — Taslak v0.1
+
+Durum: **TASLAK** (9 Aralık 2026). Henüz hiçbir kısmı kodlanmadı veya test edilmedi.
+Bu belge gönderici (`android-sender`) ile alıcının (`tv-receiver`) nasıl konuştuğunu tanımlar.
+Değişiklikler önce burada yapılır, sonra koda yansıtılır.
+
+## 1. Genel bakış
+
+```
+Gönderici (telefon/tablet)                     Alıcı (TV / tablet)
+        |  1. Keşif: mDNS _ekranyansit._tcp  <-------- yayınlar
+        |  2. Kontrol bağlantısı (TLS 1.3) ----------> eşleşme + oturum ayarları
+        |  3. Medya bağlantısı  (TLS 1.3) ----------> H.264 görüntü + AAC ses
+```
+
+- İki cihaz aynı yerel ağda olmalı. Arada sunucu yok; görüntü internete çıkmaz.
+- Tüm bağlantılar TLS 1.3 ile şifreli. Eşleşmemiş bir göndericiden hiçbir medya kabul edilmez.
+- Tüm çok baytlı sayılar **big-endian** (ağ bayt sırası).
+- Protokol sürümü: `1`. Sürümler uyuşmazsa bağlantı `error` ile kapatılır.
+
+## 2. Keşif (mDNS / DNS-SD)
+
+Alıcı, Android `NsdManager` ile şu servisi yayınlar:
+
+| Alan | Değer |
+|---|---|
+| Servis tipi | `_ekranyansit._tcp` |
+| Servis adı | Kullanıcının göreceği cihaz adı, örn. `Salon TV` |
+| Port | Alıcının dinlediği TCP portu (sabit değil, sistem verir) |
+| TXT `v` | Protokol sürümü, örn. `1` |
+| TXT `id` | Alıcının kalıcı kimliği (UUID, ilk açılışta üretilir) |
+
+Keşif yalnızca "kim var" bilgisini verir; güven kurmaz. Güven eşleşmeyle kurulur (bölüm 3).
+
+## 3. Kimlik ve eşleşme
+
+### 3.1 Cihaz kimliği
+Her cihaz ilk açılışta bir **ECDSA P-256 anahtar çifti** ve kendinden imzalı sertifika üretir,
+özel anahtarı Android Keystore'da saklar. Cihazın parmak izi = sertifikanın SHA-256 özeti.
+
+### 3.2 QR ile eşleşme (birincil yol)
+Alıcı ekranında bir QR gösterilir. İçeriği:
+
+```
+ekranyansit://pair?v=1&id=<alıcı-id>&h=<ip>&p=<port>&fp=<alıcı-parmak-izi>&k=<tek-kullanımlık-anahtar>
+```
+
+- `k`: 32 baytlık rastgele değer (base64url). **Tek kullanımlık**, 5 dakika geçerli.
+- Gönderici QR'ı okur, alıcıya bağlanır ve TLS sertifikasının parmak izinin `fp` ile aynı olduğunu
+  doğrular (sahte alıcıya karşı koruma).
+- Gönderici `pair_request` içinde `k` değerinden türetilen kanıtı gönderir (bkz. 5.2).
+- Başarılı olursa iki taraf da birbirinin parmak izini "eşleşmiş cihazlar" listesine kaydeder (Room).
+
+### 3.3 PIN ile eşleşme (yedek yol — kamera yoksa)
+Alıcı 6 haneli PIN gösterir, kullanıcı göndericiye yazar.
+
+> **Güvenlik notu:** 6 haneli PIN yalnızca 1.000.000 olasılık demektir. PIN'i doğrudan göndermek
+> veya özetini göndermek, araya giren birinin PIN'i çevrimdışı tahmin etmesine izin verir.
+> Bu yüzden PIN yolu bir **PAKE** (parola ile doğrulanmış anahtar değişimi, örn. SPAKE2) ile
+> yapılmalıdır. Hangi kütüphanenin kullanılacağı açık soru (bölüm 8).
+> Ek olarak: PIN başına en fazla 3 deneme, sonra yeni PIN.
+
+### 3.4 Sonraki bağlantılar
+Eşleşmiş cihazlar karşılıklı TLS (mTLS) ile bağlanır; her iki taraf da karşının parmak izini
+kayıtlı listede arar. Listede yoksa bağlantı reddedilir.
+
+## 4. Bağlantılar
+
+Alıcı tek bir TCP portunda dinler. Her yeni TLS bağlantısının ilk mesajı `hello`'dur ve bağlantının
+rolünü (`control` veya `media`) belirtir.
+
+| Bağlantı | Ne taşır | Biçim |
+|---|---|---|
+| Kontrol | Eşleşme, oturum ayarları, ping, anahtar kare isteği | Uzunluk önekli JSON (bölüm 5) |
+| Medya | Görüntü ve ses paketleri | İkili çerçeveler (bölüm 6) |
+
+Kontrol ve medyanın ayrı bağlantılarda olmasının nedeni: büyük bir görüntü karesi gönderilirken
+"dur" veya "anahtar kare gönder" gibi komutların beklememesi.
+
+## 5. Kontrol kanalı
+
+### 5.1 Çerçeve biçimi
+```
+[uzunluk: u32][JSON gövdesi: UTF-8, `uzunluk` bayt]
+```
+En fazla 64 KiB. Her mesajda `"t"` (tip) alanı bulunur.
+
+### 5.2 Mesajlar
+
+| `t` | Yön | Alanlar | Açıklama |
+|---|---|---|---|
+| `hello` | G→A | `v`, `role`, `deviceName`, `session` (medya için) | İlk mesaj |
+| `hello_ack` | A→G | `v`, `paired` (bool) | Eşleşmiş mi? |
+| `pair_request` | G→A | `method` (`qr`/`pin`), `proof` | `proof` = HMAC-SHA256(k, gönderici parmak izi) (QR yolu) |
+| `pair_result` | A→G | `ok`, `reason` | |
+| `start` | G→A | `width`, `height`, `fps`, `bitrate`, `audio` (bool) | Oturum başlat; A yanıtında `session` token döner |
+| `start_ack` | A→G | `session` | Medya bağlantısı bu token ile açılır |
+| `stop` | iki yön | `reason` | Oturumu kapat |
+| `keyframe` | A→G | — | Alıcı kod çözmeyi kaybetti, anahtar kare iste |
+| `ping` / `pong` | iki yön | `id`, `t0` (gönderenin saati, µs) | Gidiş-dönüş süresi ve saat farkı ölçümü |
+| `bitrate` | G→A | `bitrate` | Bilgi amaçlı; ağ kötüleşince düşürüldü |
+| `error` | iki yön | `code`, `message` | Ardından bağlantı kapanır |
+
+## 6. Medya kanalı
+
+### 6.1 Çerçeve başlığı (16 bayt)
+```
+[tip: u8][bayraklar: u8][ayrılmış: u16][pts: i64, µs][uzunluk: u32][veri: `uzunluk` bayt]
+```
+
+| `tip` | Anlam | Veri |
+|---|---|---|
+| 1 | Görüntü yapılandırması | H.264 SPS + PPS (Annex-B) |
+| 2 | Görüntü karesi | H.264 erişim birimi (Annex-B) |
+| 3 | Ses yapılandırması | AAC AudioSpecificConfig |
+| 4 | Ses karesi | Ham AAC karesi (ADTS başlığı yok) |
+
+- Bayrak bit 0: anahtar kare (yalnızca tip 2).
+- `pts`: göndericinin monotonik saatinde yakalama anı (µs). Gecikme ölçümünde kullanılır.
+- Tek çerçeve en fazla 8 MiB; aşılırsa bağlantı hatalı sayılır ve kapanır.
+- Ayrılmış alan `0` gönderilir, alıcı yok sayar (ileride kullanım için).
+
+### 6.2 Akış kuralları
+- Gönderici önce tip 1 (ve ses açıksa tip 3), sonra ilk anahtar kareyi gönderir.
+- Çözünürlük değişirse (ör. ekran döndü) yeni tip 1 + anahtar kare gönderilir.
+- Alıcı yapılandırma gelmeden gelen kareleri atar.
+
+## 7. Gecikme ölçümü (FAZ 3 kapısı için)
+
+"Düşük gecikme" iddiası ancak ölçümle yapılır. Yöntem:
+1. Kontrol kanalında `ping`/`pong` ile gidiş-dönüş süresi (RTT) ve iki cihaz saatleri arasındaki
+   fark tahmin edilir (NTP'ye benzer: fark ≈ ((t1−t0)+(t2−t3))/2).
+2. Alıcı her kareyi ekrana verdiği anda `pts`'yi kendi saatine çevirir; fark = uçtan uca gecikme.
+3. Sonuçlar `docs/test-sonuclari/` altına cihaz adı, ağ koşulu ve dağılımla (medyan, p95) yazılır.
+
+Bu yöntem kodlama + ağ + çözme süresini ölçer; ekranın kendi gecikmesini ölçmez. Gerektiğinde
+kamera ile "ekrandan ekrana" ölçümle doğrulanır.
+
+## 8. Açık sorular
+
+1. PIN yolu için PAKE kütüphanesi (SPAKE2 vb.) — seçilmedi.
+2. TLS 1.3 + kendinden imzalı sertifika + parmak izi doğrulaması için Android'de özel
+   `TrustManager` gerekecek; FAZ 3'te prototiplenecek.
+3. Ses/görüntü senkronu: başlangıçta yalnızca `pts` ile; kayma ölçülürse ayar eklenecek.
+4. Zayıf Wi-Fi'de TCP yetersiz kalırsa UDP/RTP'ye geçiş (CLAUDE.md'deki karar) — FAZ 8 testleri.
