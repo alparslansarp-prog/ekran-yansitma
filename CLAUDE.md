@@ -1,0 +1,80 @@
+# Ekran Yansıtma Uygulaması – Proje Talimatları
+
+Bu dosya Claude Code için kalıcı proje hafızasıdır. Her oturumun başında oku ve kurallara uy.
+
+## Ürün
+
+Ticari ekran yansıtma uygulaması (rakipler: LetsView, 1001TVs). Kullanıcı telefonunu birkaç adımda TV'ye bağlayabilmeli. Ürün ücretsiz + premium (abonelik ve ömür boyu satın alma) modelde olacak.
+
+- FAZ 1 fizibilite raporu: https://claude.ai/artifact/TVaLFB59J5Xg7ctMxdpP6Q
+- Proje sahibi: Alparslan. Yazılım geliştirme deneyimi sınırlı; her adımda yönlendirme istiyor. Türkçe yaz.
+
+## Verilen kararlar (8 Aralık 2026)
+
+- **MVP kapsamı:** Android telefon ve tabletten Android TV / Google TV'ye ekran + ses yansıtma. iPhone, iPad, AirPlay, Miracast, backend ilk etapta YOK.
+- **Geliştirme ortamı:** Yalnızca VS Code (Windows). Android Studio KURULMAYACAK. Android SDK komut satırı araçları (sdkmanager, avdmanager, emulator, adb), Gradle wrapper ve VS Code eklentileri kullanılacak.
+- **Test cihazları:** Windows PC, Android tablet, Android telefonlar. Android TV / Google TV cihazı henüz yok → alıcı uygulama tablette de çalışacak şekilde yazılacak; TV testleri önce Android TV emülatöründe yapılacak. FAZ 3 bitmeden gerçek bir Google TV cihazı gerekecek; bunu kullanıcıya hatırlat.
+- **Google Play:** Bireysel hesap (yayından önce 12 testçiyle 14 gün kapalı test zorunlu).
+
+## Mimari (MVP)
+
+İki uygulama, aynı Wi-Fi, arada sunucu yok, görüntü internete çıkmaz.
+
+- **Gönderici (Android telefon/tablet):** Kotlin, Jetpack Compose. MediaProjection ile ekran, AudioPlaybackCapture ile ses yakalama. MediaCodec donanım H.264 + AAC. Android 14+ için `mediaProjection` tipinde ön plan servisi.
+- **Alıcı (Android TV, tablette de çalışır):** Kotlin, Compose for TV. MediaCodec + SurfaceView, düşük gecikme modu (`KEY_LOW_LATENCY`, Android 11+). LEANBACK_LAUNCHER, 320x180 banner, D-pad gezinme, dokunmatik "gerekli değil".
+- **Keşif:** mDNS / DNS-SD (NsdManager). Servis tipi örn. `_ekranyansit._tcp`.
+- **Eşleştirme ve güvenlik:** TV ekranında QR + 6 haneli PIN. QR tek kullanımlık anahtar taşır. Oturum TLS 1.3 ile şifreli. Eşleşme olmadan hiçbir akış kabul edilmez.
+- **Aktarım:** TCP; uzunluk önekli H.264/AAC paketleri + ayrı JSON kontrol kanalı. Zayıf Wi-Fi testleri kötü çıkarsa ileride UDP/RTP.
+- **Yerel veri:** Room/SQLite (bağlantı geçmişi, eşleşmiş cihazlar). Analitik varsayılan kapalı.
+- **Hedef API:** Telefon uygulaması API 36 (Android 16), TV uygulaması en az API 34.
+- Gecikme hedefi 150 ms altı — bu bir HEDEF; ölçülmeden "düşük gecikme" iddia etme.
+
+## Planlanan klasör yapısı (monorepo)
+
+```
+EkranYansitma/
+  CLAUDE.md
+  docs/            -> protokol belgesi, karar kayıtları, test sonuçları
+  protocol-spec/   -> ortak protokol tanımı (Kotlin modülü)
+  android-sender/  -> telefon/tablet gönderici uygulaması
+  tv-receiver/     -> Android TV alıcı uygulaması
+```
+
+Yapı FAZ 2'de kesinleşecek; değişiklik olursa bu dosyayı güncelle.
+
+## Geliştirme ortamı (9 Aralık 2026 itibarıyla kurulu)
+
+- Proje konumu: `C:\Projeler\EkranYansitma` (OneDrive dışında; Gradle derlemeleri OneDrive senkronuyla çakışmasın diye).
+- JDK 21 (Microsoft OpenJDK): `C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot`, kullanıcı düzeyinde `JAVA_HOME`.
+- Android SDK: `C:\Android\Sdk`, kullanıcı düzeyinde `ANDROID_HOME`. Kurulu: platform-tools 37.0.3, platforms/android-36, build-tools/36.1.0. Emülatör henüz yok.
+- `sdkmanager` artık yeni Android CLI'ye (`android.exe`) yönleniyor: paket adları `/` ile yazılır (`platforms/android-36`). Her komutta `--no-metrics` kullan.
+
+## Fazlar ve geçiş kapıları
+
+Bir faz kapısı geçilmeden sonraki faza geçme.
+
+1. Fizibilite — TAMAMLANDI
+2. Mimari ve ortam — **ŞU AN BURADAYIZ.** Kapı: protokol belgesi yazıldı, ortam kuruldu, boş bir uygulama tablette çalıştı.
+3. Uçtan uca prototip — Kapı: gerçek cihazda görüntü, gecikme ölçüldü.
+4. Android gönderici — Kapı: QR/PIN, ses, yeniden bağlanma çalışıyor.
+5. Android TV alıcı — Kapı: D-pad, TV kalite listesi geçti.
+6. iOS/iPadOS — ertelendi.
+7. Windows alıcı — Kapı: Android → Windows senaryosu geçti.
+8. Performans ve güvenlik — Kapı: zayıf Wi-Fi + 2 saatlik yayın testi.
+9. Arayüz ve medya aktarımı.
+10. Mağaza ve lansman.
+
+## Çalışma kuralları (proje sahibinin talimatları)
+
+- Bir anda çok fazla kod üretme. Önce ne yapacağını ve nedenini kısaca açıkla, sonra küçük bir adım uygula.
+- Her dosyanın hangi klasörde olduğunu ve görevini belirt.
+- Her adımın sonunda test et (derleme, birim testi veya cihazda çalıştırma) ve sonucu dürüstçe bildir.
+- Çalışan kodu bozmadan ilerle; her çalışan adımdan sonra anlamlı bir Git commit öner.
+- Hata olursa önce nedenini araştır, sonra çözüm üret.
+- Çalışmayan kodu başarılı gibi gösterme. Gerçek cihazda test edilmemiş özelliği test edilmiş gibi sunma; "emülatörde çalıştı" ile "tablette çalıştı" farkını açıkça yaz.
+- Yazılım indirmeden veya kurmadan önce (JDK, Android SDK, sistem imajı, VS Code eklentisi) ne indirileceğini, nereden ve yaklaşık boyutunu söyle ve onay al.
+- Sistem ayarlarını (ortam değişkenleri, PATH) değiştirmeden önce ne değişeceğini açıkla.
+- Yönetici (UAC) izni gerektirmeyen yolu tercih et: `winget install --scope user`, zip olarak gelen araçları (JDK, Android SDK komut satırı araçları) `%LOCALAPPDATA%` veya `C:\Android` gibi kullanıcının yazabildiği bir klasöre aç, ortam değişkenlerini yalnızca kullanıcı düzeyinde (`[Environment]::SetEnvironmentVariable(..., 'User')`) ayarla. Yönetici izni gerçekten kaçınılmazsa nedenini önceden söyle.
+- Her komutu tek tek onaya sunma yükünü azaltmak için benzer işleri tek bir komutta topla; ama silme, sistem ayarı değiştirme ve indirme işlemlerini her zaman açıkça söyle.
+- Temiz kod, modüler yapı, güvenlik ve sürdürülebilirlik ilkelerine uy.
+- DRM içeriği, FLAG_SECURE ekranlar ve ses yakalamayı kapatan uygulamalar yansıtılamaz; bunları özellik gibi vaat etme.
