@@ -42,12 +42,19 @@ EkranYansitma/
 
 Yapı FAZ 2'de kesinleşecek; değişiklik olursa bu dosyayı güncelle.
 
+- `android-sender` ve `tv-receiver` şu an iki ayrı Gradle projesi (her birinin kendi `gradlew`'ü var). `protocol-spec` modülü FAZ 3'te oluşturulup ikisine `includeBuild` ile bağlanacak.
+- Uygulama kimlikleri: `com.ekranyansitma.sender` (minSdk 29), `com.ekranyansitma.receiver` (minSdk 30). Play'e ilk yüklemeden önce değiştirilebilir, sonra değiştirilemez.
+- "TV uygulaması en az API 34" kararı hedef (targetSdk) olarak yorumlandı; minSdk 30 tutuldu ki alıcı Android 11+ tabletlerde de çalışsın.
+
 ## Geliştirme ortamı (9 Aralık 2026 itibarıyla kurulu)
 
 - Proje konumu: `C:\Projeler\EkranYansitma` (OneDrive dışında; Gradle derlemeleri OneDrive senkronuyla çakışmasın diye).
 - JDK 21 (Microsoft OpenJDK): `C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot`, kullanıcı düzeyinde `JAVA_HOME`.
 - Android SDK: `C:\Android\Sdk`, kullanıcı düzeyinde `ANDROID_HOME`. Kurulu: platform-tools 37.0.3, platforms/android-36, build-tools/36.1.0. Emülatör henüz yok.
 - `sdkmanager` artık yeni Android CLI'ye (`android.exe`) yönleniyor: paket adları `/` ile yazılır (`platforms/android-36`). Her komutta `--no-metrics` kullan.
+- Android CLI'nin `empty-activity` şablonu varsayılan olarak compileSdk 37 (henüz indirilemiyor) ve `jvmToolchain(17)` (ek JDK indirir) yazıyor; yeni projede ikisini de düzelt.
+- Gradle'daki "SDK XML version 4" uyarısı zararsız (Android CLI yeni biçimde yazıyor, AGP 9.0.1 eski biçimi biliyor).
+- VS Code eklentileri: JetBrains.kotlin-server (resmi, ön sürüm, ~1,1 GB), vscjava.vscode-gradle.
 
 ## Fazlar ve geçiş kapıları
 

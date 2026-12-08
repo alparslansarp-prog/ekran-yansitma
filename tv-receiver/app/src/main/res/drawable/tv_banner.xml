@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android TV ana ekran banner'i (320x180 dp). Gecici; FAZ 9'da gercek tasarimla degisecek. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <path
+        android:fillColor="#1E3A5F"
+        android:pathData="M0,0h320v180h-320z" />
+    <!-- Ekran cercevesi -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="6"
+        android:pathData="M110,50h100v62h-100z" />
+    <!-- Ayak -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M150,112h20v12h-20zM135,124h50v6h-50z" />
+    <!-- Yansitma oku -->
+    <path
+        android:fillColor="#4FC3F7"
+        android:pathData="M140,92l20,-24l20,24h-12v10h-16v-10z" />
+</vector>
