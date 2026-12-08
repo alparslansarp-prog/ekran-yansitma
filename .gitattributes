@@ -1,0 +1,8 @@
+* text=auto
+# Unix kabuk betikleri Linux/CI'da calisabilmesi icin LF kalmali
+gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.webp binary
+*.png binary
