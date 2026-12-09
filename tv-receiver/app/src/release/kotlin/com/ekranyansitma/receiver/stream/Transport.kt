@@ -2,14 +2,11 @@ package com.ekranyansitma.receiver.stream
 
 import android.content.Context
 
-/**
- * RELEASE derlemesindeki baglanti yontemi: henuz YOK.
- * Sifresiz TCP prototipi bilincli olarak yalnizca debug'da; guvenli (TLS) baglanti FAZ 4'te eklenecek.
- */
+/** RELEASE derlemesindeki baglanti: yalnizca TLS 1.3 ([SecureReceiver]). Sifresiz yol yoktur. */
 object Transport {
-  const val NAME = "Yok (güvenli bağlantı henüz yazılmadı)"
+  const val NAME = "TLS 1.3 (şifreli, parmak izi doğrulamalı)"
 
-  fun createReceiver(listener: StreamReceiver.Listener): StreamReceiver? = null
+  fun createReceiver(listener: StreamReceiver.Listener): StreamReceiver? = SecureReceiver.create(listener)
 
-  fun connectionHint(context: Context): String? = null
+  fun connectionHint(context: Context): String? = SecureReceiver.connectionHint(context)
 }

@@ -35,6 +35,11 @@ android {
     shaders = false
   }
 
+  testOptions {
+    // Yerel birim testlerinde android.util.Log gibi cagrilar hata yerine varsayilan deger dondursun
+    unitTests.isReturnDefaultValues = true
+  }
+
   packaging {
     resources {
       excludes += "/META-INF/{AL2.0,LGPL2.1}"

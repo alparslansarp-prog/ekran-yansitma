@@ -7,7 +7,7 @@ import com.ekranyansitma.protocol.MediaFrame
 /**
  * Gondericiden medya cercevelerini alan baglanti katmani.
  * Somut gerceklestirme derleme tipine gore `Transport` nesnesinden gelir
- * (debug: sifresiz TCP prototipi; release: henuz yok).
+ * (release: yalnizca TLS 1.3; debug: TLS 1.3 + olcum icin sifresiz TCP).
  */
 interface StreamReceiver {
   fun start()
