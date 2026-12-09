@@ -2,6 +2,8 @@ plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.kotlin.serialization)
+  // Release APK'da yalnizca-debug sinif kalmadigini her release derlemesinde dogrular (FAZ 4 adim 1)
+  id("ekranyansitma.release-apk-check")
 }
 
 android {

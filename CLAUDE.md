@@ -27,7 +27,7 @@ Ticari ekran yansıtma uygulaması (rakipler: LetsView, 1001TVs). Kullanıcı te
 - **Aktarım:** TCP; uzunluk önekli H.264/AAC paketleri + ayrı JSON kontrol kanalı. Zayıf Wi-Fi testleri kötü çıkarsa ileride UDP/RTP.
 - **Yerel veri (9 Aralık 2026 kararı):** DataStore — yalnızca gizli olmayan bilgiler (eşleşmiş cihaz adı, sertifika parmak izi, eşleşme tarihi, son bağlantı). Gizli anahtarlar yalnızca Android Keystore'da; QR anahtarı ve PIN diske yazılmaz. Bağlantı geçmişi en fazla 50 kayıt. Room kullanılmaz. Analitik varsayılan kapalı.
 - **QR (9 Aralık 2026 kararı):** ZXing + CameraX. Kamera izni yalnızca kullanıcı "QR tara"ya bastığında istenir; reddedilirse PIN ile bağlanma çalışmaya devam eder.
-- **Şifresiz bağlantı (9 Aralık 2026 kararı):** yalnızca debug derlemesinde, ölçüm için. Release APK'da debug bağlantı sınıflarının ve test sinyali ekranının bulunmadığını otomatik bir kontrol doğrular (FAZ 4 ilk adımı).
+- **Şifresiz bağlantı (9 Aralık 2026 kararı):** yalnızca debug derlemesinde, ölçüm için. Release APK'da debug bağlantı sınıflarının ve test sinyali ekranının bulunmadığını otomatik bir kontrol doğrular: `build-logic/` eklentisi, her `assembleRelease`'ten sonra ve `./gradlew check` içinde çalışır; yasak sınıf varsa derleme başarısız olur (FAZ 4 adım 1, docs/test-sonuclari/2026-12-09-faz4-adim1-release-kontrolu.md).
 - **Hedef API:** Telefon uygulaması API 36 (Android 16), TV uygulaması en az API 34.
 - Gecikme hedefi 150 ms altı — bu bir HEDEF; ölçülmeden "düşük gecikme" iddia etme.
 
@@ -70,7 +70,7 @@ Bir faz kapısı geçilmeden sonraki faza geçme.
    - **Protokol v1.0 yayımlandı:** `docs/protokol.md` bölüm 8'deki 4 açık sorunun her biri karara bağlandı ve belgeye işlendi: (1) PIN yolu için PAKE kütüphanesi, (2) TLS 1.3 + kendinden imzalı sertifika + parmak izi doğrulaması (özel TrustManager), (3) ses/görüntü senkronu yaklaşımı, (4) TCP yetersiz kalırsa UDP/RTP'ye geçiş ölçütü. Protokol v1.0 olmadan FAZ 3 kapanmaz.
    - **Ses kesintileri giderildi ve ses kulakla dinlenip proje sahibince onaylandı** (proje sahibinin 9 Aralık 2026 şartı). Ölçümde kesinti sayısının düşmesi tek başına yetmez.
    - Ses/görüntü senkron kararı (9 Aralık 2026, proje sahibi): iki mod — "Film" (ses-görüntü senkron, varsayılan) ve "Oyun / sunum" (en düşük görüntü gecikmesi).
-4. Android gönderici — **SIRADAKİ.** Kapsam, adımlar ve kapı kriterleri proje sahibine özetlenip onaylanmadan kod yazılmaz. Kapı (taslak): QR/PIN, ses, yeniden bağlanma çalışıyor. Ertelenen işler: `docs/yapilacaklar.md`.
+4. Android gönderici — **ŞU AN BURADAYIZ** (kapsam 9 Aralık 2026'da onaylandı: 9 adım, 8 kapı kriteri; adım 1 tamam). Kapı (taslak): QR/PIN, ses, yeniden bağlanma çalışıyor. Ertelenen işler: `docs/yapilacaklar.md`.
 5. Android TV alıcı — Kapı: D-pad, TV kalite listesi geçti.
 6. iOS/iPadOS — ertelendi.
 7. Windows alıcı — Kapı: Android → Windows senaryosu geçti.

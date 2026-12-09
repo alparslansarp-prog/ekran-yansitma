@@ -1,4 +1,6 @@
 pluginManagement {
+  // Ortak derleme eklentileri (release APK guvenlik kontrolu vb.)
+  includeBuild("../build-logic")
   repositories {
     google {
       content {
