@@ -23,6 +23,8 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
+import com.ekranyansitma.protocol.LatencyStats
+import com.ekranyansitma.protocol.MediaFrameType
 import com.ekranyansitma.sender.MainActivity
 import com.ekranyansitma.sender.R
 import com.ekranyansitma.sender.stream.StreamSender
@@ -41,6 +43,14 @@ class ScreenCaptureService : Service() {
   private var encoder: VideoEncoder? = null
   private var sender: StreamSender? = null
 
+  /**
+   * Yakalama ani (pts) ile kodlayici cikisi arasindaki sure. pts, VirtualDisplay karesinin
+   * System.nanoTime() tabanli zaman damgasidir; bu olcum hem kodlama suresini verir hem de
+   * pts'nin gercekten bu saatte oldugunu dogrular (deger makul degilse alicidaki gecikme hesabi da yanlistir).
+   */
+  private val encodeLatency = LatencyStats()
+  private var statsTicks = 0
+
   private val senderListener = object : StreamSender.Listener {
     override fun onStateChanged(state: StreamSender.State) = CaptureSession.updateLink(state)
 
@@ -54,6 +64,10 @@ class ScreenCaptureService : Service() {
       val s = CaptureSession.stats.snapshot()
       Log.i(TAG, "kare=${s.frames} anahtar=${s.keyframes} config=${s.configs} " +
         "fps=${"%.1f".format(s.averageFps)} bitrate=${"%.2f".format(s.averageBitrate / 1_000_000)} Mbit/sn")
+      if (++statsTicks % LATENCY_LOG_EVERY_S == 0) {
+        encodeLatency.summary()?.let { Log.i(TAG, "yakalama->kodlayici cikisi: ${it.format()}") }
+        encodeLatency.reset()
+      }
       mainHandler.postDelayed(this, 1_000)
     }
   }
@@ -106,6 +120,7 @@ class ScreenCaptureService : Service() {
       val enc = VideoEncoder(
         config,
         onFrame = {
+          if (it.type == MediaFrameType.VIDEO_FRAME) encodeLatency.add(System.nanoTime() / 1_000 - it.ptsUs)
           CaptureSession.stats.record(it)
           snd?.send(it)
         },
@@ -204,6 +219,7 @@ class ScreenCaptureService : Service() {
 
   companion object {
     private const val TAG = "ScreenCapture"
+    private const val LATENCY_LOG_EVERY_S = 5
     private const val CHANNEL_ID = "capture"
     private const val NOTIFICATION_ID = 1
     private const val ACTION_START = "com.ekranyansitma.sender.capture.START"

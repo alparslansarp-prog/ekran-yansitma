@@ -1,9 +1,10 @@
 # Ekran Yansıtma Protokolü — Taslak v0.1
 
 Durum: **TASLAK** (9 Aralık 2026).
-Kodlanan: bölüm 5 (kontrol mesajları), 6.1 (medya çerçevesi), 7 (saat farkı hesabı) —
-`protocol-spec/` modülü, yalnızca birim testleriyle doğrulandı; cihazlar arası henüz denenmedi.
-Kodlanmayan: keşif, eşleşme, TLS.
+Kodlanan: bölüm 4 (hello ile rol bildiren iki bağlantı), 5 (kontrol mesajları), 6.1 (medya çerçevesi),
+7 (gecikme ölçümü) — `protocol-spec/` modülü birim testli; debug derlemesindeki şifresiz TCP prototipiyle
+telefon → tablet Wi-Fi üzerinde denendi (docs/test-sonuclari/2026-12-09-faz3-gecikme-tablet-wifi.md).
+Kodlanmayan: keşif, eşleşme, TLS, oturum belirteci (prototipte `session` boş gider).
 Bu belge gönderici (`android-sender`) ile alıcının (`tv-receiver`) nasıl konuştuğunu tanımlar.
 Değişiklikler önce burada yapılır, sonra koda yansıtılır.
 
@@ -139,6 +140,16 @@ En fazla 64 KiB. Her mesajda `"t"` (tip) alanı bulunur.
 2. Alıcı her kareyi ekrana verdiği anda `pts`'yi kendi saatine çevirir; fark = uçtan uca gecikme.
 3. Sonuçlar `docs/test-sonuclari/` altına cihaz adı, ağ koşulu ve dağılımla (medyan, p95) yazılır.
 
+Uygulama ayrıntıları (FAZ 3):
+- Ping'i **alıcı** gönderir (önce 10 hızlı, sonra saniyede bir); son 10 örnekten en kısa RTT'li seçilir.
+- Zaman damgaları her iki tarafta `System.nanoTime()` (CLOCK_MONOTONIC); kodlayıcının pts'si de bu saatte.
+- Alıcı üç bölüm raporlar: toplam (gösterim − yakalama), ağ (alındı − yakalama), çözme (teslim − alındı).
+- Gösterim anı kod çözücünün `OnFrameRenderedListener` bildiriminden alınır. Bazı kod çözücüler
+  (ölçülen: `c2.mtk.avc.decoder`) geçersiz zaman bildirir; o zaman bildirimin geldiği an kullanılır ve
+  sonuç "tahmini gösterim" olarak işaretlenir (alt sınır kabul edilir).
+- Gönderici, yakalamadan 150 ms'den eski kareleri göndermeden atar ve anahtar kare ister
+  (gecikme birikmesine karşı; TCP gönderme tamponunda 10 sn birikme ölçüldü).
+
 Bu yöntem kodlama + ağ + çözme süresini ölçer; ekranın kendi gecikmesini ölçmez. Gerektiğinde
 kamera ile "ekrandan ekrana" ölçümle doğrulanır.
 
@@ -152,3 +163,5 @@ kamera ile "ekrandan ekrana" ölçümle doğrulanır.
    `TrustManager` gerekecek; FAZ 3'te prototiplenecek.
 3. Ses/görüntü senkronu: başlangıçta yalnızca `pts` ile; kayma ölçülürse ayar eklenecek.
 4. Zayıf Wi-Fi'de TCP yetersiz kalırsa UDP/RTP'ye geçiş (CLAUDE.md'deki karar) — FAZ 8 testleri.
+   İlk veri (9 Aralık, tablet alıcı): normal koşulda TCP yeterli (medyan ~78 ms), ancak ağ birkaç
+   saniye durduğunda TCP eski veriyi yine teslim ettiği için tekil ~7 sn takılma görüldü.

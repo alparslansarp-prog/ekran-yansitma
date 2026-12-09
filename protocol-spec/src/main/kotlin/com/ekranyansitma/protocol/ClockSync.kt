@@ -33,3 +33,28 @@ object ClockSync {
    */
   fun best(samples: Collection<ClockSample>): ClockSample? = samples.minByOrNull { it.roundTripUs }
 }
+
+/**
+ * Son [capacity] ornegi tutar ve en kisa gidis-donuslu olani verir.
+ * Iki cihazin saatleri zamanla az da olsa kayar; bu yuzden eski ornekler pencereden duser.
+ * Is parcacigi guvenlidir.
+ */
+class ClockWindow(private val capacity: Int = 10) {
+  init {
+    require(capacity > 0) { "capacity pozitif olmali" }
+  }
+
+  private val samples = ArrayDeque<ClockSample>()
+
+  @Synchronized
+  fun add(sample: ClockSample) {
+    if (samples.size == capacity) samples.removeFirst()
+    samples.addLast(sample)
+  }
+
+  @Synchronized
+  fun best(): ClockSample? = ClockSync.best(samples)
+
+  @Synchronized
+  fun clear() = samples.clear()
+}

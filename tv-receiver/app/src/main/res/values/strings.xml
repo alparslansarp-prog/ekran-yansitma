@@ -7,4 +7,6 @@
     <string name="receiver_no_address">Ağ adresi yok</string>
     <string name="receiver_last_error">Son bağlantı: %1$s</string>
     <string name="receiver_streaming">%1$s • %2$d×%3$d • %4$d fps</string>
+    <string name="receiver_latency">gecikme medyan %1$.0f ms, p95 %2$.0f ms</string>
+    <string name="receiver_latency_pending">gecikme ölçülüyor…</string>
 </resources>

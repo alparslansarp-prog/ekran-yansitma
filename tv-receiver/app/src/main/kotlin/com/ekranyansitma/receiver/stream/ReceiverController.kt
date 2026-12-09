@@ -2,6 +2,7 @@ package com.ekranyansitma.receiver.stream
 
 import android.util.Log
 import android.view.Surface
+import com.ekranyansitma.protocol.ClockSample
 import com.ekranyansitma.protocol.MediaFrame
 import com.ekranyansitma.protocol.MediaFrameType
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,7 +22,18 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener {
     val videoWidth: Int = 0,
     val videoHeight: Int = 0,
     val lastError: String? = null,
+    /** Son raporlama araligindaki uctan uca gecikme (ms); saat farki bilinmeden `null`. */
+    val latencyMedianMs: Double? = null,
+    val latencyP95Ms: Double? = null,
   )
+
+  /** Kod cozucu kare attiginda cagrilir; arayuz bunu `StreamReceiver.requestKeyframe`'e baglar. */
+  @Volatile var keyframeRequester: () -> Unit = {}
+
+  private val latency = LatencyMeter()
+  @Volatile private var lastReportUs = 0L
+  private val clockSamples = AtomicLong()
+  private val displayedFrames = AtomicLong()
 
   private val lock = Any()
   private var surface: Surface? = null
@@ -54,10 +66,13 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener {
 
   override fun onConnected(peer: String) {
     Log.i(TAG, "Gonderici baglandi: $peer")
+    latency.resetMeasurements()
+    lastReportUs = nowUs()
     _state.update { State(peer = peer) }
   }
 
   override fun onFrame(frame: MediaFrame) {
+    if (frame.type == MediaFrameType.VIDEO_FRAME) latency.onFrameArrived(frame.ptsUs, nowUs())
     synchronized(lock) {
       if (frame.type == MediaFrameType.VIDEO_CONFIG) {
         lastConfig = frame
@@ -70,6 +85,7 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener {
 
   override fun onDisconnected(reason: String?) {
     Log.i(TAG, "Gonderici ayrildi: ${reason ?: "normal kapanis"}")
+    latency.sessionReport()?.let { Log.i(LATENCY_TAG, "OTURUM OZETI: ${it.format()}") }
     synchronized(lock) {
       decoder?.release()
       decoder = null
@@ -82,9 +98,48 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener {
     _state.update { it.copy(videoWidth = width, videoHeight = height) }
   }
 
-  override fun onFrameRendered() {
+  override fun onFrameRendered(ptsUs: Long, handoffNs: Long) {
     rendered.incrementAndGet()
+    latency.onFrameHandedOff(ptsUs, handoffNs / 1_000)
   }
+
+  override fun onControlConnected() {
+    latency.resetClock()
+    clockSamples.set(0)
+  }
+
+  override fun onClockSample(sample: ClockSample) {
+    latency.onClockSample(sample)
+    if (clockSamples.incrementAndGet() == 1L) {
+      Log.i(LATENCY_TAG, "Ilk saat ornegi: fark=${sample.offsetUs} µs rtt=${sample.roundTripUs} µs")
+    }
+  }
+
+  override fun onFrameDisplayed(ptsUs: Long, displayNs: Long, estimated: Boolean) {
+    latency.onFrameDisplayed(ptsUs, displayNs / 1_000, estimated)
+    displayedFrames.incrementAndGet()
+    // Rapor araligi her zaman alicinin kendi saatiyle olculur (cihazin bildirdigi zamana guvenilmez)
+    val now = nowUs()
+    if (now - lastReportUs >= REPORT_INTERVAL_US) {
+      lastReportUs = now
+      val report = latency.takeIntervalReport()
+      if (report == null) {
+        Log.w(LATENCY_TAG, "Rapor yok: gosterilen kare=${displayedFrames.get()} saat ornegi=${clockSamples.get()}")
+        return
+      }
+      Log.i(LATENCY_TAG, report.format())
+      _state.update {
+        it.copy(latencyMedianMs = report.total.medianUs / 1000.0, latencyP95Ms = report.total.p95Us / 1000.0)
+      }
+    }
+  }
+
+  override fun onKeyframeNeeded() {
+    keyframeRequester()
+  }
+
+  /** Ag, ping ve kod cozucu zamanlari ayni monotonik saatte (CLOCK_MONOTONIC). */
+  private fun nowUs() = System.nanoTime() / 1_000
 
   private fun startDecoder(config: MediaFrame) {
     val s = surface ?: return
@@ -94,5 +149,8 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener {
 
   companion object {
     private const val TAG = "ReceiverController"
+    /** Gecikme raporlari bu etiketle yazilir: `adb logcat -s Latency` */
+    private const val LATENCY_TAG = "Latency"
+    private const val REPORT_INTERVAL_US = 5_000_000L
   }
 }

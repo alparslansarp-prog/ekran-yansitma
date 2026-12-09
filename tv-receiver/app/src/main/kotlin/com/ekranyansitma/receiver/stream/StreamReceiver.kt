@@ -1,5 +1,6 @@
 package com.ekranyansitma.receiver.stream
 
+import com.ekranyansitma.protocol.ClockSample
 import com.ekranyansitma.protocol.MediaFrame
 
 /**
@@ -12,7 +13,10 @@ interface StreamReceiver {
 
   fun stop()
 
-  /** Geri cagrilar ag is parcaciginda gelir. */
+  /** Kontrol baglantisi varsa gondericiden anahtar kare ister; yoksa bir sey yapmaz. */
+  fun requestKeyframe()
+
+  /** Geri cagrilar ag is parcaciklarinda gelir. */
   interface Listener {
     fun onConnected(peer: String)
 
@@ -20,5 +24,14 @@ interface StreamReceiver {
 
     /** @param reason Hata yoksa (karsi taraf duzgun kapattiysa) `null`. */
     fun onDisconnected(reason: String?)
+
+    /** Yeni kontrol baglantisi kuruldu; onceki saat olcumleri artik gecersiz. */
+    fun onControlConnected()
+
+    /**
+     * Kontrol kanalindaki her ping/pong'un sonucu (docs/protokol.md bolum 7).
+     * [ClockSample.offsetUs] = gondericinin saati eksi alicinin saati.
+     */
+    fun onClockSample(sample: ClockSample)
   }
 }

@@ -4,6 +4,8 @@ import android.media.MediaCodec
 import android.media.MediaCodecInfo
 import android.media.MediaFormat
 import android.os.Build
+import android.os.Handler
+import android.os.HandlerThread
 import android.util.Log
 import android.view.Surface
 import com.ekranyansitma.protocol.MediaFrame
@@ -20,11 +22,24 @@ class VideoDecoder(private val surface: Surface, private val listener: Listener)
   interface Listener {
     fun onVideoSizeChanged(width: Int, height: Int)
 
-    fun onFrameRendered()
+    /** Kare ekrana teslim edildi (releaseOutputBuffer). [handoffNs]: System.nanoTime saatinde. */
+    fun onFrameRendered(ptsUs: Long, handoffNs: Long)
+
+    /**
+     * Kare ekranda gosterildi. [displayNs]: System.nanoTime saatinde gosterim ani.
+     * [estimated] ise cihaz gecersiz zaman bildirdi ve bildirimin geldigi an kullanildi
+     * (gercek gosterimden once olabilir; bkz. LatencyMeter).
+     */
+    fun onFrameDisplayed(ptsUs: Long, displayNs: Long, estimated: Boolean)
+
+    /** Kare atildi; gonderici anahtar kare gondermeden goruntu devam edemez. */
+    fun onKeyframeNeeded()
   }
 
   private var codec: MediaCodec? = null
   private var outputThread: Thread? = null
+  private var renderedThread: HandlerThread? = null
+  private var warnedInvalidDisplayTime = false
 
   @Volatile private var running = false
 
@@ -61,6 +76,8 @@ class VideoDecoder(private val surface: Surface, private val listener: Listener)
     }
     c.release()
     codec = null
+    renderedThread?.quitSafely()
+    renderedThread = null
   }
 
   private fun configure() {
@@ -76,6 +93,19 @@ class VideoDecoder(private val surface: Surface, private val listener: Listener)
       }
     }
     c.configure(format, surface, null, 0)
+    val rt = HandlerThread("VideoDecoderRendered").apply { start() }
+    renderedThread = rt
+    c.setOnFrameRenderedListener({ _, ptsUs, displayNs ->
+      // c2.mtk.avc.decoder (Galaxy Tab S10+) gosterim ani yerine pts*1000 bildiriyor (olculdu).
+      // Bildirilen zaman simdiden cok uzaksa gecersiz sayilir.
+      val now = System.nanoTime()
+      val valid = displayNs in (now - MAX_DISPLAY_AGE_NS)..now
+      if (!valid && !warnedInvalidDisplayTime) {
+        warnedInvalidDisplayTime = true
+        Log.w(TAG, "Kod cozucu gecersiz gosterim zamani bildiriyor; bildirim ani kullanilacak (tahmini)")
+      }
+      listener.onFrameDisplayed(ptsUs, if (valid) displayNs else now, estimated = !valid)
+    }, Handler(rt.looper))
     c.start()
     Log.i(TAG, "Kod cozucu basladi: ${c.name} dusuk-gecikme=${format.containsKey(MediaFormat.KEY_LOW_LATENCY)}")
     codec = c
@@ -90,7 +120,10 @@ class VideoDecoder(private val surface: Surface, private val listener: Listener)
     if (index < 0) {
       // Kod cozucu yetisemiyor: kare atilir, sonraki anahtar kareye kadar beklenir
       Log.w(TAG, "Girdi tamponu yok, kare atildi (pts=${frame.ptsUs})")
-      if (frame.type == MediaFrameType.VIDEO_FRAME) awaitingKeyframe = true
+      if (frame.type == MediaFrameType.VIDEO_FRAME) {
+        awaitingKeyframe = true
+        listener.onKeyframeNeeded()
+      }
       return
     }
     val buffer = c.getInputBuffer(index) ?: return
@@ -107,7 +140,7 @@ class VideoDecoder(private val surface: Surface, private val listener: Listener)
         if (index >= 0) {
           // Hemen ciz: bekletmek gecikme ekler
           c.releaseOutputBuffer(index, true)
-          listener.onFrameRendered()
+          listener.onFrameRendered(info.presentationTimeUs, System.nanoTime())
         } else if (index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
           val f = c.outputFormat
           val width = if (f.containsKey("crop-right")) f.getInteger("crop-right") - f.getInteger("crop-left") + 1 else f.getInteger(MediaFormat.KEY_WIDTH)
@@ -129,5 +162,6 @@ class VideoDecoder(private val surface: Surface, private val listener: Listener)
     private const val INPUT_TIMEOUT_US = 50_000L
     private const val OUTPUT_TIMEOUT_US = 10_000L
     private const val OUTPUT_JOIN_TIMEOUT_MS = 500L
+    private const val MAX_DISPLAY_AGE_NS = 1_000_000_000L
   }
 }

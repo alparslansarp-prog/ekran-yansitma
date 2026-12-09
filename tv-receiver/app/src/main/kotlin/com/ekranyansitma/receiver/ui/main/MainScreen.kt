@@ -41,8 +41,10 @@ fun MainScreen(modifier: Modifier = Modifier) {
 
   DisposableEffect(controller) {
     val receiver = Transport.createReceiver(controller)
+    controller.keyframeRequester = { receiver?.requestKeyframe() }
     receiver?.start()
     onDispose {
+      controller.keyframeRequester = {}
       receiver?.stop()
       controller.release()
     }
@@ -97,8 +99,15 @@ fun MainScreen(modifier: Modifier = Modifier) {
         )
         state.lastError?.let { Text(stringResource(R.string.receiver_last_error, it), color = Color(0xFFFF8A80)) }
       } else {
+        val median = state.latencyMedianMs
+        val p95 = state.latencyP95Ms
+        val latencyText = if (median != null && p95 != null) {
+          stringResource(R.string.receiver_latency, median, p95)
+        } else {
+          stringResource(R.string.receiver_latency_pending)
+        }
         Text(
-          stringResource(R.string.receiver_streaming, peer, state.videoWidth, state.videoHeight, fps),
+          stringResource(R.string.receiver_streaming, peer, state.videoWidth, state.videoHeight, fps) + " • " + latencyText,
           color = Color.White,
           modifier = Modifier.background(Color(0x80000000)).padding(8.dp),
         )
