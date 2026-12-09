@@ -41,6 +41,9 @@ android {
 }
 
 dependencies {
+  // Ortak protokol kodu: ../protocol-spec (settings.gradle.kts icinde includeBuild)
+  implementation("com.ekranyansitma:protocol-spec")
+
   val composeBom = platform(libs.androidx.compose.bom)
   implementation(composeBom)
   androidTestImplementation(composeBom)

@@ -33,3 +33,6 @@ plugins {
 rootProject.name = "Ekran Yansitma TV"
 
 include(":app")
+
+// Ortak protokol kodu (docs/protokol.md)
+includeBuild("../protocol-spec")

@@ -42,7 +42,8 @@ EkranYansitma/
 
 Yapı FAZ 2'de kesinleşecek; değişiklik olursa bu dosyayı güncelle.
 
-- `android-sender` ve `tv-receiver` şu an iki ayrı Gradle projesi (her birinin kendi `gradlew`'ü var). `protocol-spec` modülü FAZ 3'te oluşturulup ikisine `includeBuild` ile bağlanacak.
+- `android-sender`, `tv-receiver` ve `protocol-spec` üç ayrı Gradle projesi (her birinin kendi `gradlew`'ü var). `protocol-spec` saf Kotlin/JVM kütüphanesi (ağ/şifreleme yok, yalnızca çerçeve kodlama + saat farkı hesabı); iki uygulamaya `includeBuild("../protocol-spec")` ve `implementation("com.ekranyansitma:protocol-spec")` ile bağlı. Testleri: `protocol-spec\gradlew.bat test`.
+- kotlinx-serialization 1.11.0'da kalınmalı: 1.12+ Kotlin 2.4 istiyor, projeler Kotlin 2.3.20.
 - Uygulama kimlikleri: `com.ekranyansitma.sender` (minSdk 29), `com.ekranyansitma.receiver` (minSdk 30). Play'e ilk yüklemeden önce değiştirilebilir, sonra değiştirilemez.
 - "TV uygulaması en az API 34" kararı hedef (targetSdk) olarak yorumlandı; minSdk 30 tutuldu ki alıcı Android 11+ tabletlerde de çalışsın.
 

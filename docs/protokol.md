@@ -1,6 +1,9 @@
 # Ekran Yansıtma Protokolü — Taslak v0.1
 
-Durum: **TASLAK** (9 Aralık 2026). Henüz hiçbir kısmı kodlanmadı veya test edilmedi.
+Durum: **TASLAK** (9 Aralık 2026).
+Kodlanan: bölüm 5 (kontrol mesajları), 6.1 (medya çerçevesi), 7 (saat farkı hesabı) —
+`protocol-spec/` modülü, yalnızca birim testleriyle doğrulandı; cihazlar arası henüz denenmedi.
+Kodlanmayan: keşif, eşleşme, TLS.
 Bu belge gönderici (`android-sender`) ile alıcının (`tv-receiver`) nasıl konuştuğunu tanımlar.
 Değişiklikler önce burada yapılır, sonra koda yansıtılır.
 
@@ -97,7 +100,8 @@ En fazla 64 KiB. Her mesajda `"t"` (tip) alanı bulunur.
 | `start_ack` | A→G | `session` | Medya bağlantısı bu token ile açılır |
 | `stop` | iki yön | `reason` | Oturumu kapat |
 | `keyframe` | A→G | — | Alıcı kod çözmeyi kaybetti, anahtar kare iste |
-| `ping` / `pong` | iki yön | `id`, `t0` (gönderenin saati, µs) | Gidiş-dönüş süresi ve saat farkı ölçümü |
+| `ping` | iki yön | `id`, `t0` (gönderenin gönderme anı, µs) | Gidiş-dönüş süresi ve saat farkı ölçümü |
+| `pong` | iki yön | `id`, `t0` (ping'den aynen), `t1` (ping'i alma anı), `t2` (pong'u gönderme anı) | `t1`/`t2` yanıtlayanın saatinde, µs |
 | `bitrate` | G→A | `bitrate` | Bilgi amaçlı; ağ kötüleşince düşürüldü |
 | `error` | iki yön | `code`, `message` | Ardından bağlantı kapanır |
 
@@ -129,7 +133,9 @@ En fazla 64 KiB. Her mesajda `"t"` (tip) alanı bulunur.
 
 "Düşük gecikme" iddiası ancak ölçümle yapılır. Yöntem:
 1. Kontrol kanalında `ping`/`pong` ile gidiş-dönüş süresi (RTT) ve iki cihaz saatleri arasındaki
-   fark tahmin edilir (NTP'ye benzer: fark ≈ ((t1−t0)+(t2−t3))/2).
+   fark tahmin edilir (NTP'ye benzer: fark ≈ ((t1−t0)+(t2−t3))/2, RTT = (t3−t0)−(t2−t1);
+   t3 = pong'un alındığı an). Birkaç örnekten en kısa RTT'li olan kullanılır. Ağ asimetrikse
+   fark tahmininin hatası en fazla RTT/2'dir; sonuçlarla birlikte bu sınır da raporlanır.
 2. Alıcı her kareyi ekrana verdiği anda `pts`'yi kendi saatine çevirir; fark = uçtan uca gecikme.
 3. Sonuçlar `docs/test-sonuclari/` altına cihaz adı, ağ koşulu ve dağılımla (medyan, p95) yazılır.
 
