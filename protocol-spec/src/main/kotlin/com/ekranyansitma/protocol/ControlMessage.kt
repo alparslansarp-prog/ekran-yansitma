@@ -41,6 +41,19 @@ sealed interface ControlMessage {
   @SerialName("pair_request")
   data class PairRequest(val method: PairMethod, val proof: String) : ControlMessage
 
+  /**
+   * PIN eslesmesinin J-PAKE turu (iki yon). [round] 1 veya 2; [data] PinPairing ciktisi, base64.
+   * Ayrinti: docs/protokol.md bolum 3.3.
+   */
+  @Serializable
+  @SerialName("pake")
+  data class Pake(val round: Int, val data: String) : ControlMessage
+
+  /** PIN eslesmesinin anahtar onayi (iki yon, once gonderici). [tag] base64, 32 bayt. */
+  @Serializable
+  @SerialName("pake_confirm")
+  data class PakeConfirm(val tag: String) : ControlMessage
+
   @Serializable
   @SerialName("pair_result")
   data class PairResult(val ok: Boolean, val reason: String? = null) : ControlMessage

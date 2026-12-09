@@ -28,6 +28,9 @@ kotlin {
 dependencies {
   // 1.11.0, Kotlin 2.3.20 ile uyumlu son surum (1.12+ Kotlin 2.4 istiyor)
   implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
+  // PIN eslesmesi icin J-PAKE (RFC 8236), docs/protokol.md bolum 8 soru 1.
+  // 1.87: Kasim 2026 surumu; 1.85 oncesini etkileyen 2026 guvenlik aciklari kapali.
+  implementation("org.bouncycastle:bcprov-jdk18on:1.87")
   testImplementation(kotlin("test"))
 }
 

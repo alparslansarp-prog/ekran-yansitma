@@ -60,9 +60,23 @@ Alıcı 6 haneli PIN gösterir, kullanıcı göndericiye yazar.
 
 > **Güvenlik notu:** 6 haneli PIN yalnızca 1.000.000 olasılık demektir. PIN'i doğrudan göndermek
 > veya özetini göndermek, araya giren birinin PIN'i çevrimdışı tahmin etmesine izin verir.
-> Bu yüzden PIN yolu bir **PAKE** (parola ile doğrulanmış anahtar değişimi, örn. SPAKE2) ile
-> yapılmalıdır. Hangi kütüphanenin kullanılacağı açık soru (bölüm 8).
+> Bu yüzden PIN yolu bir **PAKE** (parola ile doğrulanmış anahtar değişimi) ile yapılır.
 > Ek olarak: PIN başına en fazla 3 deneme, sonra yeni PIN.
+
+Akış (kontrol bağlantısının TLS'i içinde; o anda karşı tarafın parmak izi henüz "eşleşmiş" değildir):
+
+1. G→A ve A→G: `pake` (`round`=1) — J-PAKE 1. tur
+2. G→A ve A→G: `pake` (`round`=2) — J-PAKE 2. tur
+3. G→A: `pake_confirm` — gönderici onayı. Alıcı doğrular; yanlışsa `pair_result(ok=false)` ve deneme sayacı artar.
+4. A→G: `pake_confirm` — alıcı onayı; gönderici doğrular. İkisi de doğruysa `pair_result(ok=true)`
+   ve iki taraf karşının parmak izini kaydeder.
+
+- **PAKE:** J-PAKE (RFC 8236), NIST 3072 bit asal mertebeli grup, SHA-256; Bouncy Castle
+  (`org.bouncycastle:bcprov-jdk18on`). Kod: `protocol-spec/.../pairing/PinPairing.kt`.
+- **Anahtar:** SHA-256("EkranYansitma PIN eslesme v1" ‖ 0 ‖ J-PAKE anahtar malzemesi (384 bayt)
+  ‖ gönderici parmak izi ‖ "|" ‖ alıcı parmak izi). Onay = HMAC-SHA256(anahtar, "confirm:<rol kimliği>").
+- **Ortadaki adam:** parmak izleri her tarafın TLS'te GÖRDÜĞÜ değerlerdir. Araya giren biri J-PAKE
+  mesajlarını olduğu gibi aktarsa bile iki taraf farklı parmak izleri gördüğü için onaylar tutmaz.
 
 ### 3.4 Sonraki bağlantılar
 Eşleşmiş cihazlar karşılıklı TLS (mTLS) ile bağlanır; her iki taraf da karşının parmak izini
@@ -96,6 +110,8 @@ En fazla 64 KiB. Her mesajda `"t"` (tip) alanı bulunur.
 | `hello` | G→A | `v`, `role`, `deviceName`, `session` (medya için) | İlk mesaj |
 | `hello_ack` | A→G | `v`, `paired` (bool) | Eşleşmiş mi? |
 | `pair_request` | G→A | `method` (`qr`/`pin`), `proof` | `proof` = HMAC-SHA256(k, gönderici parmak izi) (QR yolu) |
+| `pake` | iki yön | `round` (1/2), `data` (base64) | PIN eşleşmesi J-PAKE turu (bölüm 3.3) |
+| `pake_confirm` | iki yön | `tag` (base64, 32 bayt) | PIN eşleşmesi anahtar onayı; önce gönderici |
 | `pair_result` | A→G | `ok`, `reason` | |
 | `start` | G→A | `width`, `height`, `fps`, `bitrate`, `audio` (bool) | Oturum başlat; A yanıtında `session` token döner |
 | `start_ack` | A→G | `session` | Medya bağlantısı bu token ile açılır |
@@ -159,6 +175,18 @@ kamera ile "ekrandan ekrana" ölçümle doğrulanır.
 > (proje sahibinin 9 Aralık 2026 kararı).
 
 1. PIN yolu için PAKE kütüphanesi (SPAKE2 vb.) — seçilmedi.
+   **Karar (9 Aralık):** Bouncy Castle 1.87 (`bcprov-jdk18on`) içindeki J-PAKE (RFC 8236), NIST 3072
+   grubu, SHA-256; TLS parmak izlerine bağlı anahtar onayı (bölüm 3.3).
+   Gerekçe: bakımı süren, yaygın, MIT benzeri lisanslı bir kütüphanede hazır PAKE. Değerlendirilip
+   elenenler: Java SPAKE2 kütüphaneleri (küçük, denetlenmemiş projeler; bazıları GPL/LGPL — ticari
+   uygulama için risk), CPace (JVM uygulaması yok; kendimiz yazmak "kendi kriptonu yazma" ilkesine
+   aykırı), Bouncy Castle'ın eliptik eğri J-PAKE'i (sıfır bilgi kanıtı sınıfının kurucusu paket dışına
+   kapalı, ağdan gelen mesaj kurulamıyor), "iki ekranda kod karşılaştırma" (6 hanede saldırgan TLS
+   anahtar payını değiştirerek çevrimdışı eşleşme arayabilir), PIN'in HMAC'ini gönderme (çevrimdışı
+   kaba kuvvetle bulunur).
+   Doğrulama: JVM'de 9 test — aynı PIN, yanlış PIN, araya giren TLS ucu, yansıtılan/bozuk/eksik mesaj.
+   **Kalan:** uygulamalara entegrasyon ve cihazda süre ölçümü (FAZ 4); 3 deneme sınırı alıcının eşleşme
+   durumunda uygulanacak; release'te R8 açılınca kütüphane boyutu küçülecek (şu an +5,9 MB).
 2. TLS 1.3 + kendinden imzalı sertifika + parmak izi doğrulaması için Android'de özel
    `TrustManager` gerekecek; FAZ 3'te prototiplenecek.
    **Karar (9 Aralık, prototiple doğrulandı):** TLS 1.3 yalnız; Android Keystore'da ECDSA P-256 anahtar

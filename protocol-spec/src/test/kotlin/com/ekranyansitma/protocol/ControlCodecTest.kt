@@ -16,6 +16,8 @@ class ControlCodecTest {
     Hello(v = 1, role = Role.MEDIA, deviceName = "Galaxy A37", session = "abc123"),
     HelloAck(v = 1, paired = true),
     PairRequest(method = PairMethod.QR, proof = "ZmFrZS1wcm9vZg"),
+    Pake(round = 1, data = "AAEC"),
+    PakeConfirm(tag = "dGFn"),
     PairResult(ok = false, reason = "expired"),
     PairResult(ok = true),
     Start(width = 1920, height = 1080, fps = 60, bitrate = 8_000_000, audio = true),
@@ -47,6 +49,8 @@ class ControlCodecTest {
   fun `JSON bicimi belgeyle ayni`() {
     assertEquals("""{"t":"ping","id":1,"t0":123}""", ControlCodec.encode(Ping(id = 1, t0 = 123)).decodeToString())
     assertEquals("""{"t":"keyframe"}""", ControlCodec.encode(KeyframeRequest).decodeToString())
+    assertEquals("""{"t":"pake","round":2,"data":"AA"}""", ControlCodec.encode(Pake(2, "AA")).decodeToString())
+    assertEquals("""{"t":"pake_confirm","tag":"dA"}""", ControlCodec.encode(PakeConfirm("dA")).decodeToString())
     // null alanlar yazilmaz
     assertEquals("""{"t":"stop"}""", ControlCodec.encode(Stop()).decodeToString())
     assertEquals(
