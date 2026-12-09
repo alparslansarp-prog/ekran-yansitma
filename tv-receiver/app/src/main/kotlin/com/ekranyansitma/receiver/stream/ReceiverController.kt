@@ -195,7 +195,10 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener, Audio
         Log.i(LATENCY_TAG, "ses ${audioSummary.format()} | A/V farki (ses - goruntu, medyan) " +
           "${LatencyStats.ms(audioSummary.medianUs - report.total.medianUs)} ms" +
           (arrival?.let { " | ses varis medyan=${LatencyStats.ms(it.medianUs)} p95=${LatencyStats.ms(it.p95Us)} ms" } ?: "") +
-          (stats?.let { " | tampon=${it.bufferedMs} ms cozucude=${it.codecPending} parca kesinti=${it.underruns} atilan=${it.droppedChunks}" } ?: ""))
+          (stats?.let {
+            " | hedef=${it.targetMs} ms ses-donanimi=${it.outputPathMs} ms tampon=${it.bufferedMs} ms cozucude=${it.codecPending}" +
+              " kesinti=${it.underruns} sessizlik=${it.silenceMs} ms kirpilan=${it.trimmedMs} ms atilan=${it.droppedChunks}"
+          } ?: ""))
       }
       _state.update {
         it.copy(
@@ -214,6 +217,8 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener, Audio
     audioInterval.add(value)
     audioSession.add(value)
   }
+
+  override fun localCaptureUs(ptsUs: Long): Long? = latency.clockSample()?.let { ptsUs - it.offsetUs }
 
   override fun onAudioOnset(playUs: Long) {
     val clock = latency.clockSample() ?: return
