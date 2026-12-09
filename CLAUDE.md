@@ -13,7 +13,7 @@ Ticari ekran yansıtma uygulaması (rakipler: LetsView, 1001TVs). Kullanıcı te
 
 - **MVP kapsamı:** Android telefon ve tabletten Android TV / Google TV'ye ekran + ses yansıtma. iPhone, iPad, AirPlay, Miracast, backend ilk etapta YOK.
 - **Geliştirme ortamı:** Yalnızca VS Code (Windows). Android Studio KURULMAYACAK. Android SDK komut satırı araçları (sdkmanager, avdmanager, emulator, adb), Gradle wrapper ve VS Code eklentileri kullanılacak.
-- **Test cihazları:** Windows PC, Android tablet (Samsung Galaxy Tab S10+, SM-X820, Android 16, adb seri no R52YA03HZ6A), Android telefonlar. Android TV / Google TV cihazı henüz yok → alıcı uygulama tablette de çalışacak şekilde yazılacak; TV testleri önce Android TV emülatöründe yapılacak. FAZ 3 bitmeden gerçek bir Google TV cihazı gerekecek; bunu kullanıcıya hatırlat.
+- **Test cihazları:** Windows PC, Android tablet (Samsung Galaxy Tab S10+, SM-X820, Android 16, adb seri no R52YA03HZ6A), gönderici telefon (Samsung Galaxy A37 5G, SM-A376B/DS, Android 17), Android telefonlar. Android TV / Google TV cihazı henüz yok → alıcı uygulama tablette de çalışacak şekilde yazılacak; TV testleri önce Android TV emülatöründe yapılacak. FAZ 3 bitmeden gerçek bir Google TV cihazı gerekecek; bunu kullanıcıya hatırlat.
 - **Google Play:** Bireysel hesap (yayından önce 12 testçiyle 14 gün kapalı test zorunlu).
 
 ## Mimari (MVP)
@@ -61,8 +61,10 @@ Yapı FAZ 2'de kesinleşecek; değişiklik olursa bu dosyayı güncelle.
 Bir faz kapısı geçilmeden sonraki faza geçme.
 
 1. Fizibilite — TAMAMLANDI
-2. Mimari ve ortam — TAMAMLANDI (9 Aralık 2026). Protokol taslağı v0.1 (`docs/protokol.md`), ortam kuruldu, iki boş uygulama Galaxy Tab S10+ (SM-X820, Android 16) tablette çalıştı. Protokoldeki açık sorular FAZ 3'e devredildi.
-3. Uçtan uca prototip — **ŞU AN BURADAYIZ.** Kapı: gerçek cihazda görüntü, gecikme ölçüldü.
+2. Mimari ve ortam — TAMAMLANDI (9 Aralık 2026, proje sahibi onayladı). Protokol taslağı v0.1 (`docs/protokol.md`), ortam kuruldu, iki boş uygulama Galaxy Tab S10+ (SM-X820, Android 16) tablette çalıştı. Protokoldeki açık sorular FAZ 3'e devredildi.
+3. Uçtan uca prototip — **ŞU AN BURADAYIZ.** Kapı (hepsi gerekli):
+   - Gerçek cihazda görüntü akışı çalıştı ve gecikme ölçüldü (gerçek Google TV cihazında; tablet ölçümü tek başına yetmez).
+   - **Protokol v1.0 yayımlandı:** `docs/protokol.md` bölüm 8'deki 4 açık sorunun her biri karara bağlandı ve belgeye işlendi: (1) PIN yolu için PAKE kütüphanesi, (2) TLS 1.3 + kendinden imzalı sertifika + parmak izi doğrulaması (özel TrustManager), (3) ses/görüntü senkronu yaklaşımı, (4) TCP yetersiz kalırsa UDP/RTP'ye geçiş ölçütü. Protokol v1.0 olmadan FAZ 3 kapanmaz.
 4. Android gönderici — Kapı: QR/PIN, ses, yeniden bağlanma çalışıyor.
 5. Android TV alıcı — Kapı: D-pad, TV kalite listesi geçti.
 6. iOS/iPadOS — ertelendi.
@@ -85,3 +87,5 @@ Bir faz kapısı geçilmeden sonraki faza geçme.
 - Her komutu tek tek onaya sunma yükünü azaltmak için benzer işleri tek bir komutta topla; ama silme, sistem ayarı değiştirme ve indirme işlemlerini her zaman açıkça söyle.
 - Temiz kod, modüler yapı, güvenlik ve sürdürülebilirlik ilkelerine uy.
 - DRM içeriği, FLAG_SECURE ekranlar ve ses yakalamayı kapatan uygulamalar yansıtılamaz; bunları özellik gibi vaat etme.
+- **Şifresiz TCP prototip kodu yalnızca debug derlemesinde bulunur**, release derlemesine girmez (kaynak `src/debug/` altında; release APK'da sınıfların olmadığı derleme sonrası kontrol edilir).
+- **Tablet alıcıda ölçülen gecikme TV gecikmesi olarak raporlanmaz.** Her gecikme sonucunda alıcı cihaz, gönderici cihaz ve ağ koşulu açıkça yazılır.

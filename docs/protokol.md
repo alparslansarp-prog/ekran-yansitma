@@ -138,6 +138,9 @@ kamera ile "ekrandan ekrana" ölçümle doğrulanır.
 
 ## 8. Açık sorular
 
+> Bu 4 sorunun hepsi karara bağlanıp belgeye işlenmeden protokol v1.0 olmaz ve FAZ 3 kapanmaz
+> (proje sahibinin 9 Aralık 2026 kararı).
+
 1. PIN yolu için PAKE kütüphanesi (SPAKE2 vb.) — seçilmedi.
 2. TLS 1.3 + kendinden imzalı sertifika + parmak izi doğrulaması için Android'de özel
    `TrustManager` gerekecek; FAZ 3'te prototiplenecek.
