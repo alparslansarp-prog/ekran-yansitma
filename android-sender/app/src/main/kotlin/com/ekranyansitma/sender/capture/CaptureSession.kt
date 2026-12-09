@@ -1,5 +1,6 @@
 package com.ekranyansitma.sender.capture
 
+import com.ekranyansitma.sender.stream.StreamSender
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -9,10 +10,18 @@ object CaptureSession {
   private val _state = MutableStateFlow<CaptureState>(CaptureState.Idle)
   val state: StateFlow<CaptureState> = _state.asStateFlow()
 
+  /** Aliciya baglanti durumu; gonderim yoksa `null`. */
+  private val _link = MutableStateFlow<StreamSender.State?>(null)
+  val link: StateFlow<StreamSender.State?> = _link.asStateFlow()
+
   val stats = CaptureStats()
 
   internal fun update(newState: CaptureState) {
     _state.value = newState
+  }
+
+  internal fun updateLink(newLink: StreamSender.State?) {
+    _link.value = newLink
   }
 }
 

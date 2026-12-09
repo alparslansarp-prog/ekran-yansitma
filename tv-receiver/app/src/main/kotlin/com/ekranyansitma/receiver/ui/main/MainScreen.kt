@@ -1,105 +1,110 @@
 package com.ekranyansitma.receiver.ui.main
 
-import androidx.compose.foundation.layout.Arrangement
+import android.view.SurfaceHolder
+import android.view.SurfaceView
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation3.runtime.NavKey
 import com.ekranyansitma.receiver.R
-import com.ekranyansitma.receiver.data.DefaultDataRepository
-import com.ekranyansitma.receiver.ui.theme.EkranYansitmaTVTheme
+import com.ekranyansitma.receiver.stream.ReceiverController
+import com.ekranyansitma.receiver.stream.Transport
+import kotlinx.coroutines.delay
 
+/** Alici ekrani: gelen goruntuyu en-boy oranini koruyarak tam ekran gosterir. */
 @Composable
-fun MainScreen(
-  onItemClick: (NavKey) -> Unit,
-  modifier: Modifier = Modifier,
-  viewModel: MainScreenViewModel = viewModel { MainScreenViewModel(DefaultDataRepository()) },
-) {
-  val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-  when (val state = uiState) {
-    MainScreenUiState.Loading -> {
-      Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-      ) {
-        CircularProgressIndicator()
-      }
-    }
-    is MainScreenUiState.Success -> {
-      MainScreen(data = state.data, modifier = modifier)
-    }
-    is MainScreenUiState.Error -> {
-      Text("Error loading data: ${state.throwable.message}")
+fun MainScreen(modifier: Modifier = Modifier) {
+  val context = LocalContext.current
+  val controller = remember { ReceiverController() }
+  val state by controller.state.collectAsStateWithLifecycle()
+  val hint = remember { Transport.connectionHint(context) }
+
+  DisposableEffect(controller) {
+    val receiver = Transport.createReceiver(controller)
+    receiver?.start()
+    onDispose {
+      receiver?.stop()
+      controller.release()
     }
   }
-}
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun MainScreen(data: List<String>, modifier: Modifier = Modifier) {
-  Scaffold(
-    modifier = modifier,
-    topBar = {
-      CenterAlignedTopAppBar(
-        title = { Text(stringResource(R.string.app_name)) },
-        colors = TopAppBarDefaults.topAppBarColors(
-          containerColor = MaterialTheme.colorScheme.primaryContainer,
-          titleContentColor = MaterialTheme.colorScheme.primary
+  var fps by remember { mutableIntStateOf(0) }
+  LaunchedEffect(state.peer) {
+    var last = controller.renderedFrames
+    while (state.peer != null) {
+      delay(1_000)
+      val now = controller.renderedFrames
+      fps = (now - last).toInt()
+      last = now
+    }
+  }
+
+  Box(modifier.fillMaxSize().background(Color.Black)) {
+    val aspect = if (state.videoWidth > 0 && state.videoHeight > 0) {
+      state.videoWidth.toFloat() / state.videoHeight
+    } else {
+      DEFAULT_ASPECT
+    }
+    AndroidView(
+      factory = { ctx ->
+        SurfaceView(ctx).apply {
+          keepScreenOn = true
+          holder.addCallback(object : SurfaceHolder.Callback {
+            override fun surfaceCreated(holder: SurfaceHolder) {
+              controller.attachSurface(holder.surface)
+            }
+
+            override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) = Unit
+
+            override fun surfaceDestroyed(holder: SurfaceHolder) {
+              controller.detachSurface()
+            }
+          })
+        }
+      },
+      modifier = Modifier.align(Alignment.Center).aspectRatio(aspect),
+    )
+
+    val peer = state.peer
+    Column(Modifier.safeDrawingPadding().padding(24.dp)) {
+      if (peer == null) {
+        Text(stringResource(R.string.receiver_title), color = Color.White, style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.receiver_transport, Transport.NAME), color = Color.White)
+        Text(
+          if (hint != null) stringResource(R.string.receiver_address, hint) else stringResource(R.string.receiver_no_address),
+          color = Color.White,
+          style = MaterialTheme.typography.titleLarge,
         )
-      )
-    }
-  ) { innerPadding ->
-
-    // App Content
-
-    Column(
-      modifier = Modifier.padding(innerPadding),
-      verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-      data.forEach { Greeting(it) }
-      Button(
-        modifier = Modifier.padding(24.dp, 24.dp),
-        onClick = { /* Button clicked */ }
-      ) {
-        Text("OK")
+        state.lastError?.let { Text(stringResource(R.string.receiver_last_error, it), color = Color(0xFFFF8A80)) }
+      } else {
+        Text(
+          stringResource(R.string.receiver_streaming, peer, state.videoWidth, state.videoHeight, fps),
+          color = Color.White,
+          modifier = Modifier.background(Color(0x80000000)).padding(8.dp),
+        )
       }
-
-      // TODO: Extend app UI with more Jetpack Compose UI elements here
-
     }
   }
 }
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-  Text(
-    text = "Hello $name !",
-    modifier = modifier.padding(16.dp, 16.dp),
-    style = MaterialTheme.typography.bodyLarge
-  )
-}
-
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun MainScreenPreview() {
-  EkranYansitmaTVTheme { MainScreen(listOf("Android")) }
-}
-
+private const val DEFAULT_ASPECT = 9f / 16f

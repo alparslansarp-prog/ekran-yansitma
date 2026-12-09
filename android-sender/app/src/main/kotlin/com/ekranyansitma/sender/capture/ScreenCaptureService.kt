@@ -25,18 +25,29 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import com.ekranyansitma.sender.MainActivity
 import com.ekranyansitma.sender.R
+import com.ekranyansitma.sender.stream.StreamSender
+import com.ekranyansitma.sender.stream.Transport
 
 /**
  * Ekran yakalama servisi. Android 14+ kurali geregi `mediaProjection` tipinde on plan servisidir ve
  * MediaProjection yalnizca startForeground'dan SONRA alinir.
  *
- * Su an kodlanan kareler yalnizca istatistige yazilir; ag aktarimi sonraki adimda eklenecek.
+ * Kodlanan kareler istatistige yazilir ve (varsa) derleme tipinin `Transport`'u ile aliciya gonderilir.
  */
 class ScreenCaptureService : Service() {
   private val mainHandler = Handler(Looper.getMainLooper())
   private var projection: MediaProjection? = null
   private var virtualDisplay: VirtualDisplay? = null
   private var encoder: VideoEncoder? = null
+  private var sender: StreamSender? = null
+
+  private val senderListener = object : StreamSender.Listener {
+    override fun onStateChanged(state: StreamSender.State) = CaptureSession.updateLink(state)
+
+    override fun onKeyframeNeeded() {
+      mainHandler.post { forceKeyframe() }
+    }
+  }
 
   private val statsLogger = object : Runnable {
     override fun run() {
@@ -58,7 +69,7 @@ class ScreenCaptureService : Service() {
           fail("Ekran yakalama izni verisi eksik")
         } else {
           startInForeground()
-          startCapture(resultCode, data)
+          startCapture(resultCode, data, intent.getStringExtra(EXTRA_TARGET).orEmpty())
         }
       }
       ACTION_STOP -> stopSelf()
@@ -72,7 +83,7 @@ class ScreenCaptureService : Service() {
     super.onDestroy()
   }
 
-  private fun startCapture(resultCode: Int, data: Intent) {
+  private fun startCapture(resultCode: Int, data: Intent, target: String) {
     if (projection != null) return
     try {
       val manager = getSystemService(MediaProjectionManager::class.java)
@@ -89,13 +100,20 @@ class ScreenCaptureService : Service() {
       val (width, height) = displaySize()
       val config = EncoderConfig.forDisplay(width, height)
       CaptureSession.stats.reset()
+      // Gonderici kodlayicidan ONCE olusturulur ki ilk SPS/PPS kacmasin
+      val snd = Transport.createSender(target, senderListener)
+      sender = snd
       val enc = VideoEncoder(
         config,
-        onFrame = { CaptureSession.stats.record(it) },
+        onFrame = {
+          CaptureSession.stats.record(it)
+          snd?.send(it)
+        },
         onError = { e -> mainHandler.post { fail("Kodlayici hatasi: ${e.message}") } },
       )
       encoder = enc
       enc.start()
+      snd?.start()
       virtualDisplay = mp.createVirtualDisplay(
         "EkranYansitma",
         config.width,
@@ -116,12 +134,28 @@ class ScreenCaptureService : Service() {
 
   private fun stopCapture() {
     mainHandler.removeCallbacks(statsLogger)
+    sender?.close()
+    sender = null
+    CaptureSession.updateLink(null)
     virtualDisplay?.release()
     virtualDisplay = null
     encoder?.release()
     encoder = null
     projection?.stop()
     projection = null
+  }
+
+  /**
+   * Anahtar kare ister. Ekran durgunsa kodlayiciya ~1 sn sonra hic kare gelmedigi olculdu
+   * (docs/test-sonuclari/2026-12-09-faz3-adim2-ekran-yakalama.md); yuzeyi ayirip yeniden
+   * baglamak VirtualDisplay'e yeni bir kare cizdirir.
+   */
+  private fun forceKeyframe() {
+    val enc = encoder ?: return
+    val vd = virtualDisplay ?: return
+    enc.requestKeyframe()
+    vd.surface = null
+    vd.surface = enc.inputSurface
   }
 
   private fun fail(message: String) {
@@ -176,13 +210,18 @@ class ScreenCaptureService : Service() {
     private const val ACTION_STOP = "com.ekranyansitma.sender.capture.STOP"
     private const val EXTRA_RESULT_CODE = "resultCode"
     private const val EXTRA_DATA = "data"
+    private const val EXTRA_TARGET = "target"
 
-    /** [data]: MediaProjectionManager.createScreenCaptureIntent() sonucunun Intent'i. Her oturum icin yeni izin gerekir. */
-    fun start(context: Context, resultCode: Int, data: Intent) {
+    /**
+     * [data]: MediaProjectionManager.createScreenCaptureIntent() sonucunun Intent'i. Her oturum icin yeni izin gerekir.
+     * [target]: alici adresi; bossa yalnizca kodlanir, gonderilmez.
+     */
+    fun start(context: Context, resultCode: Int, data: Intent, target: String) {
       val intent = Intent(context, ScreenCaptureService::class.java)
         .setAction(ACTION_START)
         .putExtra(EXTRA_RESULT_CODE, resultCode)
         .putExtra(EXTRA_DATA, data)
+        .putExtra(EXTRA_TARGET, target)
       ContextCompat.startForegroundService(context, intent)
     }
 
