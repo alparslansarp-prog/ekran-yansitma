@@ -33,6 +33,8 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener {
   private val latency = LatencyMeter()
   @Volatile private var lastReportUs = 0L
   private val clockSamples = AtomicLong()
+  /** Yalnizca kod cozucunun cikti is parcacigindan kullanilir. */
+  private var consecutiveLateSkips = 0
   private val displayedFrames = AtomicLong()
 
   private val lock = Any()
@@ -103,6 +105,26 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener {
     latency.onFrameHandedOff(ptsUs, handoffNs / 1_000)
   }
 
+  /**
+   * Ag takilmasindan sonra biriken kareler gec gelir; bunlari cizmek goruntuyu "yavas cekim" gibi
+   * geride oynatir. Yakalanalı [MAX_LATENESS_US]'den fazla olmus kareler cizilmez. Ag surekli
+   * yavassa ekran donmasin diye art arda en fazla [MAX_CONSECUTIVE_LATE_SKIPS] kare atlanir.
+   * Saat farki tahmini guvenilir degilse (RTT > [MAX_CLOCK_RTT_FOR_SKIP_US], hata RTT/2'ye kadar)
+   * hic kare atlanmaz: kotu Wi-Fi'de RTT 800 ms'ye cikip tahminin ±400 ms saptigi olculdu.
+   */
+  override fun shouldRender(ptsUs: Long): Boolean {
+    val clock = latency.clockSample() ?: return true
+    if (clock.roundTripUs > MAX_CLOCK_RTT_FOR_SKIP_US) return true
+    val lateness = nowUs() - (ptsUs - clock.offsetUs)
+    if (lateness > MAX_LATENESS_US && consecutiveLateSkips < MAX_CONSECUTIVE_LATE_SKIPS) {
+      consecutiveLateSkips++
+      latency.onFrameSkippedLate(ptsUs)
+      return false
+    }
+    consecutiveLateSkips = 0
+    return true
+  }
+
   override fun onControlConnected() {
     latency.resetClock()
     clockSamples.set(0)
@@ -152,5 +174,8 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener {
     /** Gecikme raporlari bu etiketle yazilir: `adb logcat -s Latency` */
     private const val LATENCY_TAG = "Latency"
     private const val REPORT_INTERVAL_US = 5_000_000L
+    private const val MAX_LATENESS_US = 300_000L
+    private const val MAX_CONSECUTIVE_LATE_SKIPS = 30
+    private const val MAX_CLOCK_RTT_FOR_SKIP_US = 100_000L
   }
 }

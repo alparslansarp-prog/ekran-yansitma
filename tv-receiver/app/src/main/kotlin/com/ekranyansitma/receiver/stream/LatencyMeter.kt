@@ -38,6 +38,8 @@ class LatencyMeter(private val clock: ClockWindow = ClockWindow()) {
     val estimatedDisplays: Int,
     /** Saat farki henuz bilinmedigi icin hesaba katilamayan gosterilmis kare sayisi. */
     val skippedFrames: Int,
+    /** Cok gec geldigi icin cizilmeden atlanan kare sayisi; bunlar [total]'a girmez. */
+    val lateSkipped: Int = 0,
   ) {
     /** Saat farki tahmininin en kotu durumdaki hatasi. */
     val clockErrorBoundUs: Long
@@ -52,6 +54,7 @@ class LatencyMeter(private val clock: ClockWindow = ClockWindow()) {
       append(" ms hata<=").append(LatencyStats.ms(clockErrorBoundUs)).append(" ms")
       if (estimatedDisplays > 0) append(" | tahmini gosterim=").append(estimatedDisplays).append('/').append(total.count)
       if (skippedFrames > 0) append(" | saatsiz atlanan=").append(skippedFrames)
+      if (lateSkipped > 0) append(" | GEC ATLANAN=").append(lateSkipped)
     }
   }
 
@@ -62,8 +65,10 @@ class LatencyMeter(private val clock: ClockWindow = ClockWindow()) {
     val decode = LatencyStats()
     var estimated = 0
     var skipped = 0
+    var lateSkipped = 0
 
     fun reset() {
+      lateSkipped = 0
       total.reset()
       handoff.reset()
       network.reset()
@@ -81,6 +86,21 @@ class LatencyMeter(private val clock: ClockWindow = ClockWindow()) {
   private val handoffs = boundedMap()
 
   fun onClockSample(sample: ClockSample) = clock.add(sample)
+
+  /** Gonderici saati − alici saati; henuz bilinmiyorsa `null`. */
+  fun clockOffsetUs(): Long? = clock.best()?.offsetUs
+
+  /** Hesapta kullanilan saat ornegi (fark ve guvenilirligi icin RTT); henuz yoksa `null`. */
+  fun clockSample(): ClockSample? = clock.best()
+
+  /** Kare cok gec geldigi icin cizilmedi. Toplam gecikmeye girmez ama raporda sayilir. */
+  @Synchronized
+  fun onFrameSkippedLate(ptsUs: Long) {
+    arrivals.remove(ptsUs)
+    handoffs.remove(ptsUs)
+    interval.lateSkipped++
+    session.lateSkipped++
+  }
 
   @Synchronized
   fun onFrameArrived(ptsUs: Long, arrivalUs: Long) {
@@ -136,7 +156,7 @@ class LatencyMeter(private val clock: ClockWindow = ClockWindow()) {
   private fun report(w: Window): Report? {
     val total = w.total.summary() ?: return null
     val c = clock.best() ?: return null
-    return Report(total, w.handoff.summary(), w.network.summary(), w.decode.summary(), c, w.estimated, w.skipped)
+    return Report(total, w.handoff.summary(), w.network.summary(), w.decode.summary(), c, w.estimated, w.skipped, w.lateSkipped)
   }
 
   companion object {

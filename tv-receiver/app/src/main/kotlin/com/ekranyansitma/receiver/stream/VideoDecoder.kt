@@ -22,6 +22,9 @@ class VideoDecoder(private val surface: Surface, private val listener: Listener)
   interface Listener {
     fun onVideoSizeChanged(width: Int, height: Int)
 
+    /** Cozulen kare ekrana cizilsin mi? `false` ise kare atlanir (ornegin cok gec geldiyse). */
+    fun shouldRender(ptsUs: Long): Boolean
+
     /** Kare ekrana teslim edildi (releaseOutputBuffer). [handoffNs]: System.nanoTime saatinde. */
     fun onFrameRendered(ptsUs: Long, handoffNs: Long)
 
@@ -139,8 +142,9 @@ class VideoDecoder(private val surface: Surface, private val listener: Listener)
         val index = c.dequeueOutputBuffer(info, OUTPUT_TIMEOUT_US)
         if (index >= 0) {
           // Hemen ciz: bekletmek gecikme ekler
-          c.releaseOutputBuffer(index, true)
-          listener.onFrameRendered(info.presentationTimeUs, System.nanoTime())
+          val render = listener.shouldRender(info.presentationTimeUs)
+          c.releaseOutputBuffer(index, render)
+          if (render) listener.onFrameRendered(info.presentationTimeUs, System.nanoTime())
         } else if (index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
           val f = c.outputFormat
           val width = if (f.containsKey("crop-right")) f.getInteger("crop-right") - f.getInteger("crop-left") + 1 else f.getInteger(MediaFormat.KEY_WIDTH)

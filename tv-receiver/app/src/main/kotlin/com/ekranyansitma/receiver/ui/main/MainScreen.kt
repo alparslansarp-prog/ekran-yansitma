@@ -88,6 +88,8 @@ fun MainScreen(modifier: Modifier = Modifier) {
     )
 
     val peer = state.peer
+    // Baglanti bitince SurfaceView son kareyi tutar; donuk eski goruntu gostermemek icin ortulur
+    if (peer == null) Box(Modifier.fillMaxSize().background(Color.Black))
     Column(Modifier.safeDrawingPadding().padding(24.dp)) {
       if (peer == null) {
         Text(stringResource(R.string.receiver_title), color = Color.White, style = MaterialTheme.typography.headlineMedium)

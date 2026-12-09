@@ -97,4 +97,25 @@ class LatencyMeterTest {
     m.onFrameDisplayed(ptsUs = 1, displayUs = 10_000)
     assertNull(m.takeIntervalReport())
   }
+
+  @Test
+  fun `gec atlanan kareler toplama girmez ama sayilir`() {
+    val m = LatencyMeter()
+    m.onClockSample(ClockSample(offsetUs = 0, roundTripUs = 1_000))
+    m.onFrameArrived(ptsUs = 0, arrivalUs = 900_000)
+    m.onFrameSkippedLate(ptsUs = 0)
+    m.onFrameDisplayed(ptsUs = 1, displayUs = 50_001)
+    val r = m.takeIntervalReport()!!
+    assertEquals(1, r.total.count)
+    assertEquals(1, r.lateSkipped)
+    assertNull(r.network) // atlanan karenin alinma kaydi silindi
+  }
+
+  @Test
+  fun `saat farki disariya verilir`() {
+    val m = LatencyMeter()
+    assertNull(m.clockOffsetUs())
+    m.onClockSample(ClockSample(offsetUs = 42, roundTripUs = 1_000))
+    assertEquals(42L, m.clockOffsetUs())
+  }
 }

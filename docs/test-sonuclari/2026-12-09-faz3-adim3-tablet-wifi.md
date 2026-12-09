@@ -14,7 +14,7 @@
 | Gönderici | Samsung Galaxy A37 5G (SM-A376B/DS) | 17 | 192.168.16.121 |
 | Alıcı | Samsung Galaxy Tab S10+ (SM-X820) | 16 | 192.168.16.111 |
 
-- İki cihaz da aynı ev Wi-Fi ağında (5 GHz).
+- İki cihaz da aynı paylaşımlı ofis Wi-Fi ağında (5 GHz, 802.11ac).
 - İki cihaz da test sırasında USB ile PC'ye bağlıydı. USB yalnızca adb komutları ve log için kullanıldı; görüntü Wi-Fi üzerinden gitti.
 
 ## Ağ ölçümü (tabletten telefona ping)
