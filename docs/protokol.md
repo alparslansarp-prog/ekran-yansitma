@@ -161,6 +161,14 @@ kamera ile "ekrandan ekrana" ölçümle doğrulanır.
 1. PIN yolu için PAKE kütüphanesi (SPAKE2 vb.) — seçilmedi.
 2. TLS 1.3 + kendinden imzalı sertifika + parmak izi doğrulaması için Android'de özel
    `TrustManager` gerekecek; FAZ 3'te prototiplenecek.
+   **Karar (9 Aralık, prototiple doğrulandı):** TLS 1.3 yalnız; Android Keystore'da ECDSA P-256 anahtar
+   ve Keystore'un ürettiği kendinden imzalı sertifika; `PinnedTrustManager` karşı tarafı yalnızca
+   sertifikanın SHA-256 parmak iziyle doğrular (zincir, tarih, ana makine adı bilerek kontrol edilmez);
+   alıcıda istemci sertifikası zorunlu (mTLS). Kod: `protocol-spec/.../tls/Tls.kt`.
+   Doğrulama: JVM'de gerçek el sıkışmayla 5 test; telefon ↔ emülatör arasında görüntü akışı, yanlış
+   parmak izinin reddi (docs/test-sonuclari/2026-12-09-faz3-tls-prototipi.md).
+   **Kalan:** gerçek cihazda iyi Wi-Fi'de TLS maliyeti (USB+emülatör yolunda ağ bölümüne ~25–35 ms
+   eklendi, emülatör kaynaklı olabilir) ve tablet/TV'de sunucu tarafı el sıkışmasının iyi ağda doğrulanması.
 3. Ses/görüntü senkronu: başlangıçta yalnızca `pts` ile; kayma ölçülürse ayar eklenecek.
 4. Zayıf Wi-Fi'de TCP yetersiz kalırsa UDP/RTP'ye geçiş (CLAUDE.md'deki karar) — FAZ 8 testleri.
    İlk veri (9 Aralık, tablet alıcı): normal koşulda TCP yeterli (medyan ~78 ms), ancak ağ birkaç

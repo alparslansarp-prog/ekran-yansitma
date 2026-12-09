@@ -9,6 +9,7 @@ import com.ekranyansitma.protocol.MediaFrameCodec
 import com.ekranyansitma.protocol.MediaFrameType
 import com.ekranyansitma.protocol.Protocol
 import com.ekranyansitma.protocol.ProtocolException
+import com.ekranyansitma.protocol.tls.Tls
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.IOException
@@ -16,10 +17,14 @@ import java.net.InetSocketAddress
 import java.net.Socket
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.TimeUnit
+import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLSocket
 import kotlin.concurrent.thread
 
 /**
- * SIFRESIZ, KIMLIK DOGRULAMASIZ TCP istemcisi. Yalnizca FAZ 3 prototipi icin, yalnizca debug derlemesinde.
+ * FAZ 3 prototip istemcisi, yalnizca debug derlemesinde.
+ * [tls] `null` ise SIFRESIZ ve kimlik dogrulamasiz TCP; degilse TLS 1.3 (alicinin parmak izi sabitlenmis,
+ * bkz. docs/protokol.md bolum 8 soru 2). Eslesme akisi henuz yok.
  *
  * docs/protokol.md bolum 4'teki gibi aliciya iki baglanti acar; her birinin ilk mesaji `hello`'dur:
  * - medya: `hello(role=media)` ardindan ikili medya cerceveleri
@@ -34,15 +39,16 @@ import kotlin.concurrent.thread
  * biriktigi olculdu. Bu yuzden tampon [SEND_BUFFER_BYTES] ile kucultulur ve gonderilmeden once
  * [MAX_FRAME_AGE_US]'den eski kareler atilir.
  */
-internal class PlainTcpSender(
+internal class DebugTcpSender(
   private val host: String,
   private val port: Int,
   private val listener: StreamSender.Listener,
+  private val tls: SSLContext?,
 ) : StreamSender {
 
   private val queue = ArrayBlockingQueue<MediaFrame>(QUEUE_CAPACITY)
-  private val mediaWorker = thread(start = false, name = "PlainTcpSender-media") { retryLoop("medya", reportState = true) { mediaSession(it) } }
-  private val controlWorker = thread(start = false, name = "PlainTcpSender-control") { retryLoop("kontrol", reportState = false) { controlSession(it) } }
+  private val mediaWorker = thread(start = false, name = "DebugTcpSender-media") { retryLoop("medya", reportState = true) { mediaSession(it) } }
+  private val controlWorker = thread(start = false, name = "DebugTcpSender-control") { retryLoop("kontrol", reportState = false) { controlSession(it) } }
 
   /** Kodlayicinin son SPS/PPS'i; her yeni baglantinin basinda gonderilir. */
   @Volatile private var lastConfig: MediaFrame? = null
@@ -77,8 +83,10 @@ internal class PlainTcpSender(
 
   override fun close() {
     closed = true
-    mediaSocket?.close()
-    controlSocket?.close()
+    val sockets = listOfNotNull(mediaSocket, controlSocket)
+    // TLS soketini kapatmak karsiya close_notify yazar (ag islemi): ana is parcaciginda
+    // NetworkOnMainThreadException ile cokme olculdu. Kapatma arka planda yapilir.
+    thread(name = "DebugTcpSender-close") { sockets.forEach { runCatching { it.close() } } }
     mediaWorker.interrupt()
     controlWorker.interrupt()
   }
@@ -104,7 +112,18 @@ internal class PlainTcpSender(
           s.tcpNoDelay = true
           s.sendBufferSize = SEND_BUFFER_BYTES
           s.connect(InetSocketAddress(host, port), CONNECT_TIMEOUT_MS)
-          session(s)
+          if (tls == null) {
+            session(s)
+          } else {
+            (tls.socketFactory.createSocket(s, host, port, true) as SSLSocket).use { secure ->
+              Tls.configure(secure)
+              val started = System.nanoTime()
+              secure.startHandshake()
+              Log.i(TAG, "$name TLS: ${secure.session.protocol} ${secure.session.cipherSuite} " +
+                "el sikisma ${(System.nanoTime() - started) / 1_000_000} ms, alici ${Tls.shortFingerprint(Tls.peerFingerprint(secure))}")
+              session(secure)
+            }
+          }
         }
       } catch (e: IOException) {
         if (!closed) {
@@ -199,7 +218,7 @@ internal class PlainTcpSender(
   }
 
   companion object {
-    private const val TAG = "PlainTcpSender"
+    private const val TAG = "DebugTcpSender"
     /** 60 fps'te ~0,5 sn; daha fazlasi biriktiyse ag yetismiyor demektir. */
     private const val QUEUE_CAPACITY = 30
     private const val CONNECT_TIMEOUT_MS = 3_000

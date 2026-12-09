@@ -7,6 +7,7 @@ import com.ekranyansitma.protocol.ControlMessage
 import com.ekranyansitma.protocol.MediaFrameCodec
 import com.ekranyansitma.protocol.Protocol
 import com.ekranyansitma.protocol.ProtocolException
+import com.ekranyansitma.protocol.tls.Tls
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.IOException
@@ -15,20 +16,29 @@ import java.io.OutputStream
 import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
+import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLServerSocket
+import javax.net.ssl.SSLSocket
 import kotlin.concurrent.thread
 
 /**
- * SIFRESIZ, KIMLIK DOGRULAMASIZ TCP sunucusu. Yalnizca FAZ 3 prototipi icin, yalnizca debug derlemesinde.
+ * FAZ 3 prototip sunucusu, yalnizca debug derlemesinde.
+ * [tls] `null` ise SIFRESIZ ve kimlik dogrulamasiz TCP; degilse TLS 1.3 ve istemci sertifikasi zorunlu
+ * (docs/protokol.md bolum 8 soru 2). Eslesme akisi henuz yok: her gondericinin sertifikasi kabul edilir,
+ * parmak izi kayda yazilir.
  *
  * Tek portta dinler; her baglantinin ilk mesaji `hello`'dur ve rolunu soyler (docs/protokol.md bolum 4):
  * - medya: ardindan bolum 6.1 bicimindeki cerceveler
  * - kontrol: alici buradan duzenli `ping` gonderir, gelen `pong`'larla saat farkini olcer (bolum 7)
  * Ayni anda tek gonderici: ayni rolde yeni baglanti gelirse eskisi kapatilir.
  */
-internal class PlainTcpReceiver(
+internal class DebugTcpReceiver(
   private val port: Int,
   private val listener: StreamReceiver.Listener,
+  private val tls: SSLContext?,
 ) : StreamReceiver {
+  private val label = if (tls == null) "sifresiz" else "TLS"
+
 
   private val lock = Any()
   @Volatile private var server: ServerSocket? = null
@@ -37,15 +47,13 @@ internal class PlainTcpReceiver(
   private var controlOut: OutputStream? = null
 
   override fun start() {
-    thread(name = "PlainTcpReceiver") { acceptLoop() }
+    thread(name = "DebugTcpReceiver-$label") { acceptLoop() }
   }
 
   override fun stop() {
-    server?.close()
-    synchronized(lock) {
-      media?.close()
-      control?.close()
-    }
+    val sockets = synchronized(lock) { listOfNotNull(server, media, control) }
+    // TLS soketini kapatmak ag islemidir (close_notify); stop() arayuz is parcacigindan cagrilir
+    thread(name = "DebugTcpReceiver-close") { sockets.forEach { runCatching { it.close() } } }
   }
 
   override fun requestKeyframe() {
@@ -59,18 +67,19 @@ internal class PlainTcpReceiver(
 
   private fun acceptLoop() {
     try {
-      ServerSocket().use { ss ->
+      val created = tls?.serverSocketFactory?.createServerSocket()?.let { Tls.configure(it as SSLServerSocket) } ?: ServerSocket()
+      created.use { ss ->
         ss.reuseAddress = true
         ss.bind(InetSocketAddress(port))
         server = ss
-        Log.i(TAG, "Dinleniyor: port $port")
+        Log.i(TAG, "Dinleniyor ($label): port $port")
         while (!ss.isClosed) {
           val socket = try {
             ss.accept()
           } catch (e: IOException) {
             break // stop() sunucuyu kapatti
           }
-          thread(name = "PlainTcpReceiver-conn") { handle(socket) }
+          thread(name = "DebugTcpReceiver-conn") { handle(socket) }
         }
       }
     } catch (e: IOException) {
@@ -85,6 +94,12 @@ internal class PlainTcpReceiver(
     try {
       socket.tcpNoDelay = true
       socket.soTimeout = HELLO_TIMEOUT_MS
+      if (socket is SSLSocket) {
+        val started = System.nanoTime()
+        socket.startHandshake()
+        Log.i(TAG, "TLS: ${socket.session.protocol} ${socket.session.cipherSuite} el sikisma " +
+          "${(System.nanoTime() - started) / 1_000_000} ms, gonderici parmak izi ${Tls.peerFingerprint(socket)}")
+      }
       input = BufferedInputStream(socket.getInputStream(), READ_BUFFER_BYTES)
       hello = ControlCodec.read(input) as? ControlMessage.Hello
         ?: throw ProtocolException("Ilk mesaj hello degil")
@@ -136,7 +151,7 @@ internal class PlainTcpReceiver(
       controlOut = out
     }
     listener.onControlConnected()
-    val pinger = thread(name = "PlainTcpReceiver-ping") { pingLoop(out) }
+    val pinger = thread(name = "DebugTcpReceiver-ping") { pingLoop(out) }
     try {
       while (true) {
         val message = ControlCodec.read(input) ?: break
@@ -191,7 +206,7 @@ internal class PlainTcpReceiver(
   private fun nowUs() = System.nanoTime() / 1_000
 
   companion object {
-    private const val TAG = "PlainTcpReceiver"
+    private const val TAG = "DebugTcpReceiver"
     private const val READ_BUFFER_BYTES = 256 * 1024
     private const val HELLO_TIMEOUT_MS = 5_000
     private const val INITIAL_PINGS = 10
