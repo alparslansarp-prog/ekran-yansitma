@@ -1,6 +1,7 @@
 package com.ekranyansitma.receiver.stream
 
 import com.ekranyansitma.protocol.ClockSample
+import com.ekranyansitma.protocol.ControlMessage
 import com.ekranyansitma.protocol.MediaFrame
 
 /**
@@ -33,5 +34,8 @@ interface StreamReceiver {
      * [ClockSample.offsetUs] = gondericinin saati eksi alicinin saati.
      */
     fun onClockSample(sample: ClockSample)
+
+    /** Gonderici oynatma modunu bildirdi (baglaninca ve kullanici degistirince). */
+    fun onPlaybackModeChanged(mode: ControlMessage.PlaybackMode) {}
   }
 }

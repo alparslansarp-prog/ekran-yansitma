@@ -1,5 +1,6 @@
 package com.ekranyansitma.sender.stream
 
+import com.ekranyansitma.protocol.ControlMessage
 import com.ekranyansitma.protocol.MediaFrame
 
 /**
@@ -14,6 +15,9 @@ interface StreamSender {
   fun send(frame: MediaFrame)
 
   fun close()
+
+  /** Aliciya oynatma modunu bildirir; baglanti yoksa saklanir, baglaninca gonderilir. Beklemeden doner. */
+  fun setPlaybackMode(mode: ControlMessage.PlaybackMode)
 
   sealed interface State {
     data object Connecting : State

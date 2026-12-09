@@ -119,6 +119,8 @@ class ScreenCaptureService : Service() {
       // Gonderici kodlayicidan ONCE olusturulur ki ilk SPS/PPS kacmasin
       val snd = Transport.createSender(target, senderListener)
       sender = snd
+      snd?.setPlaybackMode(CaptureSession.playbackMode.value)
+      CaptureSession.activeSender = snd
       val enc = VideoEncoder(
         config,
         onFrame = {
@@ -182,6 +184,7 @@ class ScreenCaptureService : Service() {
   private fun stopCapture() {
     mainHandler.removeCallbacks(statsLogger)
     stopAudio()
+    CaptureSession.activeSender = null
     sender?.close()
     sender = null
     CaptureSession.updateLink(null)

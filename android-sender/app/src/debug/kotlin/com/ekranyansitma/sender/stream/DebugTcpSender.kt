@@ -59,6 +59,20 @@ internal class DebugTcpSender(
   @Volatile private var closed = false
   @Volatile private var mediaSocket: Socket? = null
   @Volatile private var controlSocket: Socket? = null
+  @Volatile private var controlOut: BufferedOutputStream? = null
+  @Volatile private var playbackMode = ControlMessage.PlaybackMode.FILM
+  /** Kontrol akisina yazanlar (pong'lar ve mod mesaji) ayri is parcaciklarinda; karismasinlar. */
+  private val controlWriteLock = Any()
+
+  override fun setPlaybackMode(mode: ControlMessage.PlaybackMode) {
+    playbackMode = mode
+    val out = controlOut ?: return
+    // Cagri arayuz is parcacigindan gelebilir; ag islemi orada yapilamaz
+    thread(name = "DebugTcpSender-mode") {
+      runCatching { synchronized(controlWriteLock) { ControlCodec.write(ControlMessage.SetPlaybackMode(mode), out) } }
+        .onFailure { Log.w(TAG, "Mod gonderilemedi: ${it.message}") }
+    }
+  }
 
   override fun start() {
     mediaWorker.start()
@@ -196,14 +210,18 @@ internal class DebugTcpSender(
     try {
       val input = BufferedInputStream(s.getInputStream())
       val out = BufferedOutputStream(s.getOutputStream())
-      ControlCodec.write(hello(ControlMessage.Role.CONTROL), out)
-      Log.i(TAG, "Kontrol baglandi: $host:$port")
+      synchronized(controlWriteLock) {
+        ControlCodec.write(hello(ControlMessage.Role.CONTROL), out)
+        ControlCodec.write(ControlMessage.SetPlaybackMode(playbackMode), out)
+      }
+      controlOut = out
+      Log.i(TAG, "Kontrol baglandi: $host:$port, mod=$playbackMode")
       while (!closed) {
         val message = ControlCodec.read(input) ?: break
         val receivedUs = nowUs()
         when (message) {
           is ControlMessage.Ping ->
-            ControlCodec.write(ControlMessage.Pong(message.id, message.t0, receivedUs, nowUs()), out)
+            synchronized(controlWriteLock) { ControlCodec.write(ControlMessage.Pong(message.id, message.t0, receivedUs, nowUs()), out) }
           is ControlMessage.KeyframeRequest -> {
             Log.i(TAG, "Alici anahtar kare istedi")
             listener.onKeyframeNeeded()
@@ -212,6 +230,7 @@ internal class DebugTcpSender(
         }
       }
     } finally {
+      controlOut = null
       controlSocket = null
     }
   }

@@ -10,6 +10,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -17,6 +20,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,7 +29,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -33,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ekranyansitma.protocol.ControlMessage.PlaybackMode
 import com.ekranyansitma.sender.R
 import com.ekranyansitma.sender.capture.CaptureSession
 import com.ekranyansitma.sender.capture.CaptureState
@@ -59,6 +66,13 @@ fun MainScreen(modifier: Modifier = Modifier) {
   val link by CaptureSession.link.collectAsStateWithLifecycle()
   val prefs = remember { context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
   var target by rememberSaveable { mutableStateOf(prefs.getString(PREF_TARGET, "").orEmpty()) }
+  val playbackMode by CaptureSession.playbackMode.collectAsStateWithLifecycle()
+  LaunchedEffect(Unit) {
+    // Kayitli secimi geri yukle (varsayilan Film)
+    prefs.getString(PREF_MODE, null)?.let { saved ->
+      PlaybackMode.entries.firstOrNull { it.name == saved }?.let { CaptureSession.setPlaybackMode(it) }
+    }
+  }
 
   val projectionManager = remember { context.getSystemService(MediaProjectionManager::class.java) }
   val projectionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -116,6 +130,31 @@ fun MainScreen(modifier: Modifier = Modifier) {
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
       )
     }
+    // Yansitma sirasinda da degistirilebilir; alici hemen uygular
+    Column(Modifier.selectableGroup()) {
+      Text(stringResource(R.string.mode_title), style = MaterialTheme.typography.titleMedium)
+      listOf(
+        PlaybackMode.FILM to R.string.mode_film,
+        PlaybackMode.LOW_LATENCY to R.string.mode_low_latency,
+      ).forEach { (mode, label) ->
+        Row(
+          Modifier
+            .selectable(
+              selected = playbackMode == mode,
+              onClick = {
+                prefs.edit { putString(PREF_MODE, mode.name) }
+                CaptureSession.setPlaybackMode(mode)
+              },
+              role = Role.RadioButton,
+            )
+            .padding(vertical = 4.dp),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          RadioButton(selected = playbackMode == mode, onClick = null)
+          Text(stringResource(label), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 8.dp))
+        }
+      }
+    }
     link?.let { Text(linkText(it), style = MaterialTheme.typography.bodyLarge) }
     Button(onClick = { if (running) ScreenCaptureService.stop(context) else startCapture() }) {
       Text(stringResource(if (running) R.string.capture_stop else R.string.capture_start))
@@ -140,3 +179,4 @@ private fun linkText(link: StreamSender.State): String = when (link) {
 
 private const val PREFS_NAME = "sender"
 private const val PREF_TARGET = "target"
+private const val PREF_MODE = "playback_mode"

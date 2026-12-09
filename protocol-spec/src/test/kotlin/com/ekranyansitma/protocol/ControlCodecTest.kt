@@ -28,6 +28,8 @@ class ControlCodecTest {
     Ping(id = 7, t0 = 1_000_000),
     Pong(id = 7, t0 = 1_000_000, t1 = 5_000_100, t2 = 5_000_200),
     Bitrate(bitrate = 4_000_000),
+    ControlMessage.SetPlaybackMode(ControlMessage.PlaybackMode.FILM),
+    ControlMessage.SetPlaybackMode(ControlMessage.PlaybackMode.LOW_LATENCY),
     ControlMessage.Error(code = "version", message = "Desteklenmeyen surum"),
   )
 
@@ -51,6 +53,10 @@ class ControlCodecTest {
     assertEquals("""{"t":"keyframe"}""", ControlCodec.encode(KeyframeRequest).decodeToString())
     assertEquals("""{"t":"pake","round":2,"data":"AA"}""", ControlCodec.encode(Pake(2, "AA")).decodeToString())
     assertEquals("""{"t":"pake_confirm","tag":"dA"}""", ControlCodec.encode(PakeConfirm("dA")).decodeToString())
+    assertEquals(
+      """{"t":"playback_mode","mode":"low_latency"}""",
+      ControlCodec.encode(ControlMessage.SetPlaybackMode(ControlMessage.PlaybackMode.LOW_LATENCY)).decodeToString(),
+    )
     // null alanlar yazilmaz
     assertEquals("""{"t":"stop"}""", ControlCodec.encode(Stop()).decodeToString())
     assertEquals(

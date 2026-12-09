@@ -117,6 +117,7 @@ En fazla 64 KiB. Her mesajda `"t"` (tip) alanı bulunur.
 | `start_ack` | A→G | `session` | Medya bağlantısı bu token ile açılır |
 | `stop` | iki yön | `reason` | Oturumu kapat |
 | `keyframe` | A→G | — | Alıcı kod çözmeyi kaybetti, anahtar kare iste |
+| `playback_mode` | G→A | `mode`: `film` \| `low_latency` | Oynatma modu (bölüm 8, soru 3). Kontrol bağlantısı kurulunca ve kullanıcı değiştirince gönderilir; gelmezse alıcı `film` uygular |
 | `ping` | iki yön | `id`, `t0` (gönderenin gönderme anı, µs) | Gidiş-dönüş süresi ve saat farkı ölçümü |
 | `pong` | iki yön | `id`, `t0` (ping'den aynen), `t1` (ping'i alma anı), `t2` (pong'u gönderme anı) | `t1`/`t2` yanıtlayanın saatinde, µs |
 | `bitrate` | G→A | `bitrate` | Bilgi amaçlı; ağ kötüleşince düşürüldü |
@@ -206,8 +207,9 @@ kamera ile "ekrandan ekrana" ölçümle doğrulanır.
    alıcıda istemci sertifikası zorunlu (mTLS). Kod: `protocol-spec/.../tls/Tls.kt`.
    Doğrulama: JVM'de gerçek el sıkışmayla 5 test; telefon ↔ emülatör arasında görüntü akışı, yanlış
    parmak izinin reddi (docs/test-sonuclari/2026-12-09-faz3-tls-prototipi.md).
-   **Kalan:** gerçek cihazda iyi Wi-Fi'de TLS maliyeti (USB+emülatör yolunda ağ bölümüne ~25–35 ms
-   eklendi, emülatör kaynaklı olabilir) ve tablet/TV'de sunucu tarafı el sıkışmasının iyi ağda doğrulanması.
+   **Gerçek cihazda doğrulandı (9 Aralık, Grundig Google TV, 5 GHz):** TLS'li görüntü gecikmesi medyan
+   62,2 ms / p95 75,2 ms, şifresiz 60,1 / 81,7 ms — belirgin maliyet yok (emülatördeki +25–35 ms emülatör
+   kaynaklıydı). TV'de sunucu tarafı TLS el sıkışması 88–134 ms.
 3. Ses/görüntü senkronu: başlangıçta yalnızca `pts` ile; kayma ölçülürse ayar eklenecek.
    **Ölçüm (9 Aralık, tablet alıcı — TV değil):** ses, görüntüden belirgin şekilde geride.
    Uçtan uca ses (test sinyali bipi, pts'den bağımsız) medyan ~214 ms; görüntü medyan ~49 ms →
@@ -215,9 +217,18 @@ kamera ile "ekrandan ekrana" ölçümle doğrulanır.
    ~50–60 ms'si alıcının çalma tamponu + ses donanımı. ITU-R BT.1359'a göre sesin ~125 ms'den fazla
    geride kalması fark edilir (~185 ms kabul sınırı). Ayrıntı:
    docs/test-sonuclari/2026-12-09-faz3-ses-tablet-wifi.md.
-   **Karar bekliyor (proje sahibi):** senkron için görüntünün sese göre geciktirilmesi gerekiyor
-   (görüntü gecikmesi ~50 → ~200 ms'ye çıkar), ya da mod seçimi (film: senkron, oyun/sunum: en düşük
-   görüntü gecikmesi, ses geride).
+   **Karar (9 Aralık, proje sahibi):** iki oynatma modu; gönderici seçer, `playback_mode` mesajıyla
+   (bölüm 5.2) alıcıya bildirir, yansıtma sırasında değiştirilebilir.
+   - **Film** (varsayılan): alıcı her ses parçasını yakalama + hedef sürede çalar (titreşim tamponu:
+     hedef = ses varış gecikmesi p95 + cihazın ses donanımı gecikmesi + 20 ms parça + 15 ms pay;
+     erken parçanın önüne sessizlik, 30 ms'den fazla geç parçanın başı kırpılır). Görüntü kareleri
+     kod çözücüye verilmeden önce, sıkıştırılmış haldeyken aynı hedefe göre bekletilir.
+   - **Oyun / sunum:** görüntü beklemeden gösterilir; ses aynı titreşim tamponuyla çalar ve geride kalır.
+   Ölçüm (Grundig Google TV, 5 GHz): Film modunda görüntü ~279 ms, pts'ye göre ses−görüntü farkı
+   3–27 ms; Oyun modunda görüntü ~62 ms, ses ~240 ms geride. Bip ölçümü sesi pts'nin gösterdiğinden
+   ~35 ms daha geç buluyor (yakalama hattının zaman damgası); panelin görüntü gecikmesi ölçülmedi.
+   Ayrıntı: docs/test-sonuclari/2026-12-09-faz3-google-tv.md.
+   **Kalan (FAZ 3 kapısı):** ses kesintilerinin giderilmesi ve proje sahibinin kulakla dinleme onayı.
 4. Zayıf Wi-Fi'de TCP yetersiz kalırsa UDP/RTP'ye geçiş (CLAUDE.md'deki karar) — FAZ 8 testleri.
    İlk veri (9 Aralık, tablet alıcı): normal koşulda TCP yeterli (medyan ~78 ms), ancak ağ birkaç
    saniye durduğunda TCP eski veriyi yine teslim ettiği için tekil ~7 sn takılma görüldü.

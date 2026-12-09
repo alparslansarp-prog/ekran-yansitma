@@ -162,6 +162,7 @@ internal class DebugTcpReceiver(
           } catch (e: IllegalArgumentException) {
             Log.w(TAG, "Gecersiz pong: ${e.message}")
           }
+          is ControlMessage.SetPlaybackMode -> listener.onPlaybackModeChanged(message.mode)
           else -> Log.w(TAG, "Beklenmeyen kontrol mesaji: $message")
         }
       }

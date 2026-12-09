@@ -7,6 +7,9 @@
     <string name="capture_notification_title">Ekran yakalanıyor</string>
     <string name="capture_state_idle">Hazır.</string>
     <string name="transport_name">Bağlantı yöntemi: %1$s</string>
+    <string name="mode_title">Oynatma modu</string>
+    <string name="mode_film">Film: ses ve görüntü senkron (görüntü biraz gecikir)</string>
+    <string name="mode_low_latency">Oyun / sunum: en düşük görüntü gecikmesi (ses geride kalabilir)</string>
     <string name="target_label">Alıcı adresi (IP)</string>
     <string name="link_connecting">Alıcıya bağlanılıyor…</string>
     <string name="link_connected">Alıcıya bağlı, görüntü gönderiliyor</string>

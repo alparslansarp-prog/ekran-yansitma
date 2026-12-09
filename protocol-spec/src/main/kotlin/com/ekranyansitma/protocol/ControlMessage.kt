@@ -92,6 +92,21 @@ sealed interface ControlMessage {
   @SerialName("pong")
   data class Pong(val id: Long, val t0: Long, val t1: Long, val t2: Long) : ControlMessage
 
+  /** Oynatma modu (proje sahibinin 9 Aralik 2026 karari; docs/protokol.md bolum 8, soru 3). */
+  @Serializable
+  enum class PlaybackMode {
+    /** Ses ve goruntu senkron: alici goruntuyu sesin gecikmesine gore bekletir. Varsayilan. */
+    @SerialName("film") FILM,
+
+    /** Oyun / sunum: goruntu en dusuk gecikmeyle gosterilir, ses geride kalabilir. */
+    @SerialName("low_latency") LOW_LATENCY,
+  }
+
+  /** G→A, kontrol baglantisi kurulunca ve kullanici modu degistirince gonderilir. */
+  @Serializable
+  @SerialName("playback_mode")
+  data class SetPlaybackMode(val mode: PlaybackMode) : ControlMessage
+
   @Serializable
   @SerialName("bitrate")
   data class Bitrate(val bitrate: Int) : ControlMessage

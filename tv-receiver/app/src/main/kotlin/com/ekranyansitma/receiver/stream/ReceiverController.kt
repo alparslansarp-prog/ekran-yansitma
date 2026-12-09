@@ -3,6 +3,7 @@ package com.ekranyansitma.receiver.stream
 import android.util.Log
 import android.view.Surface
 import com.ekranyansitma.protocol.ClockSample
+import com.ekranyansitma.protocol.ControlMessage.PlaybackMode
 import com.ekranyansitma.protocol.LatencyStats
 import com.ekranyansitma.protocol.MediaFrame
 import com.ekranyansitma.protocol.MediaFrameType
@@ -10,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 
 /**
@@ -28,6 +30,8 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener, Audio
     val latencyP95Ms: Double? = null,
     /** Ses gecikmesi medyani (ms): yakalama -> hoparlor; ses yoksa `null`. */
     val audioLatencyMedianMs: Double? = null,
+    /** Gondericinin bildirdigi oynatma modu; bildirmediyse `null` (Film uygulanir). */
+    val playbackMode: PlaybackMode? = null,
   )
 
   /** Kod cozucu kare attiginda cagrilir; arayuz bunu `StreamReceiver.requestKeyframe`'e baglar. */
@@ -42,7 +46,17 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener, Audio
 
   /** Ses goruntuden bagimsiz: kod cozucusu ayri, kilidi ayri (biri digerini bekletmesin). */
   private val audioLock = Any()
-  private var audio: AudioPlayer? = null
+  @Volatile private var audio: AudioPlayer? = null
+
+  /**
+   * Film modunda (varsayilan) goruntu kareleri sesin hedef gecikmesine gore bekletilir; Oyun/sunum
+   * modunda hemen kod cozucuye gider (docs/protokol.md bolum 8, soru 3).
+   */
+  @Volatile private var playbackMode = PlaybackMode.FILM
+  /** Kod cozucuye verilis -> ekranda gosterim suresi (kayan ortalama, µs); Film modu bunu dusurur. */
+  private val videoPathUs = AtomicLong(DEFAULT_VIDEO_PATH_US)
+  private val submitTimes = ConcurrentHashMap<Long, Long>()
+  private val delayer = FrameDelayer(dueUs = ::videoDueUs, sink = ::deliverVideo)
   private val audioInterval = LatencyStats()
   private val audioSession = LatencyStats()
   /** Ses parcasinin aliciya varis ani − yakalama ani (yakalama + kodlama + ag). */
@@ -76,6 +90,7 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener, Audio
   }
 
   fun release() {
+    delayer.close()
     detachSurface()
     stopAudio()
   }
@@ -109,6 +124,27 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener, Audio
       return
     }
     if (frame.type == MediaFrameType.VIDEO_FRAME) latency.onFrameArrived(frame.ptsUs, nowUs())
+    delayer.submit(frame)
+  }
+
+  /** Film modunda karenin kod cozucuye verilecegi an; `null` = hemen. */
+  private fun videoDueUs(frame: MediaFrame): Long? {
+    if (frame.type != MediaFrameType.VIDEO_FRAME) return null
+    val delay = expectedVideoDelayUs()
+    if (delay == 0L) return null
+    val clock = latency.clockSample() ?: return null
+    return frame.ptsUs - clock.offsetUs + delay - videoPathUs.get()
+  }
+
+  /** Karenin yakalamadan ekrana hedef suresi: Film modunda sesin hedefi, aksi halde 0 (en kisa). */
+  private fun expectedVideoDelayUs(): Long =
+    if (playbackMode == PlaybackMode.FILM) audio?.playoutTargetUs ?: 0L else 0L
+
+  private fun deliverVideo(frame: MediaFrame) {
+    if (frame.type == MediaFrameType.VIDEO_FRAME) {
+      if (submitTimes.size > MAX_TRACKED_SUBMITS) submitTimes.clear()
+      submitTimes[frame.ptsUs] = nowUs()
+    }
     synchronized(lock) {
       if (frame.type == MediaFrameType.VIDEO_CONFIG) {
         lastConfig = frame
@@ -124,6 +160,7 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener, Audio
     latency.sessionReport()?.let { Log.i(LATENCY_TAG, "OTURUM OZETI: ${it.format()}") }
     audioSession.summary()?.let { Log.i(LATENCY_TAG, "OTURUM OZETI SES: ${it.format()}") }
     stopAudio()
+    delayer.clear()
     synchronized(lock) {
       decoder?.release()
       decoder = null
@@ -151,7 +188,8 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener, Audio
   override fun shouldRender(ptsUs: Long): Boolean {
     val clock = latency.clockSample() ?: return true
     if (clock.roundTripUs > MAX_CLOCK_RTT_FOR_SKIP_US) return true
-    val lateness = nowUs() - (ptsUs - clock.offsetUs)
+    // Film modunda kare zaten bilerek bekletildi; gec sayilmasi hedefin otesinden baslar
+    val lateness = nowUs() - (ptsUs - clock.offsetUs) - expectedVideoDelayUs()
     if (lateness > MAX_LATENESS_US && consecutiveLateSkips < MAX_CONSECUTIVE_LATE_SKIPS) {
       consecutiveLateSkips++
       latency.onFrameSkippedLate(ptsUs)
@@ -159,6 +197,13 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener, Audio
     }
     consecutiveLateSkips = 0
     return true
+  }
+
+  override fun onPlaybackModeChanged(mode: PlaybackMode) {
+    Log.i(TAG, "Oynatma modu: $mode")
+    playbackMode = mode
+    delayer.wake()
+    _state.update { it.copy(playbackMode = mode) }
   }
 
   override fun onControlConnected() {
@@ -175,6 +220,10 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener, Audio
 
   override fun onFrameDisplayed(ptsUs: Long, displayNs: Long, estimated: Boolean) {
     latency.onFrameDisplayed(ptsUs, displayNs / 1_000, estimated)
+    submitTimes.remove(ptsUs)?.let { submitted ->
+      val sample = displayNs / 1_000 - submitted
+      if (sample in 0..MAX_VIDEO_PATH_US) videoPathUs.getAndUpdate { it + (sample - it) / 16 }
+    }
     displayedFrames.incrementAndGet()
     // Rapor araligi her zaman alicinin kendi saatiyle olculur (cihazin bildirdigi zamana guvenilmez)
     val now = nowUs()
@@ -192,7 +241,7 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener, Audio
         val stats = synchronized(audioLock) { audio?.stats() }
         val arrival = audioArrival.summary()
         audioArrival.reset()
-        Log.i(LATENCY_TAG, "ses ${audioSummary.format()} | A/V farki (ses - goruntu, medyan) " +
+        Log.i(LATENCY_TAG, "mod=$playbackMode ses ${audioSummary.format()} | goruntu yolu=${videoPathUs.get() / 1000} ms bekleyen=${delayer.pending()} | A/V farki (ses - goruntu, medyan) " +
           "${LatencyStats.ms(audioSummary.medianUs - report.total.medianUs)} ms" +
           (arrival?.let { " | ses varis medyan=${LatencyStats.ms(it.medianUs)} p95=${LatencyStats.ms(it.p95Us)} ms" } ?: "") +
           (stats?.let {
@@ -246,5 +295,8 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener, Audio
     private const val MAX_LATENESS_US = 300_000L
     private const val MAX_CONSECUTIVE_LATE_SKIPS = 30
     private const val MAX_CLOCK_RTT_FOR_SKIP_US = 100_000L
+    private const val DEFAULT_VIDEO_PATH_US = 30_000L
+    private const val MAX_VIDEO_PATH_US = 500_000L
+    private const val MAX_TRACKED_SUBMITS = 600
   }
 }

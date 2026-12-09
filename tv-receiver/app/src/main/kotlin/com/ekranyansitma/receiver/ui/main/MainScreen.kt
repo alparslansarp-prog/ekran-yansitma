@@ -1,5 +1,6 @@
 package com.ekranyansitma.receiver.ui.main
 
+import com.ekranyansitma.protocol.ControlMessage.PlaybackMode
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import androidx.compose.foundation.background
@@ -107,7 +108,10 @@ fun MainScreen(modifier: Modifier = Modifier) {
           stringResource(R.string.receiver_latency, median, p95)
         } else {
           stringResource(R.string.receiver_latency_pending)
-        } + (state.audioLatencyMedianMs?.let { " • " + stringResource(R.string.receiver_audio_latency, it) } ?: "")
+        } + (state.audioLatencyMedianMs?.let { " • " + stringResource(R.string.receiver_audio_latency, it) } ?: "") +
+          (state.playbackMode?.let {
+            " • " + stringResource(if (it == PlaybackMode.FILM) R.string.receiver_mode_film else R.string.receiver_mode_low_latency)
+          } ?: "")
         Text(
           stringResource(R.string.receiver_streaming, peer, state.videoWidth, state.videoHeight, fps) + " • " + latencyText,
           color = Color.White,

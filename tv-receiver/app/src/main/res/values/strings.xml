@@ -9,5 +9,7 @@
     <string name="receiver_streaming">%1$s • %2$d×%3$d • %4$d fps</string>
     <string name="receiver_latency">gecikme medyan %1$.0f ms, p95 %2$.0f ms</string>
     <string name="receiver_audio_latency">ses %1$.0f ms</string>
+    <string name="receiver_mode_film">Film (senkron)</string>
+    <string name="receiver_mode_low_latency">Oyun / sunum</string>
     <string name="receiver_latency_pending">gecikme ölçülüyor…</string>
 </resources>

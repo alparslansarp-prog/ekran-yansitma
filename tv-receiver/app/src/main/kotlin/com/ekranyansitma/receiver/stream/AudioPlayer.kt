@@ -45,6 +45,7 @@ class AudioPlayer(private val listener: Listener) {
 
   /**
    * [codecPending]: kod cozucuye girmis ama henuz AudioTrack'e yazilmamis parca sayisi.
+   * [underruns]: zamanlama basladiktan sonraki kesintiler (bkz. [underrunBaseline]).
    * [targetMs]: yakalamadan hoparlore hedef sure; [outputPathMs]: cihazin ses donanimi gecikmesi.
    * [silenceMs]/[trimmedMs]: baslangictan beri eklenen sessizlik / kirpilan ses.
    */
@@ -69,6 +70,11 @@ class AudioPlayer(private val listener: Listener) {
   @Volatile private var chunksIn = 0L
   @Volatile private var chunksOut = 0L
   @Volatile private var silenceFrames = 0L
+  /**
+   * AudioTrack, ilk ses gelmeden de calar ve bos gecen her donemi kesinti sayar. Duyulabilir
+   * kesintiler zamanlama basladiktan sonrakilerdir; o andaki sayac buraya alinir.
+   */
+  @Volatile private var underrunBaseline = -1
   @Volatile private var trimmedFrames = 0L
   private var quietFrames = 0L
   private val scheduler = PlayoutScheduler(SAMPLE_RATE)
@@ -93,7 +99,7 @@ class AudioPlayer(private val listener: Listener) {
     val t = track ?: return null
     val buffered = (framesWritten - (t.playbackHeadPosition.toLong() and 0xFFFFFFFFL)).coerceAtLeast(0)
     return Stats(
-      underruns = t.underrunCount,
+      underruns = if (underrunBaseline < 0) 0 else t.underrunCount - underrunBaseline,
       droppedChunks = dropped,
       bufferedMs = (buffered * 1000 / SAMPLE_RATE).toInt(),
       codecPending = chunksIn - chunksOut,
@@ -154,6 +160,7 @@ class AudioPlayer(private val listener: Listener) {
     framesWritten = 0
     silenceFrames = 0
     trimmedFrames = 0
+    underrunBaseline = -1
     scheduler.reset()
     chunksIn = 0
     chunksOut = 0
@@ -223,7 +230,9 @@ class AudioPlayer(private val listener: Listener) {
     val head = t.playbackHeadPosition.toLong() and 0xFFFFFFFFL
     val bufferedUs = (framesWritten - head).coerceAtLeast(0) * 1_000_000 / SAMPLE_RATE
     val predicted = ts.nanoTime / 1_000 + (framesWritten - ts.framePosition) * 1_000_000 / SAMPLE_RATE
-    return scheduler.decide(capture, now, predicted, bufferedUs, chunkFrames)
+    val decision = scheduler.decide(capture, now, predicted, bufferedUs, chunkFrames)
+    if (underrunBaseline < 0 && scheduler.targetUs > 0) underrunBaseline = t.underrunCount
+    return decision
   }
 
   /** En az [ONSET_QUIET_FRAMES] sessizlikten sonraki ilk yuksek ornegin parca icindeki sirasi, yoksa -1. */

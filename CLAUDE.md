@@ -13,7 +13,7 @@ Ticari ekran yansıtma uygulaması (rakipler: LetsView, 1001TVs). Kullanıcı te
 
 - **MVP kapsamı:** Android telefon ve tabletten Android TV / Google TV'ye ekran + ses yansıtma. iPhone, iPad, AirPlay, Miracast, backend ilk etapta YOK.
 - **Geliştirme ortamı:** Yalnızca VS Code (Windows). Android Studio KURULMAYACAK. Android SDK komut satırı araçları (sdkmanager, avdmanager, emulator, adb), Gradle wrapper ve VS Code eklentileri kullanılacak.
-- **Test cihazları:** Windows PC, Android tablet (Samsung Galaxy Tab S10+, SM-X820, Android 16, adb seri no R52YA03HZ6A), gönderici telefon (Samsung Galaxy A37 5G, SM-A376B/DS, Android 17), Android telefonlar. Android TV / Google TV cihazı henüz yok → alıcı uygulama tablette de çalışacak şekilde yazılacak; TV testleri önce Android TV emülatöründe yapılacak. FAZ 3 bitmeden gerçek bir Google TV cihazı gerekecek; bunu kullanıcıya hatırlat.
+- **Test cihazları:** Windows PC, Android tablet (Samsung Galaxy Tab S10+, SM-X820, Android 16, adb seri no R52YA03HZ6A), gönderici telefon (Samsung Galaxy A37 5G, SM-A376B/DS, Android 17), Android telefonlar, Google TV: Grundig Google TV UHD+ (Android 14 / API 34, 4K panel, kablosuz adb ile bağlanır; 9 Aralık 2026'dan beri). Alıcı uygulama tablette de çalışacak şekilde yazılır; FAZ 3 kapı ölçümleri TV'de yapılır.
 - **Google Play:** Bireysel hesap (yayından önce 12 testçiyle 14 gün kapalı test zorunlu).
 
 ## Mimari (MVP)
@@ -66,6 +66,8 @@ Bir faz kapısı geçilmeden sonraki faza geçme.
 3. Uçtan uca prototip — **ŞU AN BURADAYIZ.** Kapı (hepsi gerekli):
    - Gerçek cihazda görüntü akışı çalıştı ve gecikme ölçüldü (gerçek Google TV cihazında; tablet ölçümü tek başına yetmez).
    - **Protokol v1.0 yayımlandı:** `docs/protokol.md` bölüm 8'deki 4 açık sorunun her biri karara bağlandı ve belgeye işlendi: (1) PIN yolu için PAKE kütüphanesi, (2) TLS 1.3 + kendinden imzalı sertifika + parmak izi doğrulaması (özel TrustManager), (3) ses/görüntü senkronu yaklaşımı, (4) TCP yetersiz kalırsa UDP/RTP'ye geçiş ölçütü. Protokol v1.0 olmadan FAZ 3 kapanmaz.
+   - **Ses kesintileri giderildi ve ses kulakla dinlenip proje sahibince onaylandı** (proje sahibinin 9 Aralık 2026 şartı). Ölçümde kesinti sayısının düşmesi tek başına yetmez.
+   - Ses/görüntü senkron kararı (9 Aralık 2026, proje sahibi): iki mod — "Film" (ses-görüntü senkron, varsayılan) ve "Oyun / sunum" (en düşük görüntü gecikmesi).
 4. Android gönderici — Kapı: QR/PIN, ses, yeniden bağlanma çalışıyor.
 5. Android TV alıcı — Kapı: D-pad, TV kalite listesi geçti.
 6. iOS/iPadOS — ertelendi.
