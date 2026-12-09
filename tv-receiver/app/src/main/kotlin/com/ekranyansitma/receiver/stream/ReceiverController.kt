@@ -3,6 +3,7 @@ package com.ekranyansitma.receiver.stream
 import android.util.Log
 import android.view.Surface
 import com.ekranyansitma.protocol.ClockSample
+import com.ekranyansitma.protocol.LatencyStats
 import com.ekranyansitma.protocol.MediaFrame
 import com.ekranyansitma.protocol.MediaFrameType
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,7 +16,7 @@ import java.util.concurrent.atomic.AtomicLong
  * Baglantidan gelen kareleri, ekran yuzeyi hazir oldugunda kod cozucuye iletir.
  * Yuzey sonradan hazir olursa son yapilandirma (SPS/PPS) saklandigi icin yeniden baslatilabilir.
  */
-class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener {
+class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener, AudioPlayer.Listener {
 
   data class State(
     val peer: String? = null,
@@ -25,6 +26,8 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener {
     /** Son raporlama araligindaki uctan uca gecikme (ms); saat farki bilinmeden `null`. */
     val latencyMedianMs: Double? = null,
     val latencyP95Ms: Double? = null,
+    /** Ses gecikmesi medyani (ms): yakalama -> hoparlor; ses yoksa `null`. */
+    val audioLatencyMedianMs: Double? = null,
   )
 
   /** Kod cozucu kare attiginda cagrilir; arayuz bunu `StreamReceiver.requestKeyframe`'e baglar. */
@@ -36,6 +39,14 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener {
   /** Yalnizca kod cozucunun cikti is parcacigindan kullanilir. */
   private var consecutiveLateSkips = 0
   private val displayedFrames = AtomicLong()
+
+  /** Ses goruntuden bagimsiz: kod cozucusu ayri, kilidi ayri (biri digerini bekletmesin). */
+  private val audioLock = Any()
+  private var audio: AudioPlayer? = null
+  private val audioInterval = LatencyStats()
+  private val audioSession = LatencyStats()
+  /** Ses parcasinin aliciya varis ani − yakalama ani (yakalama + kodlama + ag). */
+  private val audioArrival = LatencyStats()
 
   private val lock = Any()
   private var surface: Surface? = null
@@ -64,16 +75,39 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener {
     }
   }
 
-  fun release() = detachSurface()
+  fun release() {
+    detachSurface()
+    stopAudio()
+  }
+
+  private fun stopAudio() {
+    synchronized(audioLock) {
+      audio?.release()
+      audio = null
+    }
+  }
 
   override fun onConnected(peer: String) {
     Log.i(TAG, "Gonderici baglandi: $peer")
     latency.resetMeasurements()
+    audioInterval.reset()
+    audioSession.reset()
+    audioArrival.reset()
     lastReportUs = nowUs()
     _state.update { State(peer = peer) }
   }
 
   override fun onFrame(frame: MediaFrame) {
+    if (frame.type == MediaFrameType.AUDIO_CONFIG || frame.type == MediaFrameType.AUDIO_FRAME) {
+      if (frame.type == MediaFrameType.AUDIO_FRAME) {
+        latency.clockSample()?.let { audioArrival.add(nowUs() - (frame.ptsUs - it.offsetUs)) }
+      }
+      synchronized(audioLock) {
+        if (frame.type == MediaFrameType.AUDIO_CONFIG && audio == null) audio = AudioPlayer(this)
+        audio?.submit(frame)
+      }
+      return
+    }
     if (frame.type == MediaFrameType.VIDEO_FRAME) latency.onFrameArrived(frame.ptsUs, nowUs())
     synchronized(lock) {
       if (frame.type == MediaFrameType.VIDEO_CONFIG) {
@@ -88,6 +122,8 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener {
   override fun onDisconnected(reason: String?) {
     Log.i(TAG, "Gonderici ayrildi: ${reason ?: "normal kapanis"}")
     latency.sessionReport()?.let { Log.i(LATENCY_TAG, "OTURUM OZETI: ${it.format()}") }
+    audioSession.summary()?.let { Log.i(LATENCY_TAG, "OTURUM OZETI SES: ${it.format()}") }
+    stopAudio()
     synchronized(lock) {
       decoder?.release()
       decoder = null
@@ -150,10 +186,38 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener {
         return
       }
       Log.i(LATENCY_TAG, report.format())
+      val audioSummary = audioInterval.summary()
+      audioInterval.reset()
+      if (audioSummary != null) {
+        val stats = synchronized(audioLock) { audio?.stats() }
+        val arrival = audioArrival.summary()
+        audioArrival.reset()
+        Log.i(LATENCY_TAG, "ses ${audioSummary.format()} | A/V farki (ses - goruntu, medyan) " +
+          "${LatencyStats.ms(audioSummary.medianUs - report.total.medianUs)} ms" +
+          (arrival?.let { " | ses varis medyan=${LatencyStats.ms(it.medianUs)} p95=${LatencyStats.ms(it.p95Us)} ms" } ?: "") +
+          (stats?.let { " | tampon=${it.bufferedMs} ms cozucude=${it.codecPending} parca kesinti=${it.underruns} atilan=${it.droppedChunks}" } ?: ""))
+      }
       _state.update {
-        it.copy(latencyMedianMs = report.total.medianUs / 1000.0, latencyP95Ms = report.total.p95Us / 1000.0)
+        it.copy(
+          latencyMedianMs = report.total.medianUs / 1000.0,
+          latencyP95Ms = report.total.p95Us / 1000.0,
+          audioLatencyMedianMs = audioSummary?.let { a -> a.medianUs / 1000.0 },
+        )
       }
     }
+  }
+
+  /** Gecikme = hoparlore cikis ani − gondericide yakalama ani (goruntuyle ayni saat farki kullanilir). */
+  override fun onAudioScheduled(ptsUs: Long, playUs: Long) {
+    val clock = latency.clockSample() ?: return
+    val value = playUs - (ptsUs - clock.offsetUs)
+    audioInterval.add(value)
+    audioSession.add(value)
+  }
+
+  override fun onAudioOnset(playUs: Long) {
+    val clock = latency.clockSample() ?: return
+    Log.i(LATENCY_TAG, "SES BASI gonderici saatinde=${playUs + clock.offsetUs} rtt=${clock.roundTripUs}")
   }
 
   override fun onKeyframeNeeded() {

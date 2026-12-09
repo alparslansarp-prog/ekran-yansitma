@@ -28,7 +28,8 @@ object CaptureSession {
 sealed interface CaptureState {
   data object Idle : CaptureState
 
-  data class Running(val config: EncoderConfig, val codecName: String) : CaptureState
+  /** [audio]: ses durumu, arayuzde gosterilir (orn. "Ses: Opus …" veya neden kapali oldugu). */
+  data class Running(val config: EncoderConfig, val codecName: String, val audio: String) : CaptureState
 
   data class Failed(val message: String) : CaptureState
 }

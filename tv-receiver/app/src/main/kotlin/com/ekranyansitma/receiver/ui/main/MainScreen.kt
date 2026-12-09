@@ -107,7 +107,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
           stringResource(R.string.receiver_latency, median, p95)
         } else {
           stringResource(R.string.receiver_latency_pending)
-        }
+        } + (state.audioLatencyMedianMs?.let { " • " + stringResource(R.string.receiver_audio_latency, it) } ?: "")
         Text(
           stringResource(R.string.receiver_streaming, peer, state.videoWidth, state.videoHeight, fps) + " • " + latencyText,
           color = Color.White,

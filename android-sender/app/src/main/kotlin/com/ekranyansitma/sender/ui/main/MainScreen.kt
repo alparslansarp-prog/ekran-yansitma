@@ -68,16 +68,20 @@ fun MainScreen(modifier: Modifier = Modifier) {
       ScreenCaptureService.start(context, result.resultCode, data, target)
     }
   }
-  // Bildirim izni reddedilse de yakalama calisir; yalnizca "Durdur" bildirimi gorunmez
-  val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+  // Izinler reddedilse de yakalama calisir: bildirim izni yoksa "Durdur" bildirimi gorunmez,
+  // ses izni (RECORD_AUDIO) yoksa yalnizca goruntu gonderilir
+  val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
     projectionLauncher.launch(projectionManager.createScreenCaptureIntent())
   }
 
   fun startCapture() {
-    val needsNotificationPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-      ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-    if (needsNotificationPermission) {
-      notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    val wanted = buildList {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
+      add(Manifest.permission.RECORD_AUDIO)
+    }
+    val missing = wanted.filter { ContextCompat.checkSelfPermission(context, it) != PackageManager.PERMISSION_GRANTED }
+    if (missing.isNotEmpty()) {
+      permissionLauncher.launch(missing.toTypedArray())
     } else {
       projectionLauncher.launch(projectionManager.createScreenCaptureIntent())
     }
@@ -95,7 +99,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
       is CaptureState.Running -> stringResource(
         R.string.capture_state_running,
         s.codecName, s.config.width, s.config.height, s.config.fps, s.config.bitrate / 1_000_000.0,
-      )
+      ) + "\n" + s.audio
     }
     Text(statusText, style = MaterialTheme.typography.bodyLarge)
 

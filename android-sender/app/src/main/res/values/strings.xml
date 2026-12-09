@@ -13,5 +13,8 @@
     <string name="link_failed">Bağlantı yok: %1$s (2 sn sonra yeniden denenecek)</string>
     <string name="capture_state_failed">Hata: %1$s</string>
     <string name="capture_state_running">Kodlayıcı: %1$s\nBoyut: %2$d×%3$d, hedef %4$d fps, %5$.1f Mbit/sn</string>
+    <string name="audio_on">Ses: %1$s, Opus 48 kHz stereo</string>
+    <string name="audio_off_permission">Ses: kapalı (ses izni verilmedi)</string>
+    <string name="audio_off_error">Ses: başlatılamadı (%1$s)</string>
     <string name="capture_stats">Kare: %1$d (anahtar: %2$d, yapılandırma: %3$d)\nOrtalama: %4$.1f fps, %5$.2f Mbit/sn</string>
 </resources>

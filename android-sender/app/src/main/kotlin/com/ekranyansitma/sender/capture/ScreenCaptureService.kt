@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
@@ -42,6 +43,7 @@ class ScreenCaptureService : Service() {
   private var virtualDisplay: VirtualDisplay? = null
   private var encoder: VideoEncoder? = null
   private var sender: StreamSender? = null
+  private var audio: AudioCapture? = null
 
   /**
    * Yakalama ani (pts) ile kodlayici cikisi arasindaki sure. pts, VirtualDisplay karesinin
@@ -128,6 +130,7 @@ class ScreenCaptureService : Service() {
       )
       encoder = enc
       enc.start()
+      val audioStatus = startAudio(mp, snd)
       snd?.start()
       virtualDisplay = mp.createVirtualDisplay(
         "EkranYansitma",
@@ -139,7 +142,7 @@ class ScreenCaptureService : Service() {
         null,
         null,
       )
-      CaptureSession.update(CaptureState.Running(config, enc.codecName))
+      CaptureSession.update(CaptureState.Running(config, enc.codecName, audioStatus))
       mainHandler.postDelayed(statsLogger, 1_000)
     } catch (e: Exception) {
       Log.e(TAG, "Yakalama baslatilamadi", e)
@@ -147,8 +150,38 @@ class ScreenCaptureService : Service() {
     }
   }
 
+  /**
+   * Ses istege bagli: izin yoksa veya cihaz desteklemiyorsa yalnizca goruntu gonderilir.
+   * @return arayuzde gosterilecek durum
+   */
+  private fun startAudio(mp: MediaProjection, snd: StreamSender?): String {
+    if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+      Log.i(TAG, "Ses kapali: RECORD_AUDIO izni yok")
+      return getString(R.string.audio_off_permission)
+    }
+    return try {
+      val capture = AudioCapture(
+        mp,
+        onFrame = { snd?.send(it) },
+        onError = { e -> mainHandler.post { Log.e(TAG, "Ses hatasi, ses kapatiliyor", e); stopAudio() } },
+      )
+      audio = capture
+      capture.start()
+      getString(R.string.audio_on, capture.codecName)
+    } catch (e: Exception) {
+      Log.e(TAG, "Ses baslatilamadi", e)
+      getString(R.string.audio_off_error, e.message.orEmpty())
+    }
+  }
+
+  private fun stopAudio() {
+    audio?.release()
+    audio = null
+  }
+
   private fun stopCapture() {
     mainHandler.removeCallbacks(statsLogger)
+    stopAudio()
     sender?.close()
     sender = null
     CaptureSession.updateLink(null)

@@ -1,7 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- YALNIZCA DEBUG: sifresiz TCP prototipi icin ag izni. Release manifestine girmez. -->
+<!-- YALNIZCA DEBUG: prototip ag izni ve test sinyali ekrani. Release manifestine girmez. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+
+    <application>
+        <!-- adb ile baslatilabilsin diye disari acik; yalnizca debug derlemesinde var -->
+        <activity
+            android:name=".debug.TestSignalActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+    </application>
 
 </manifest>

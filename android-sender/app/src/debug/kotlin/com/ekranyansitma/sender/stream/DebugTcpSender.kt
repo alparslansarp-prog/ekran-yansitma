@@ -52,6 +52,8 @@ internal class DebugTcpSender(
 
   /** Kodlayicinin son SPS/PPS'i; her yeni baglantinin basinda gonderilir. */
   @Volatile private var lastConfig: MediaFrame? = null
+  /** Ses kodlayicisinin yapilandirmasi (Opus basligi); yeni baglantida goruntu yapilandirmasindan sonra gider. */
+  @Volatile private var lastAudioConfig: MediaFrame? = null
   @Volatile private var connected = false
   @Volatile private var awaitingKeyframe = true
   @Volatile private var closed = false
@@ -77,7 +79,12 @@ internal class DebugTcpSender(
         }
         enqueue(frame)
       }
-      else -> Unit // ses sonraki adimlarda
+      MediaFrameType.AUDIO_CONFIG -> {
+        lastAudioConfig = frame
+        if (connected) enqueue(frame)
+      }
+      // Ses anahtar kare beklemez: her Opus karesi tek basina cozulebilir
+      MediaFrameType.AUDIO_FRAME -> if (connected) enqueue(frame)
     }
   }
 
@@ -158,6 +165,7 @@ internal class DebugTcpSender(
       ControlCodec.write(hello(ControlMessage.Role.MEDIA), out)
       queue.clear()
       lastConfig?.let { MediaFrameCodec.write(it, out) }
+      lastAudioConfig?.let { MediaFrameCodec.write(it, out) }
       awaitingKeyframe = true
       connected = true
       Log.i(TAG, "Medya baglandi: $host:$port")
@@ -169,6 +177,8 @@ internal class DebugTcpSender(
           dropStale(frame)
           continue
         }
+        // Bayat ses de atilir (gecikme birikmesin); anahtar kare gerekmez, sadece o 20 ms kaybolur
+        if (frame.type == MediaFrameType.AUDIO_FRAME && nowUs() - frame.ptsUs > MAX_FRAME_AGE_US) continue
         MediaFrameCodec.write(frame, out)
       }
     } finally {
@@ -219,8 +229,8 @@ internal class DebugTcpSender(
 
   companion object {
     private const val TAG = "DebugTcpSender"
-    /** 60 fps'te ~0,5 sn; daha fazlasi biriktiyse ag yetismiyor demektir. */
-    private const val QUEUE_CAPACITY = 30
+    /** 60 fps goruntu + 50 kare/sn ses ile ~0,5 sn; daha fazlasi biriktiyse ag yetismiyor demektir. */
+    private const val QUEUE_CAPACITY = 60
     private const val CONNECT_TIMEOUT_MS = 3_000
     private const val POLL_TIMEOUT_MS = 200L
     private const val RETRY_DELAY_MS = 2_000L
