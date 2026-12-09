@@ -1,3 +1,12 @@
 <resources>
     <string name="app_name">Ekran Yansitma</string>
+
+    <string name="capture_start">Yakalamayı başlat</string>
+    <string name="capture_stop">Durdur</string>
+    <string name="capture_channel_name">Ekran yakalama</string>
+    <string name="capture_notification_title">Ekran yakalanıyor</string>
+    <string name="capture_state_idle">Hazır. Henüz ağa gönderim yok; yalnızca kodlayıcı test ediliyor.</string>
+    <string name="capture_state_failed">Hata: %1$s</string>
+    <string name="capture_state_running">Kodlayıcı: %1$s\nBoyut: %2$d×%3$d, hedef %4$d fps, %5$.1f Mbit/sn</string>
+    <string name="capture_stats">Kare: %1$d (anahtar: %2$d, yapılandırma: %3$d)\nOrtalama: %4$.1f fps, %5$.2f Mbit/sn</string>
 </resources>

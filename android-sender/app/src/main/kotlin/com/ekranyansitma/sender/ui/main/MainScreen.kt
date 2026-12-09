@@ -1,105 +1,102 @@
 package com.ekranyansitma.sender.ui.main
 
+import android.Manifest
+import android.app.Activity
+import android.content.pm.PackageManager
+import android.media.projection.MediaProjectionManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Button
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation3.runtime.NavKey
 import com.ekranyansitma.sender.R
-import com.ekranyansitma.sender.data.DefaultDataRepository
-import com.ekranyansitma.sender.ui.theme.EkranYansitmaTheme
+import com.ekranyansitma.sender.capture.CaptureSession
+import com.ekranyansitma.sender.capture.CaptureState
+import com.ekranyansitma.sender.capture.ScreenCaptureService
+import kotlinx.coroutines.delay
 
+/** Gecici test ekrani: ekran yakalamayi baslatir/durdurur ve kodlayici istatistiklerini gosterir. */
 @Composable
-fun MainScreen(
-  onItemClick: (NavKey) -> Unit,
-  modifier: Modifier = Modifier,
-  viewModel: MainScreenViewModel = viewModel { MainScreenViewModel(DefaultDataRepository()) },
-) {
-  val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-  when (val state = uiState) {
-    MainScreenUiState.Loading -> {
-      Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-      ) {
-        CircularProgressIndicator()
-      }
+fun MainScreen(modifier: Modifier = Modifier) {
+  val context = LocalContext.current
+  val state by CaptureSession.state.collectAsStateWithLifecycle()
+  var stats by remember { mutableStateOf(CaptureSession.stats.snapshot()) }
+
+  LaunchedEffect(state) {
+    while (state is CaptureState.Running) {
+      stats = CaptureSession.stats.snapshot()
+      delay(1_000)
     }
-    is MainScreenUiState.Success -> {
-      MainScreen(data = state.data, modifier = modifier)
-    }
-    is MainScreenUiState.Error -> {
-      Text("Error loading data: ${state.throwable.message}")
+    stats = CaptureSession.stats.snapshot()
+  }
+
+  val projectionManager = remember { context.getSystemService(MediaProjectionManager::class.java) }
+  val projectionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+    val data = result.data
+    if (result.resultCode == Activity.RESULT_OK && data != null) {
+      ScreenCaptureService.start(context, result.resultCode, data)
     }
   }
-}
+  // Bildirim izni reddedilse de yakalama calisir; yalnizca "Durdur" bildirimi gorunmez
+  val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+    projectionLauncher.launch(projectionManager.createScreenCaptureIntent())
+  }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun MainScreen(data: List<String>, modifier: Modifier = Modifier) {
-  Scaffold(
-    modifier = modifier,
-    topBar = {
-      CenterAlignedTopAppBar(
-        title = { Text(stringResource(R.string.app_name)) },
-        colors = TopAppBarDefaults.topAppBarColors(
-          containerColor = MaterialTheme.colorScheme.primaryContainer,
-          titleContentColor = MaterialTheme.colorScheme.primary
-        )
+  fun startCapture() {
+    val needsNotificationPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+      ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+    if (needsNotificationPermission) {
+      notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    } else {
+      projectionLauncher.launch(projectionManager.createScreenCaptureIntent())
+    }
+  }
+
+  Column(
+    modifier = modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
+    verticalArrangement = Arrangement.spacedBy(16.dp),
+  ) {
+    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
+
+    val statusText = when (val s = state) {
+      CaptureState.Idle -> stringResource(R.string.capture_state_idle)
+      is CaptureState.Failed -> stringResource(R.string.capture_state_failed, s.message)
+      is CaptureState.Running -> stringResource(
+        R.string.capture_state_running,
+        s.codecName, s.config.width, s.config.height, s.config.fps, s.config.bitrate / 1_000_000.0,
       )
     }
-  ) { innerPadding ->
+    Text(statusText, style = MaterialTheme.typography.bodyLarge)
 
-    // App Content
-
-    Column(
-      modifier = Modifier.padding(innerPadding),
-      verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-      data.forEach { Greeting(it) }
-      Button(
-        modifier = Modifier.padding(24.dp, 24.dp),
-        onClick = { /* Button clicked */ }
-      ) {
-        Text("OK")
-      }
-
-      // TODO: Extend app UI with more Jetpack Compose UI elements here
-
+    val running = state is CaptureState.Running
+    Button(onClick = { if (running) ScreenCaptureService.stop(context) else startCapture() }) {
+      Text(stringResource(if (running) R.string.capture_stop else R.string.capture_start))
     }
+
+    Text(
+      stringResource(
+        R.string.capture_stats,
+        stats.frames, stats.keyframes, stats.configs, stats.averageFps, stats.averageBitrate / 1_000_000,
+      ),
+      style = MaterialTheme.typography.bodyLarge,
+    )
   }
 }
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-  Text(
-    text = "Hello $name !",
-    modifier = modifier.padding(16.dp, 16.dp),
-    style = MaterialTheme.typography.bodyLarge
-  )
-}
-
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun MainScreenPreview() {
-  EkranYansitmaTheme { MainScreen(listOf("Android")) }
-}
-

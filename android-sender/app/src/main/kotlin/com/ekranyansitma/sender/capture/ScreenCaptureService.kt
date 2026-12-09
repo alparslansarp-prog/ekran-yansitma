@@ -1,0 +1,193 @@
+package com.ekranyansitma.sender.capture
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.hardware.display.DisplayManager
+import android.hardware.display.VirtualDisplay
+import android.media.projection.MediaProjection
+import android.media.projection.MediaProjectionManager
+import android.os.Build
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.util.Log
+import android.view.Display
+import android.view.WindowManager
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
+import androidx.core.content.IntentCompat
+import com.ekranyansitma.sender.MainActivity
+import com.ekranyansitma.sender.R
+
+/**
+ * Ekran yakalama servisi. Android 14+ kurali geregi `mediaProjection` tipinde on plan servisidir ve
+ * MediaProjection yalnizca startForeground'dan SONRA alinir.
+ *
+ * Su an kodlanan kareler yalnizca istatistige yazilir; ag aktarimi sonraki adimda eklenecek.
+ */
+class ScreenCaptureService : Service() {
+  private val mainHandler = Handler(Looper.getMainLooper())
+  private var projection: MediaProjection? = null
+  private var virtualDisplay: VirtualDisplay? = null
+  private var encoder: VideoEncoder? = null
+
+  private val statsLogger = object : Runnable {
+    override fun run() {
+      val s = CaptureSession.stats.snapshot()
+      Log.i(TAG, "kare=${s.frames} anahtar=${s.keyframes} config=${s.configs} " +
+        "fps=${"%.1f".format(s.averageFps)} bitrate=${"%.2f".format(s.averageBitrate / 1_000_000)} Mbit/sn")
+      mainHandler.postDelayed(this, 1_000)
+    }
+  }
+
+  override fun onBind(intent: Intent?): IBinder? = null
+
+  override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    when (intent?.action) {
+      ACTION_START -> {
+        val resultCode = intent.getIntExtra(EXTRA_RESULT_CODE, 0)
+        val data = IntentCompat.getParcelableExtra(intent, EXTRA_DATA, Intent::class.java)
+        if (data == null) {
+          fail("Ekran yakalama izni verisi eksik")
+        } else {
+          startInForeground()
+          startCapture(resultCode, data)
+        }
+      }
+      ACTION_STOP -> stopSelf()
+    }
+    return START_NOT_STICKY
+  }
+
+  override fun onDestroy() {
+    stopCapture()
+    if (CaptureSession.state.value is CaptureState.Running) CaptureSession.update(CaptureState.Idle)
+    super.onDestroy()
+  }
+
+  private fun startCapture(resultCode: Int, data: Intent) {
+    if (projection != null) return
+    try {
+      val manager = getSystemService(MediaProjectionManager::class.java)
+      val mp = manager.getMediaProjection(resultCode, data) ?: return fail("Ekran yakalama izni alinamadi")
+      projection = mp
+      // Android 14+: sanal ekran olusturmadan once callback kaydi zorunlu
+      mp.registerCallback(object : MediaProjection.Callback() {
+        override fun onStop() {
+          Log.i(TAG, "Yakalama sistem tarafindan durduruldu")
+          stopSelf()
+        }
+      }, mainHandler)
+
+      val (width, height) = displaySize()
+      val config = EncoderConfig.forDisplay(width, height)
+      CaptureSession.stats.reset()
+      val enc = VideoEncoder(
+        config,
+        onFrame = { CaptureSession.stats.record(it) },
+        onError = { e -> mainHandler.post { fail("Kodlayici hatasi: ${e.message}") } },
+      )
+      encoder = enc
+      enc.start()
+      virtualDisplay = mp.createVirtualDisplay(
+        "EkranYansitma",
+        config.width,
+        config.height,
+        resources.displayMetrics.densityDpi,
+        DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
+        enc.inputSurface,
+        null,
+        null,
+      )
+      CaptureSession.update(CaptureState.Running(config, enc.codecName))
+      mainHandler.postDelayed(statsLogger, 1_000)
+    } catch (e: Exception) {
+      Log.e(TAG, "Yakalama baslatilamadi", e)
+      fail("Yakalama baslatilamadi: ${e.message}")
+    }
+  }
+
+  private fun stopCapture() {
+    mainHandler.removeCallbacks(statsLogger)
+    virtualDisplay?.release()
+    virtualDisplay = null
+    encoder?.release()
+    encoder = null
+    projection?.stop()
+    projection = null
+  }
+
+  private fun fail(message: String) {
+    Log.e(TAG, message)
+    stopCapture()
+    CaptureSession.update(CaptureState.Failed(message))
+    stopSelf()
+  }
+
+  /** Fiziksel ekran boyutu (piksel), mevcut yonelimde. */
+  private fun displaySize(): Pair<Int, Int> =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+      val bounds = getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds
+      bounds.width() to bounds.height()
+    } else {
+      @Suppress("DEPRECATION")
+      val metrics = android.util.DisplayMetrics().also {
+        getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY).getRealMetrics(it)
+      }
+      metrics.widthPixels to metrics.heightPixels
+    }
+
+  private fun startInForeground() {
+    val nm = getSystemService(NotificationManager::class.java)
+    nm.createNotificationChannel(
+      NotificationChannel(CHANNEL_ID, getString(R.string.capture_channel_name), NotificationManager.IMPORTANCE_LOW),
+    )
+    val openApp = PendingIntent.getActivity(
+      this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
+    )
+    val stop = PendingIntent.getService(
+      this, 1, Intent(this, ScreenCaptureService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE,
+    )
+    val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
+      // Gecici sistem simgesi; FAZ 9'da uygulamanin kendi simgesiyle degisecek
+      .setSmallIcon(android.R.drawable.presence_video_online)
+      .setContentTitle(getString(R.string.capture_notification_title))
+      .setContentIntent(openApp)
+      .addAction(0, getString(R.string.capture_stop), stop)
+      .setOngoing(true)
+      .build()
+    ServiceCompat.startForeground(
+      this, NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION,
+    )
+  }
+
+  companion object {
+    private const val TAG = "ScreenCapture"
+    private const val CHANNEL_ID = "capture"
+    private const val NOTIFICATION_ID = 1
+    private const val ACTION_START = "com.ekranyansitma.sender.capture.START"
+    private const val ACTION_STOP = "com.ekranyansitma.sender.capture.STOP"
+    private const val EXTRA_RESULT_CODE = "resultCode"
+    private const val EXTRA_DATA = "data"
+
+    /** [data]: MediaProjectionManager.createScreenCaptureIntent() sonucunun Intent'i. Her oturum icin yeni izin gerekir. */
+    fun start(context: Context, resultCode: Int, data: Intent) {
+      val intent = Intent(context, ScreenCaptureService::class.java)
+        .setAction(ACTION_START)
+        .putExtra(EXTRA_RESULT_CODE, resultCode)
+        .putExtra(EXTRA_DATA, data)
+      ContextCompat.startForegroundService(context, intent)
+    }
+
+    fun stop(context: Context) {
+      context.startService(Intent(context, ScreenCaptureService::class.java).setAction(ACTION_STOP))
+    }
+  }
+}
