@@ -20,6 +20,9 @@ android {
 
   buildTypes {
     release {
+      // GECICI: cihazda denemek icin yerel debug anahtariyla imzalanir. Play yayinindan once gercek
+      // yukleme anahtariyla degistirilecek (docs/yapilacaklar.md); anahtar dosyasi depoya girmez.
+      signingConfig = signingConfigs.getByName("debug")
       isMinifyEnabled = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }

@@ -5,11 +5,12 @@ import com.ekranyansitma.protocol.MediaFrame
 
 /**
  * Kodlanan kareleri aliciya gonderen baglanti katmani.
- * Somut gerceklestirme derleme tipine gore `Transport` nesnesinden gelir
- * (debug: sifresiz TCP prototipi; release: henuz yok).
+ * Gerceklestirme [StreamClient]; baglanti turu derleme tipine gore `Transport` nesnesinden gelir
+ * (release: yalnizca TLS 1.3; debug: ek olarak sifresiz TCP).
  */
 interface StreamSender {
-  fun start()
+  /** Baglanmaya baslar; [session] aliciya `start` mesajiyla bildirilir (docs/protokol.md bolum 5.2). */
+  fun start(session: ControlMessage.Start)
 
   /** Kodlayici is parcaciginda cagrilir; beklemeden doner. */
   fun send(frame: MediaFrame)

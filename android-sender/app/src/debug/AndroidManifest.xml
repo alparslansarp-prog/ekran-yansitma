@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- YALNIZCA DEBUG: prototip ag izni ve test sinyali ekrani. Release manifestine girmez. -->
+<!-- YALNIZCA DEBUG: test sinyali ekrani. Release manifestine girmez. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <uses-permission android:name="android.permission.INTERNET" />
 
     <application>
         <!-- adb ile baslatilabilsin diye disari acik; yalnizca debug derlemesinde var -->

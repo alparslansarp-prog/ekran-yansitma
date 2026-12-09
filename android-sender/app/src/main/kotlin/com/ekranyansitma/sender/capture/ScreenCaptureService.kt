@@ -24,6 +24,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
+import com.ekranyansitma.protocol.ControlMessage
 import com.ekranyansitma.protocol.LatencyStats
 import com.ekranyansitma.protocol.MediaFrameType
 import com.ekranyansitma.sender.MainActivity
@@ -133,7 +134,7 @@ class ScreenCaptureService : Service() {
       encoder = enc
       enc.start()
       val audioStatus = startAudio(mp, snd)
-      snd?.start()
+      snd?.start(ControlMessage.Start(config.width, config.height, config.fps, config.bitrate, audio = audio != null))
       virtualDisplay = mp.createVirtualDisplay(
         "EkranYansitma",
         config.width,

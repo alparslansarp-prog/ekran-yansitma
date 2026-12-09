@@ -73,7 +73,7 @@ Bir faz kapısı geçilmeden sonraki faza geçme.
 4. Android gönderici — **ŞU AN BURADAYIZ.** Kapsam proje sahibince onaylandı (9 Aralık 2026, ekleriyle). Amaç: release derlemesiyle, IP yazmadan, güvenli eşleşmeyle telefon/tabletten TV'ye yansıtma. Kapsam: gönderici uygulama + TV'de yalnızca eşleşmenin gerektirdiği en az iş (mDNS yayını, QR/PIN gösterimi, eşleşmiş cihaz kaydı, TLS kabulü). Kapsam dışı: TV D-pad arayüzü ve kalite listesi (FAZ 5), zayıf Wi-Fi ve UDP (FAZ 8), kalite/çözünürlük ayarı (FAZ 9), iOS.
    Adımlar (her biri ayrı test, rapor, commit):
    1. Release APK otomatik kontrolü — TAMAM (docs/test-sonuclari/2026-12-09-faz4-adim1-release-kontrolu.md).
-   2. Release bağlantı katmanı: her zaman TLS 1.3 + parmak izi (mTLS), tek port + oturum belirteci (protokol bölüm 4); release'e INTERNET izni; şifresiz bağlantı yalnız debug.
+   2. Release bağlantı katmanı — TAMAM (docs/test-sonuclari/2026-12-09-faz4-adim2-release-baglanti.md): TLS 1.3 + parmak izi (mTLS), tek port + oturum belirteci; şifresiz bağlantı yalnız debug. Geçici: hedef "IP#parmakizi" elle, TV her parmak izini kabul ediyor (adım 4'e kadar); release APK debug anahtarıyla imzalı.
    3. Keşif: mDNS (TV yayınlar, telefon listeler).
    4. Yerel kayıt: DataStore (bölüm 3.5), eşleşmemiş cihaz reddi, birim testleri.
    5. PIN eşleşmesi: J-PAKE entegrasyonu, 3 yanlışta yeni PIN.

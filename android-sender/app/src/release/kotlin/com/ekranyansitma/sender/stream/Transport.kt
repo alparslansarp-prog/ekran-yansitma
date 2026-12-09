@@ -1,12 +1,17 @@
 package com.ekranyansitma.sender.stream
 
 /**
- * RELEASE derlemesindeki baglanti yontemi: henuz YOK.
- * Sifresiz TCP prototipi bilincli olarak yalnizca debug'da; guvenli (TLS) baglanti FAZ 4'te eklenecek.
+ * RELEASE derlemesindeki baglanti yontemi: YALNIZCA TLS 1.3 (karsilikli sertifika, parmak izi dogrulamasi).
+ * Sifresiz baglanti bilincli olarak yalnizca debug'da.
  */
 object Transport {
-  const val NAME = "Yok (güvenli bağlantı henüz yazılmadı)"
-  const val AVAILABLE = false
+  const val NAME = "TLS 1.3 (şifreli, parmak izi doğrulamalı)"
+  const val AVAILABLE = true
 
-  fun createSender(target: String, listener: StreamSender.Listener): StreamSender? = null
+  /** @param target "192.168.1.20#<parmak izi>"; kesif ve eslesme gelene dek (FAZ 4 adim 3–4) elle girilir. */
+  fun createSender(target: String, listener: StreamSender.Listener): StreamSender? {
+    val trimmed = target.trim()
+    if (trimmed.isEmpty()) return null
+    return SecureTarget.createSender(trimmed, listener)
+  }
 }

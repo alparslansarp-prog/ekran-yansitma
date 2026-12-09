@@ -1,0 +1,372 @@
+package com.ekranyansitma.sender.stream
+
+import android.util.Log
+import com.ekranyansitma.protocol.ControlCodec
+import com.ekranyansitma.protocol.ControlMessage
+import com.ekranyansitma.protocol.MediaFrame
+import com.ekranyansitma.protocol.MediaFrameCodec
+import com.ekranyansitma.protocol.MediaFrameType
+import com.ekranyansitma.protocol.Protocol
+import com.ekranyansitma.protocol.ProtocolException
+import com.ekranyansitma.protocol.tls.Tls
+import java.io.BufferedInputStream
+import java.io.BufferedOutputStream
+import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
+import java.net.InetSocketAddress
+import java.net.Socket
+import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.TimeUnit
+import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLSocket
+import kotlin.concurrent.thread
+
+/**
+ * Gonderici istemcisi (docs/protokol.md bolum 4–7). Baglanti turunu [connector] belirler:
+ * release'te yalnizca TLS 1.3 ([TlsConnector]); sifresiz baglayici yalnizca debug derlemesinde vardir.
+ *
+ * Oturum akisi:
+ * 1. kontrol: `hello` -> `hello_ack(paired)`; `paired=false` veya surum hatasi kalici hatadir (yeniden denenmez)
+ * 2. kontrol: `playback_mode`, `start` -> `start_ack(session)`
+ * 3. medya: `hello(session)` ardindan cerceveler (bolum 6)
+ * Herhangi bir baglanti koparsa ikisi de kapatilir ve [RETRY_DELAY_MS] sonra bastan denenir.
+ *
+ * Gecikme birikmesine karsi (docs/test-sonuclari/2026-12-09-faz3-gecikme-tablet-wifi.md): TCP gonderme
+ * tamponu [SEND_BUFFER_BYTES] ile kucuk tutulur, [MAX_FRAME_AGE_US]'den eski kareler atilir ve anahtar
+ * kare istenir: gecikmenin birikmesindense kisa bir donma tercih edilir.
+ */
+class StreamClient(
+  private val host: String,
+  private val port: Int,
+  private val deviceName: String,
+  private val connector: Connector,
+  private val listener: StreamSender.Listener,
+) : StreamSender {
+
+  /** Bagli (TLS'te el sikismasi bitmis) soket uretir. */
+  interface Connector {
+    val label: String
+
+    fun connect(host: String, port: Int): Socket
+  }
+
+  /** Yeniden denenmeyecek hata: eslesme yok veya protokol surumu uyusmuyor. */
+  private class FatalException(message: String) : Exception(message)
+
+  private val queue = ArrayBlockingQueue<MediaFrame>(QUEUE_CAPACITY)
+  private val worker = thread(start = false, name = "StreamClient-${connector.label}") { retryLoop() }
+  private val controlWriteLock = Any()
+
+  @Volatile private var startMessage: ControlMessage.Start? = null
+  /** Kodlayicinin son SPS/PPS'i; her yeni medya baglantisinin basinda gonderilir. */
+  @Volatile private var lastConfig: MediaFrame? = null
+  /** Ses kodlayicisinin yapilandirmasi (Opus basligi). */
+  @Volatile private var lastAudioConfig: MediaFrame? = null
+  @Volatile private var connected = false
+  @Volatile private var awaitingKeyframe = true
+  @Volatile private var closed = false
+  @Volatile private var controlSocket: Socket? = null
+  @Volatile private var mediaSocket: Socket? = null
+  @Volatile private var controlOut: OutputStream? = null
+  @Volatile private var mediaError: String? = null
+  @Volatile private var playbackMode = ControlMessage.PlaybackMode.FILM
+
+  override fun start(session: ControlMessage.Start) {
+    startMessage = session
+    worker.start()
+  }
+
+  override fun setPlaybackMode(mode: ControlMessage.PlaybackMode) {
+    playbackMode = mode
+    val out = controlOut ?: return
+    // Cagri arayuz is parcacigindan gelebilir; ag islemi orada yapilamaz
+    thread(name = "StreamClient-mode") {
+      runCatching { writeControl(out, ControlMessage.SetPlaybackMode(mode)) }
+        .onFailure { Log.w(TAG, "Mod gonderilemedi: ${it.message}") }
+    }
+  }
+
+  override fun send(frame: MediaFrame) {
+    when (frame.type) {
+      MediaFrameType.VIDEO_CONFIG -> {
+        lastConfig = frame
+        if (connected) enqueue(frame)
+      }
+      MediaFrameType.VIDEO_FRAME -> {
+        if (!connected) return
+        if (awaitingKeyframe) {
+          if (!frame.keyframe) return
+          awaitingKeyframe = false
+        }
+        enqueue(frame)
+      }
+      MediaFrameType.AUDIO_CONFIG -> {
+        lastAudioConfig = frame
+        if (connected) enqueue(frame)
+      }
+      // Ses anahtar kare beklemez: her Opus karesi tek basina cozulebilir
+      MediaFrameType.AUDIO_FRAME -> if (connected) enqueue(frame)
+    }
+  }
+
+  override fun close() {
+    closed = true
+    val sockets = listOfNotNull(mediaSocket, controlSocket)
+    val out = controlOut
+    // TLS soketini kapatmak karsiya close_notify yazar (ag islemi); ana is parcaciginda yapilamaz
+    thread(name = "StreamClient-close") {
+      out?.let { runCatching { writeControl(it, ControlMessage.Stop("kullanici durdurdu")) } }
+      sockets.forEach { runCatching { it.close() } }
+    }
+    worker.interrupt()
+  }
+
+  private fun enqueue(frame: MediaFrame) {
+    if (!queue.offer(frame)) {
+      Log.w(TAG, "Gonderim kuyrugu dolu: ${queue.size} kare atildi, anahtar kare isteniyor")
+      queue.clear()
+      awaitingKeyframe = true
+      listener.onKeyframeNeeded()
+    }
+  }
+
+  private fun retryLoop() {
+    while (!closed) {
+      listener.onStateChanged(StreamSender.State.Connecting)
+      try {
+        runSession()
+        if (!closed) listener.onStateChanged(StreamSender.State.Failed(mediaError ?: "Alıcı bağlantıyı kapattı"))
+      } catch (e: FatalException) {
+        Log.w(TAG, "Kalici hata: ${e.message}")
+        if (!closed) listener.onStateChanged(StreamSender.State.Failed(e.message))
+        return
+      } catch (e: IOException) {
+        if (!closed) {
+          Log.w(TAG, "Baglanti hatasi: ${e.message}")
+          listener.onStateChanged(StreamSender.State.Failed(mediaError ?: e.message))
+        }
+      } catch (e: ProtocolException) {
+        if (!closed) {
+          Log.w(TAG, "Protokol hatasi: ${e.message}")
+          listener.onStateChanged(StreamSender.State.Failed(e.message))
+        }
+      } catch (e: InterruptedException) {
+        return
+      }
+      if (closed) return
+      try {
+        Thread.sleep(RETRY_DELAY_MS)
+      } catch (e: InterruptedException) {
+        return
+      }
+    }
+  }
+
+  /** Bir oturum: kontrol ve medya baglantilari acik kaldikca doner. */
+  private fun runSession() {
+    mediaError = null
+    val control = connector.connect(host, port)
+    controlSocket = control
+    var mediaThread: Thread? = null
+    try {
+      control.soTimeout = HANDSHAKE_TIMEOUT_MS
+      val input = BufferedInputStream(control.getInputStream())
+      val out = BufferedOutputStream(control.getOutputStream())
+      writeControl(out, hello(ControlMessage.Role.CONTROL))
+      when (val reply = ControlCodec.read(input)) {
+        is ControlMessage.HelloAck -> {
+          if (reply.v != Protocol.VERSION) throw FatalException("Alıcı farklı bir protokol sürümü kullanıyor (${reply.v})")
+          if (!reply.paired) throw FatalException("Alıcı bu cihazla eşleşmemiş")
+        }
+        is ControlMessage.Error -> throw FatalException(
+          if (reply.code == "version") "Alıcı farklı bir protokol sürümü kullanıyor" else "Alıcı hatası: ${reply.message}",
+        )
+        null -> throw IOException("Alıcı bağlantıyı kapattı")
+        else -> throw ProtocolException("hello_ack beklenirken: $reply")
+      }
+      writeControl(out, ControlMessage.SetPlaybackMode(playbackMode))
+      writeControl(out, checkNotNull(startMessage))
+      val token = awaitStartAck(input, out)
+      control.soTimeout = 0
+      controlOut = out
+      Log.i(TAG, "Oturum acildi (${connector.label}): $host:$port, mod=$playbackMode")
+      mediaThread = thread(name = "StreamClient-media") { mediaSession(token, control) }
+      controlLoop(input, out)
+    } finally {
+      controlOut = null
+      controlSocket = null
+      connected = false
+      runCatching { control.close() }
+      mediaSocket?.let { runCatching { it.close() } }
+      mediaThread?.join(JOIN_TIMEOUT_MS)
+    }
+  }
+
+  /** `start_ack` gelene dek bekler; arada gelen ping'lere yanit verir. */
+  private fun awaitStartAck(input: InputStream, out: OutputStream): String {
+    while (true) {
+      val message = ControlCodec.read(input) ?: throw IOException("Alıcı bağlantıyı kapattı")
+      val receivedUs = nowUs()
+      when (message) {
+        is ControlMessage.StartAck -> return message.session
+        is ControlMessage.Ping -> pong(message, receivedUs, out)
+        is ControlMessage.Error -> throw FatalException("Alıcı oturumu reddetti: ${message.message}")
+        else -> Log.w(TAG, "start_ack beklenirken: $message")
+      }
+    }
+  }
+
+  /**
+   * Alicinin ping'lerine hemen pong ile yanit verir (bolum 7). Zaman damgalari System.nanoTime()
+   * tabanli (CLOCK_MONOTONIC): kodlayicinin pts'si de ayni saatte.
+   */
+  private fun controlLoop(input: InputStream, out: OutputStream) {
+    while (!closed) {
+      val message = ControlCodec.read(input) ?: return
+      val receivedUs = nowUs()
+      when (message) {
+        is ControlMessage.Ping -> pong(message, receivedUs, out)
+        is ControlMessage.KeyframeRequest -> {
+          Log.i(TAG, "Alici anahtar kare istedi")
+          listener.onKeyframeNeeded()
+        }
+        is ControlMessage.Stop -> {
+          Log.i(TAG, "Alici oturumu kapatti: ${message.reason ?: "-"}")
+          return
+        }
+        else -> Log.w(TAG, "Beklenmeyen kontrol mesaji: $message")
+      }
+    }
+  }
+
+  private fun mediaSession(token: String, control: Socket) {
+    try {
+      val s = connector.connect(host, port)
+      mediaSocket = s
+      s.use {
+        if (control.isClosed) return
+        val out = BufferedOutputStream(s.getOutputStream(), WRITE_BUFFER_BYTES)
+        ControlCodec.write(hello(ControlMessage.Role.MEDIA, token), out)
+        queue.clear()
+        lastConfig?.let { MediaFrameCodec.write(it, out) }
+        lastAudioConfig?.let { MediaFrameCodec.write(it, out) }
+        out.flush()
+        awaitingKeyframe = true
+        connected = true
+        Log.i(TAG, "Medya baglandi: $host:$port")
+        listener.onStateChanged(StreamSender.State.Connected)
+        listener.onKeyframeNeeded()
+        watchForClose(s)
+        while (!closed && !s.isClosed) {
+          val frame = queue.poll(POLL_TIMEOUT_MS, TimeUnit.MILLISECONDS) ?: continue
+          val ageUs = nowUs() - frame.ptsUs
+          if (frame.type == MediaFrameType.VIDEO_FRAME && ageUs > MAX_FRAME_AGE_US) {
+            dropStale(ageUs)
+            continue
+          }
+          // Bayat ses de atilir (gecikme birikmesin); anahtar kare gerekmez, sadece o 20 ms kaybolur
+          if (frame.type == MediaFrameType.AUDIO_FRAME && ageUs > MAX_FRAME_AGE_US) continue
+          MediaFrameCodec.write(frame, out)
+        }
+      }
+    } catch (e: IOException) {
+      if (!closed && !control.isClosed) {
+        mediaError = "Medya bağlantısı koptu: ${e.message}"
+        Log.w(TAG, mediaError!!)
+      }
+    } catch (e: InterruptedException) {
+      // oturum kapaniyor
+    } finally {
+      connected = false
+      mediaSocket = null
+      // Medya koptuysa oturum da biter (alici kontrol kapaninca medyayi kapatir; tersi de gecerli)
+      runCatching { control.close() }
+    }
+  }
+
+  /**
+   * Alici medya baglantisina hic yazmaz; okuma yonunde akis sonu gelirse baglantiyi kapatmistir.
+   * Ekran duragan ve ses kapaliyken yazilacak kare olmadigindan kopma ancak boyle fark edilir.
+   */
+  private fun watchForClose(s: Socket) = thread(name = "StreamClient-media-watch", isDaemon = true) {
+    try {
+      while (s.getInputStream().read() != -1) Unit
+      if (!closed && !s.isClosed) mediaError = "Alıcı medya bağlantısını kapattı"
+    } catch (e: IOException) {
+      // soket zaten kapandi
+    }
+    runCatching { s.close() }
+  }
+
+  private fun pong(ping: ControlMessage.Ping, receivedUs: Long, out: OutputStream) =
+    writeControl(out, ControlMessage.Pong(ping.id, ping.t0, receivedUs, nowUs()))
+
+  private fun writeControl(out: OutputStream, message: ControlMessage) {
+    synchronized(controlWriteLock) { ControlCodec.write(message, out) }
+  }
+
+  private fun hello(role: ControlMessage.Role, session: String? = null) =
+    ControlMessage.Hello(v = Protocol.VERSION, role = role, deviceName = deviceName, session = session)
+
+  private fun nowUs() = System.nanoTime() / 1_000
+
+  /** Kuyruktaki kareler de en az bu kadar eski; hepsi atilir, yeni anahtar kare beklenir. */
+  private fun dropStale(ageUs: Long) {
+    val dropped = 1 + queue.size
+    queue.clear()
+    awaitingKeyframe = true
+    listener.onKeyframeNeeded()
+    Log.w(TAG, "Bayat kare: ${ageUs / 1_000} ms gecikmis, $dropped kare atildi, anahtar kare isteniyor")
+  }
+
+  /** TLS 1.3 baglayici; karsi tarafin parmak izi [context]'in guven yoneticisiyle dogrulanir. */
+  class TlsConnector(private val context: SSLContext) : Connector {
+    override val label = "TLS"
+
+    override fun connect(host: String, port: Int): Socket {
+      val plain = tcpSocket(host, port)
+      try {
+        val secure = Tls.configure(context.socketFactory.createSocket(plain, host, port, true) as SSLSocket)
+        val started = System.nanoTime()
+        secure.startHandshake()
+        Log.i(TAG, "TLS: ${secure.session.protocol} ${secure.session.cipherSuite} el sikisma " +
+          "${(System.nanoTime() - started) / 1_000_000} ms, alici ${Tls.shortFingerprint(Tls.peerFingerprint(secure))}")
+        return secure
+      } catch (e: Exception) {
+        runCatching { plain.close() }
+        throw e
+      }
+    }
+  }
+
+  companion object {
+    private const val TAG = "StreamClient"
+    /** Alicidaki SecureReceiver.PORT ile ayni olmali. */
+    const val TLS_PORT = 47801
+    /** 60 fps goruntu + 50 kare/sn ses ile ~0,5 sn; daha fazlasi biriktiyse ag yetismiyor demektir. */
+    private const val QUEUE_CAPACITY = 60
+    private const val CONNECT_TIMEOUT_MS = 3_000
+    private const val HANDSHAKE_TIMEOUT_MS = 5_000
+    private const val POLL_TIMEOUT_MS = 200L
+    private const val RETRY_DELAY_MS = 2_000L
+    private const val JOIN_TIMEOUT_MS = 2_000L
+    private const val WRITE_BUFFER_BYTES = 64 * 1024
+    /** Linux bu degeri ikiye katlar (~256 KB): 100 ms RTT'de bile ~20 Mbit/sn'ye yeter. */
+    private const val SEND_BUFFER_BYTES = 128 * 1024
+    /** Yakalamadan bu kadar sonra hala gonderilmemis kare gostermeye degmez. */
+    private const val MAX_FRAME_AGE_US = 150_000L
+
+    /** Kucuk gonderme tamponlu, Nagle'siz TCP baglantisi (tampon connect'ten once ayarlanmali). */
+    fun tcpSocket(host: String, port: Int): Socket = Socket().apply {
+      try {
+        tcpNoDelay = true
+        sendBufferSize = SEND_BUFFER_BYTES
+        connect(InetSocketAddress(host, port), CONNECT_TIMEOUT_MS)
+      } catch (e: IOException) {
+        close()
+        throw e
+      }
+    }
+  }
+}
