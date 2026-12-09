@@ -25,7 +25,9 @@ Ticari ekran yansıtma uygulaması (rakipler: LetsView, 1001TVs). Kullanıcı te
 - **Keşif:** mDNS / DNS-SD (NsdManager). Servis tipi örn. `_ekranyansit._tcp`.
 - **Eşleştirme ve güvenlik:** TV ekranında QR + 6 haneli PIN. QR tek kullanımlık anahtar taşır. Oturum TLS 1.3 ile şifreli. Eşleşme olmadan hiçbir akış kabul edilmez.
 - **Aktarım:** TCP; uzunluk önekli H.264/AAC paketleri + ayrı JSON kontrol kanalı. Zayıf Wi-Fi testleri kötü çıkarsa ileride UDP/RTP.
-- **Yerel veri:** Room/SQLite (bağlantı geçmişi, eşleşmiş cihazlar). Analitik varsayılan kapalı.
+- **Yerel veri (9 Aralık 2026 kararı):** DataStore — yalnızca gizli olmayan bilgiler (eşleşmiş cihaz adı, sertifika parmak izi, eşleşme tarihi, son bağlantı). Gizli anahtarlar yalnızca Android Keystore'da; QR anahtarı ve PIN diske yazılmaz. Bağlantı geçmişi en fazla 50 kayıt. Room kullanılmaz. Analitik varsayılan kapalı.
+- **QR (9 Aralık 2026 kararı):** ZXing + CameraX. Kamera izni yalnızca kullanıcı "QR tara"ya bastığında istenir; reddedilirse PIN ile bağlanma çalışmaya devam eder.
+- **Şifresiz bağlantı (9 Aralık 2026 kararı):** yalnızca debug derlemesinde, ölçüm için. Release APK'da debug bağlantı sınıflarının ve test sinyali ekranının bulunmadığını otomatik bir kontrol doğrular (FAZ 4 ilk adımı).
 - **Hedef API:** Telefon uygulaması API 36 (Android 16), TV uygulaması en az API 34.
 - Gecikme hedefi 150 ms altı — bu bir HEDEF; ölçülmeden "düşük gecikme" iddia etme.
 

@@ -1,4 +1,4 @@
-# Ekran Yansıtma Protokolü — v1.0
+# Ekran Yansıtma Protokolü — v1.0.1
 
 Durum: **v1.0 YAYIMLANDI** (9 Aralık 2026, proje sahibinin FAZ 3 kapı onayıyla). Bölüm 8'deki 4 açık
 sorunun hepsi karara bağlandı. Bundan sonraki değişiklikler sürüm notuyla yapılır (bölüm 9).
@@ -55,9 +55,11 @@ ekranyansit://pair?v=1&id=<alıcı-id>&h=<ip>&p=<port>&fp=<alıcı-parmak-izi>&k
 - Gönderici QR'ı okur, alıcıya bağlanır ve TLS sertifikasının parmak izinin `fp` ile aynı olduğunu
   doğrular (sahte alıcıya karşı koruma).
 - Gönderici `pair_request` içinde `k` değerinden türetilen kanıtı gönderir (bkz. 5.2).
-- Başarılı olursa iki taraf da birbirinin parmak izini "eşleşmiş cihazlar" listesine kaydeder (Room).
+- Başarılı olursa iki taraf da birbirinin parmak izini "eşleşmiş cihazlar" listesine kaydeder (bölüm 3.5).
+- Kamera izni yalnızca kullanıcı göndericide "QR tara"ya bastığında istenir. İzin reddedilirse veya
+  kamera yoksa PIN yolu (3.3) kullanılır; PIN yolu kamera izninden bağımsız çalışmak zorundadır.
 
-### 3.3 PIN ile eşleşme (yedek yol — kamera yoksa)
+### 3.3 PIN ile eşleşme (yedek yol — kamera yoksa veya kamera izni verilmediyse)
 Alıcı 6 haneli PIN gösterir, kullanıcı göndericiye yazar.
 
 > **Güvenlik notu:** 6 haneli PIN yalnızca 1.000.000 olasılık demektir. PIN'i doğrudan göndermek
@@ -83,6 +85,15 @@ Akış (kontrol bağlantısının TLS'i içinde; o anda karşı tarafın parmak 
 ### 3.4 Sonraki bağlantılar
 Eşleşmiş cihazlar karşılıklı TLS (mTLS) ile bağlanır; her iki taraf da karşının parmak izini
 kayıtlı listede arar. Listede yoksa bağlantı reddedilir.
+
+### 3.5 Yerel kayıt (proje sahibinin 9 Aralık 2026 kararı)
+- **Gizli anahtarlar yalnızca Android Keystore'da:** cihazın TLS özel anahtarı (3.1) Keystore'dan
+  hiç çıkmaz. QR'daki tek kullanımlık `k` ve PIN yalnızca bellekte tutulur, diske yazılmaz.
+- **DataStore'da yalnızca gizli olmayan bilgiler:** eşleşmiş cihazın adı, sertifika parmak izi (SHA-256),
+  eşleşme tarihi ve son bağlantı anı. Parmak izi gizli değildir (TLS'te zaten açıkça görünür); güven,
+  karşı tarafın bu sertifikanın özel anahtarına sahip olduğunun TLS'te kanıtlanmasından gelir.
+- **Bağlantı geçmişi en fazla 50 kayıt:** yeni kayıt eklenince en eskisi silinir.
+- Analitik yok; kayıtlar cihazdan çıkmaz. Uygulama verisi silinince eşleşmeler de silinir (yeniden eşleşme gerekir).
 
 ## 4. Bağlantılar
 
@@ -252,6 +263,8 @@ kamera ile "ekrandan ekrana" ölçümle doğrulanır.
 
 ## 9. Sürüm notları
 
+- **v1.0.1 (9 Aralık 2026):** bölüm 3.5 (yerel kayıt: Keystore / DataStore / 50 kayıt) ve QR için kamera
+  izni kuralı eklendi. Ağdaki mesajlar değişmedi; v1.0 ile uyumlu.
 - **v1.0 (9 Aralık 2026):** 4 açık soru karara bağlandı (bölüm 8). v0.1'e göre: ses AAC yerine Opus
   48 kHz stereo (bölüm 6.3); `pake`, `pake_confirm` (J-PAKE) ve `playback_mode` mesajları; TLS 1.3 +
   parmak izi sabitleme; gecikme ölçümü ayrıntıları (bölüm 7).
