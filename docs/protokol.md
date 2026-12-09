@@ -133,8 +133,8 @@ En fazla 64 KiB. Her mesajda `"t"` (tip) alanı bulunur.
 |---|---|---|
 | 1 | Görüntü yapılandırması | H.264 SPS + PPS (Annex-B) |
 | 2 | Görüntü karesi | H.264 erişim birimi (Annex-B) |
-| 3 | Ses yapılandırması | AAC AudioSpecificConfig |
-| 4 | Ses karesi | Ham AAC karesi (ADTS başlığı yok) |
+| 3 | Ses yapılandırması | Opus kodlayıcısının yapılandırma tamponu (`BUFFER_FLAG_CODEC_CONFIG`, OpusHead) |
+| 4 | Ses karesi | Ham Opus paketi (20 ms) |
 
 - Bayrak bit 0: anahtar kare (yalnızca tip 2).
 - `pts`: göndericinin monotonik saatinde yakalama anı (µs). Gecikme ölçümünde kullanılır.
@@ -145,6 +145,17 @@ En fazla 64 KiB. Her mesajda `"t"` (tip) alanı bulunur.
 - Gönderici önce tip 1 (ve ses açıksa tip 3), sonra ilk anahtar kareyi gönderir.
 - Çözünürlük değişirse (ör. ekran döndü) yeni tip 1 + anahtar kare gönderilir.
 - Alıcı yapılandırma gelmeden gelen kareleri atar.
+
+### 6.3 Ses (v1'de sabit biçim)
+- Opus, 48 kHz, stereo, 128 kbit/sn, 20 ms paket. Alıcı biçimi yapılandırmadan değil bu sabitten kurar.
+- Kaynak: Android `AudioPlaybackCapture` (Android 10+). Yalnızca medya/oyun/tanımsız kullanımlı sesler;
+  yakalamayı reddeden uygulamaların sesi gelmez (söz verilmez). Mikrofon kullanılmaz.
+- Ses `pts`'si: o örneğin `AudioRecord.getTimestamp` ile hesaplanan yakalama anı (`System.nanoTime`
+  saatinde, görüntüyle aynı saat). Kodlayıcının kendi çıkış pts'si kullanılmaz: `c2.android.opus.encoder`
+  onu ilk girdinin pts'si + örnek sayısı olarak üretiyor ve gerçek zamandan ~100 ms saptığı ölçüldü.
+- Gönderici 150 ms'den eski ses paketini sessizce atar. Alıcı çalma tamponunda 80 ms'den fazla ses
+  birikirse yeni paketi atar (ağ takılmasından sonra gecikme kalıcı olarak büyümesin).
+- Gönderici tarafında yakalanan parça ATILMAZ (kodlayıcının örnek sayacı kayar).
 
 ## 7. Gecikme ölçümü (FAZ 3 kapısı için)
 
@@ -198,6 +209,15 @@ kamera ile "ekrandan ekrana" ölçümle doğrulanır.
    **Kalan:** gerçek cihazda iyi Wi-Fi'de TLS maliyeti (USB+emülatör yolunda ağ bölümüne ~25–35 ms
    eklendi, emülatör kaynaklı olabilir) ve tablet/TV'de sunucu tarafı el sıkışmasının iyi ağda doğrulanması.
 3. Ses/görüntü senkronu: başlangıçta yalnızca `pts` ile; kayma ölçülürse ayar eklenecek.
+   **Ölçüm (9 Aralık, tablet alıcı — TV değil):** ses, görüntüden belirgin şekilde geride.
+   Uçtan uca ses (test sinyali bipi, pts'den bağımsız) medyan ~214 ms; görüntü medyan ~49 ms →
+   ses ~165 ms geç. Bunun ~70–90 ms'si Android'in yakalama hattında (uygulamanın elinde değil),
+   ~50–60 ms'si alıcının çalma tamponu + ses donanımı. ITU-R BT.1359'a göre sesin ~125 ms'den fazla
+   geride kalması fark edilir (~185 ms kabul sınırı). Ayrıntı:
+   docs/test-sonuclari/2026-12-09-faz3-ses-tablet-wifi.md.
+   **Karar bekliyor (proje sahibi):** senkron için görüntünün sese göre geciktirilmesi gerekiyor
+   (görüntü gecikmesi ~50 → ~200 ms'ye çıkar), ya da mod seçimi (film: senkron, oyun/sunum: en düşük
+   görüntü gecikmesi, ses geride).
 4. Zayıf Wi-Fi'de TCP yetersiz kalırsa UDP/RTP'ye geçiş (CLAUDE.md'deki karar) — FAZ 8 testleri.
    İlk veri (9 Aralık, tablet alıcı): normal koşulda TCP yeterli (medyan ~78 ms), ancak ağ birkaç
    saniye durduğunda TCP eski veriyi yine teslim ettiği için tekil ~7 sn takılma görüldü.
