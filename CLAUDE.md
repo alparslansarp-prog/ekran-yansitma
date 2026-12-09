@@ -70,12 +70,36 @@ Bir faz kapısı geçilmeden sonraki faza geçme.
    - **Protokol v1.0 yayımlandı:** `docs/protokol.md` bölüm 8'deki 4 açık sorunun her biri karara bağlandı ve belgeye işlendi: (1) PIN yolu için PAKE kütüphanesi, (2) TLS 1.3 + kendinden imzalı sertifika + parmak izi doğrulaması (özel TrustManager), (3) ses/görüntü senkronu yaklaşımı, (4) TCP yetersiz kalırsa UDP/RTP'ye geçiş ölçütü. Protokol v1.0 olmadan FAZ 3 kapanmaz.
    - **Ses kesintileri giderildi ve ses kulakla dinlenip proje sahibince onaylandı** (proje sahibinin 9 Aralık 2026 şartı). Ölçümde kesinti sayısının düşmesi tek başına yetmez.
    - Ses/görüntü senkron kararı (9 Aralık 2026, proje sahibi): iki mod — "Film" (ses-görüntü senkron, varsayılan) ve "Oyun / sunum" (en düşük görüntü gecikmesi).
-4. Android gönderici — **SIRADAKİ, KAPSAM ONAYI BEKLİYOR.** Adım 1 (release APK otomatik kontrolü) yapıldı. Kapsam, adımlar ve kapı kriterleri proje sahibi onaylamadan 2. adıma ve sonrasına geçilmez. Kapı (taslak): QR/PIN, ses, yeniden bağlanma çalışıyor. Ertelenen işler: `docs/yapilacaklar.md`.
+4. Android gönderici — **ŞU AN BURADAYIZ.** Kapsam proje sahibince onaylandı (9 Aralık 2026, ekleriyle). Amaç: release derlemesiyle, IP yazmadan, güvenli eşleşmeyle telefon/tabletten TV'ye yansıtma. Kapsam: gönderici uygulama + TV'de yalnızca eşleşmenin gerektirdiği en az iş (mDNS yayını, QR/PIN gösterimi, eşleşmiş cihaz kaydı, TLS kabulü). Kapsam dışı: TV D-pad arayüzü ve kalite listesi (FAZ 5), zayıf Wi-Fi ve UDP (FAZ 8), kalite/çözünürlük ayarı (FAZ 9), iOS.
+   Adımlar (her biri ayrı test, rapor, commit):
+   1. Release APK otomatik kontrolü — TAMAM (docs/test-sonuclari/2026-12-09-faz4-adim1-release-kontrolu.md).
+   2. Release bağlantı katmanı: her zaman TLS 1.3 + parmak izi (mTLS), tek port + oturum belirteci (protokol bölüm 4); release'e INTERNET izni; şifresiz bağlantı yalnız debug.
+   3. Keşif: mDNS (TV yayınlar, telefon listeler).
+   4. Yerel kayıt: DataStore (bölüm 3.5), eşleşmemiş cihaz reddi, birim testleri.
+   5. PIN eşleşmesi: J-PAKE entegrasyonu, 3 yanlışta yeni PIN.
+   6. QR eşleşmesi: ZXing + CameraX; kamera izni yalnız "QR tara"da, reddedilirse PIN yolu; tek kullanımlık, 5 dk.
+   7. Yeniden bağlanma: Wi-Fi kopması ve TV uygulamasının yeniden açılması sonrası kendiliğinden devam.
+   8. Ekran döndürme: telefon/tablet yatay-dikey çevrilince yeni çözünürlükle yapılandırma + anahtar kare; TV'de görüntü bozulmadan uyum sağlar.
+   9. Durma durumları ve telefon arayüzü: ekran kilitlenince veya yansıtma bildirimden/sistemden durdurulunca çökmeden durur ve anlaşılır mesaj gösterir; cihaz listesi, eşleş, bağlan/kes, mod, ses durumu, hata mesajları; FLAG_SECURE ve sesini paylaşmayan uygulamalar için yalnız açıklama.
+   10. Release'te R8; sonra adım 1 kontrolü ve tüm testler yeniden.
+   Kapı (hepsi gerekli; release derlemesi, Grundig Google TV; her biri test sonucu belgesine yazılır):
+   - Güvenlik: release kontrolü otomatik çalışıyor ve geçiyor, bilerek eklenen debug sınıfı yakalanıyor; release'te şifresiz bağlantı yok.
+   - PIN: doğru PIN eşleşir, yanlış reddedilir, 3 yanlıştan sonra PIN yenilenir; kamera izni reddedilmiş telefonda PIN yolu çalışır.
+   - QR: eşleşme çalışır; süresi dolmuş ve kullanılmış QR reddedilir; kamera izni "QR tara"dan önce istenmez.
+   - Yetki: eşleşmemiş cihaz bağlanamaz; TV'de eşleşme silinince bağlantı reddedilir.
+   - Yerel kayıt: geçmiş 50 kaydı aşmaz; uygulama verisinde özel anahtar, QR anahtarı veya PIN yok (dosyalar incelenerek).
+   - Ses: release'te TV'de çalışır, iki modda proje sahibinin dinleme onayı.
+   - Yeniden bağlanma: telefonda Wi-Fi 10 sn kapatıp açınca ağ geldikten sonra ≤ 5 sn'de kendiliğinden devam; TV uygulaması yeniden açılınca da; ikisinde de yeniden eşleşme istenmez.
+   - Ekran döndürme: 10 kez yatay/dikey çevirmede çökme veya donma yok; TV'de görüntü her seferinde doğru en-boy oranıyla gelir.
+   - Durma: ekran kilitlenince ve yansıtma bildirimden durdurulunca uygulama çökmez, kullanıcıya anlaşılır mesaj gösterilir.
+   - Tablet: kapı testlerinden en az biri (eşleşme + yansıtma + ses) Galaxy Tab S10+ → TV ile yapılır.
+   - Gecikme: Oyun / sunum modunda TV medyanı FAZ 3'e göre en fazla +10 ms (≤ ~72 ms), p95 ≤ 100 ms.
+   Ertelenen işler: `docs/yapilacaklar.md`.
 5. Android TV alıcı — Kapı: D-pad, TV kalite listesi geçti.
 6. iOS/iPadOS — ertelendi.
 7. Windows alıcı — Kapı: Android → Windows senaryosu geçti.
 8. Performans ve güvenlik — Kapı: zayıf Wi-Fi + 2 saatlik yayın testi.
-9. Arayüz ve medya aktarımı.
+9. Arayüz ve medya aktarımı. Kalite/çözünürlük ayarı (kullanıcının çözünürlük, kare hızı, bit hızı seçmesi) bu fazda yapılır (proje sahibinin 9 Aralık 2026 kararı); o zamana kadar gönderici ekran boyutuna göre sabit ayar kullanır (en fazla 1080p, 60 fps, 8 Mbit/sn).
 10. Mağaza ve lansman.
 
 ## Çalışma kuralları (proje sahibinin talimatları)
