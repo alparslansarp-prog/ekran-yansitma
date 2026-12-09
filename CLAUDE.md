@@ -13,7 +13,7 @@ Ticari ekran yansıtma uygulaması (rakipler: LetsView, 1001TVs). Kullanıcı te
 
 - **MVP kapsamı:** Android telefon ve tabletten Android TV / Google TV'ye ekran + ses yansıtma. iPhone, iPad, AirPlay, Miracast, backend ilk etapta YOK.
 - **Geliştirme ortamı:** Yalnızca VS Code (Windows). Android Studio KURULMAYACAK. Android SDK komut satırı araçları (sdkmanager, avdmanager, emulator, adb), Gradle wrapper ve VS Code eklentileri kullanılacak.
-- **Test cihazları:** Windows PC, Android tablet, Android telefonlar. Android TV / Google TV cihazı henüz yok → alıcı uygulama tablette de çalışacak şekilde yazılacak; TV testleri önce Android TV emülatöründe yapılacak. FAZ 3 bitmeden gerçek bir Google TV cihazı gerekecek; bunu kullanıcıya hatırlat.
+- **Test cihazları:** Windows PC, Android tablet (Samsung Galaxy Tab S10+, SM-X820, Android 16, adb seri no R52YA03HZ6A), Android telefonlar. Android TV / Google TV cihazı henüz yok → alıcı uygulama tablette de çalışacak şekilde yazılacak; TV testleri önce Android TV emülatöründe yapılacak. FAZ 3 bitmeden gerçek bir Google TV cihazı gerekecek; bunu kullanıcıya hatırlat.
 - **Google Play:** Bireysel hesap (yayından önce 12 testçiyle 14 gün kapalı test zorunlu).
 
 ## Mimari (MVP)
@@ -61,8 +61,8 @@ Yapı FAZ 2'de kesinleşecek; değişiklik olursa bu dosyayı güncelle.
 Bir faz kapısı geçilmeden sonraki faza geçme.
 
 1. Fizibilite — TAMAMLANDI
-2. Mimari ve ortam — **ŞU AN BURADAYIZ.** Kapı: protokol belgesi yazıldı, ortam kuruldu, boş bir uygulama tablette çalıştı.
-3. Uçtan uca prototip — Kapı: gerçek cihazda görüntü, gecikme ölçüldü.
+2. Mimari ve ortam — TAMAMLANDI (9 Aralık 2026). Protokol taslağı v0.1 (`docs/protokol.md`), ortam kuruldu, iki boş uygulama Galaxy Tab S10+ (SM-X820, Android 16) tablette çalıştı. Protokoldeki açık sorular FAZ 3'e devredildi.
+3. Uçtan uca prototip — **ŞU AN BURADAYIZ.** Kapı: gerçek cihazda görüntü, gecikme ölçüldü.
 4. Android gönderici — Kapı: QR/PIN, ses, yeniden bağlanma çalışıyor.
 5. Android TV alıcı — Kapı: D-pad, TV kalite listesi geçti.
 6. iOS/iPadOS — ertelendi.
