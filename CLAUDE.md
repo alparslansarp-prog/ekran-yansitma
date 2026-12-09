@@ -63,12 +63,12 @@ Bir faz kapısı geçilmeden sonraki faza geçme.
 
 1. Fizibilite — TAMAMLANDI
 2. Mimari ve ortam — TAMAMLANDI (9 Aralık 2026, proje sahibi onayladı). Protokol taslağı v0.1 (`docs/protokol.md`), ortam kuruldu, iki boş uygulama Galaxy Tab S10+ (SM-X820, Android 16) tablette çalıştı. Protokoldeki açık sorular FAZ 3'e devredildi.
-3. Uçtan uca prototip — **ŞU AN BURADAYIZ.** Kapı (hepsi gerekli):
+3. Uçtan uca prototip — TAMAMLANDI (9 Aralık 2026, proje sahibi kapıyı onayladı). Protokol v1.0 yayımlandı; Grundig Google TV'de görüntü medyan ~60 ms / p95 ~75–82 ms (panel hariç), TLS maliyeti yok; ses dinlenip onaylandı (iki mod da sorunsuz). Kapı (hepsi gerekli, hepsi karşılandı):
    - Gerçek cihazda görüntü akışı çalıştı ve gecikme ölçüldü (gerçek Google TV cihazında; tablet ölçümü tek başına yetmez).
    - **Protokol v1.0 yayımlandı:** `docs/protokol.md` bölüm 8'deki 4 açık sorunun her biri karara bağlandı ve belgeye işlendi: (1) PIN yolu için PAKE kütüphanesi, (2) TLS 1.3 + kendinden imzalı sertifika + parmak izi doğrulaması (özel TrustManager), (3) ses/görüntü senkronu yaklaşımı, (4) TCP yetersiz kalırsa UDP/RTP'ye geçiş ölçütü. Protokol v1.0 olmadan FAZ 3 kapanmaz.
    - **Ses kesintileri giderildi ve ses kulakla dinlenip proje sahibince onaylandı** (proje sahibinin 9 Aralık 2026 şartı). Ölçümde kesinti sayısının düşmesi tek başına yetmez.
    - Ses/görüntü senkron kararı (9 Aralık 2026, proje sahibi): iki mod — "Film" (ses-görüntü senkron, varsayılan) ve "Oyun / sunum" (en düşük görüntü gecikmesi).
-4. Android gönderici — Kapı: QR/PIN, ses, yeniden bağlanma çalışıyor.
+4. Android gönderici — **SIRADAKİ.** Kapsam, adımlar ve kapı kriterleri proje sahibine özetlenip onaylanmadan kod yazılmaz. Kapı (taslak): QR/PIN, ses, yeniden bağlanma çalışıyor. Ertelenen işler: `docs/yapilacaklar.md`.
 5. Android TV alıcı — Kapı: D-pad, TV kalite listesi geçti.
 6. iOS/iPadOS — ertelendi.
 7. Windows alıcı — Kapı: Android → Windows senaryosu geçti.

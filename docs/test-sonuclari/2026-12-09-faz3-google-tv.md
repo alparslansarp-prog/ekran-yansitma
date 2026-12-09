@@ -66,6 +66,7 @@ TV'ye özgü bulgular:
 - ✅ Gerçek Google TV'de görüntü akışı çalıştı ve gecikme ölçüldü: medyan ~60 ms, p95 ~75–82 ms
   (alt sınır: panel gecikmesi hariç). Hedef 150 ms'nin altında.
 - ✅ TLS 1.3 gerçek cihazda doğrulandı.
-- ⏳ Ses kesintileri: 90 sn'de 3 (ağ takılmalarıyla aynı anlarda). Kulakla dinleme ve proje sahibinin
-  onayı bekleniyor (kapı şartı).
-- ⏳ Soru 4 (TCP→UDP ölçütü) henüz tanımlanmadı.
+- ✅ Ses: 90 sn'de 3 kesinti (ağ takılmalarıyla aynı anlarda). Proje sahibi TV'de kulakla dinledi:
+  Film modu sorun yok; Oyun / sunum modu sorun yok, sesin geride olduğu beklendiği gibi fark ediliyor.
+- ✅ Soru 4 (TCP→UDP ölçütü) tanımlandı ve onaylandı (docs/protokol.md bölüm 8); ölçümü FAZ 8'de.
+- FAZ 3 kapısı proje sahibince onaylandı (9 Aralık 2026).

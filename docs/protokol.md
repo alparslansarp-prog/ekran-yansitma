@@ -1,10 +1,12 @@
-# Ekran Yansıtma Protokolü — Taslak v0.1
+# Ekran Yansıtma Protokolü — v1.0
 
-Durum: **TASLAK** (9 Aralık 2026).
-Kodlanan: bölüm 4 (hello ile rol bildiren iki bağlantı), 5 (kontrol mesajları), 6.1 (medya çerçevesi),
-7 (gecikme ölçümü) — `protocol-spec/` modülü birim testli; debug derlemesindeki şifresiz TCP prototipiyle
-telefon → tablet Wi-Fi üzerinde denendi (docs/test-sonuclari/2026-12-09-faz3-gecikme-tablet-wifi.md).
-Kodlanmayan: keşif, eşleşme, TLS, oturum belirteci (prototipte `session` boş gider).
+Durum: **v1.0 YAYIMLANDI** (9 Aralık 2026, proje sahibinin FAZ 3 kapı onayıyla). Bölüm 8'deki 4 açık
+sorunun hepsi karara bağlandı. Bundan sonraki değişiklikler sürüm notuyla yapılır (bölüm 9).
+Kodlanan ve gerçek cihazda denenen: bölüm 4 (hello ile rol bildiren iki bağlantı), 5 (kontrol mesajları),
+6 (medya çerçevesi, Opus ses), 7 (gecikme ölçümü), TLS 1.3 + parmak izi, iki oynatma modu — telefon →
+Grundig Google TV (docs/test-sonuclari/2026-12-09-faz3-google-tv.md). J-PAKE yalnızca `protocol-spec`'te
+birim testli. Henüz uygulamalarda olmayan (FAZ 4): keşif (bölüm 2), QR/PIN eşleşmesi ve eşleşmiş cihaz
+listesi (bölüm 3), tek port + oturum belirteci (prototipte iki sabit port, `session` boş gider).
 Bu belge gönderici (`android-sender`) ile alıcının (`tv-receiver`) nasıl konuştuğunu tanımlar.
 Değişiklikler önce burada yapılır, sonra koda yansıtılır.
 
@@ -14,7 +16,7 @@ Değişiklikler önce burada yapılır, sonra koda yansıtılır.
 Gönderici (telefon/tablet)                     Alıcı (TV / tablet)
         |  1. Keşif: mDNS _ekranyansit._tcp  <-------- yayınlar
         |  2. Kontrol bağlantısı (TLS 1.3) ----------> eşleşme + oturum ayarları
-        |  3. Medya bağlantısı  (TLS 1.3) ----------> H.264 görüntü + AAC ses
+        |  3. Medya bağlantısı  (TLS 1.3) ----------> H.264 görüntü + Opus ses
 ```
 
 - İki cihaz aynı yerel ağda olmalı. Arada sunucu yok; görüntü internete çıkmaz.
@@ -228,7 +230,29 @@ kamera ile "ekrandan ekrana" ölçümle doğrulanır.
    3–27 ms; Oyun modunda görüntü ~62 ms, ses ~240 ms geride. Bip ölçümü sesi pts'nin gösterdiğinden
    ~35 ms daha geç buluyor (yakalama hattının zaman damgası); panelin görüntü gecikmesi ölçülmedi.
    Ayrıntı: docs/test-sonuclari/2026-12-09-faz3-google-tv.md.
-   **Kalan (FAZ 3 kapısı):** ses kesintilerinin giderilmesi ve proje sahibinin kulakla dinleme onayı.
+   **Dinleme onayı (9 Aralık, proje sahibi, Grundig Google TV):** Film modu sorun yok; Oyun / sunum
+   modu sorun yok, sesin görüntüden geride olduğu beklendiği gibi fark ediliyor.
 4. Zayıf Wi-Fi'de TCP yetersiz kalırsa UDP/RTP'ye geçiş (CLAUDE.md'deki karar) — FAZ 8 testleri.
    İlk veri (9 Aralık, tablet alıcı): normal koşulda TCP yeterli (medyan ~78 ms), ancak ağ birkaç
    saniye durduğunda TCP eski veriyi yine teslim ettiği için tekil ~7 sn takılma görüldü.
+   **Karar (9 Aralık, proje sahibi onayladı):** v1'de TCP kalır. FAZ 8'deki zayıf Wi-Fi testinde,
+   Oyun / sunum modunda, her koşul için 10 dakikalık oturumda aşağıdakilerden **biri** görülürse
+   UDP/RTP'ye geçilir:
+
+   | # | Ölçüt | Eşik | İyi ağda TV değeri (9 Aralık) |
+   |---|---|---|---|
+   | 1 | Gecikme | Ağın kendi ping p95'i < 100 ms iken görüntü p95 > 150 ms (sorun ağdan değil taşımadan) | p95 75–82 ms |
+   | 2 | Donma (gönderici kare üretirken ekranda ≥ 500 ms yeni kare yok) | Herhangi bir > 1 sn donma, ya da 10 dk'da 5'ten fazla ≥ 500 ms donma | en uzun ~300 ms |
+   | 3 | Toparlanma | Ağ düzeldikten sonra görüntü gecikmesi 2 sn içinde normal medyan + 30 ms'ye dönmüyor | (tablette 7 sn takılma bu ölçüte takılırdı) |
+   | 4 | Ses (Film modu) | Kesinti oranı iyi ağdaki değerin 3 katını aşıyor | dakikada ~2 |
+
+   Zayıf Wi-Fi koşulları: 2,4 GHz; TV uzakta (−75…−80 dBm); ağda aynı anda yük (başka cihazda
+   indirme/yayın); 10 sn bağlantı kopması ve geri gelmesi. Gerekli ölçüm araçları FAZ 8'den önce
+   eklenir (docs/yapilacaklar.md).
+
+## 9. Sürüm notları
+
+- **v1.0 (9 Aralık 2026):** 4 açık soru karara bağlandı (bölüm 8). v0.1'e göre: ses AAC yerine Opus
+  48 kHz stereo (bölüm 6.3); `pake`, `pake_confirm` (J-PAKE) ve `playback_mode` mesajları; TLS 1.3 +
+  parmak izi sabitleme; gecikme ölçümü ayrıntıları (bölüm 7).
+- **v0.1 (9 Aralık 2026):** ilk taslak (FAZ 2).
