@@ -8,12 +8,14 @@ import android.media.projection.MediaProjectionManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.text.KeyboardOptions
@@ -38,12 +40,16 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ekranyansitma.protocol.ControlMessage.PlaybackMode
 import com.ekranyansitma.sender.R
 import com.ekranyansitma.sender.capture.CaptureSession
 import com.ekranyansitma.sender.capture.CaptureState
 import com.ekranyansitma.sender.capture.ScreenCaptureService
+import com.ekranyansitma.sender.discovery.FoundReceiver
+import com.ekranyansitma.sender.discovery.ReceiverBrowser
+import com.ekranyansitma.sender.discovery.ReceiverList
 import com.ekranyansitma.sender.stream.StreamSender
 import com.ekranyansitma.sender.stream.Transport
 import kotlinx.coroutines.delay
@@ -67,6 +73,14 @@ fun MainScreen(modifier: Modifier = Modifier) {
   val prefs = remember { context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
   var target by rememberSaveable { mutableStateOf(prefs.getString(PREF_TARGET, "").orEmpty()) }
   val playbackMode by CaptureSession.playbackMode.collectAsStateWithLifecycle()
+  // Agdaki TV'ler yalnizca ekran ondeyken aranir (pil); yansitma surerken liste gizli
+  val browser = remember { ReceiverBrowser(context.applicationContext) }
+  LifecycleStartEffect(browser) {
+    browser.start()
+    onStopOrDispose { browser.stop() }
+  }
+  val found by browser.receivers.collectAsStateWithLifecycle()
+  val browseState by browser.state.collectAsStateWithLifecycle()
   LaunchedEffect(Unit) {
     // Kayitli secimi geri yukle (varsayilan Film)
     prefs.getString(PREF_MODE, null)?.let { saved ->
@@ -119,6 +133,26 @@ fun MainScreen(modifier: Modifier = Modifier) {
 
     val running = state is CaptureState.Running
     Text(stringResource(R.string.transport_name, Transport.NAME), style = MaterialTheme.typography.bodyMedium)
+    if (Transport.AVAILABLE && !running) {
+      Text(stringResource(R.string.receivers_title), style = MaterialTheme.typography.titleMedium)
+      if (found.isEmpty()) {
+        val status = when (val b = browseState) {
+          is ReceiverBrowser.State.Failed -> stringResource(R.string.receivers_failed, b.errorCode)
+          else -> stringResource(R.string.receivers_searching)
+        }
+        Text(status, style = MaterialTheme.typography.bodyMedium)
+      }
+      found.forEach { receiver ->
+        Text(
+          receiverLabel(receiver),
+          style = MaterialTheme.typography.bodyLarge,
+          modifier = Modifier
+            .fillMaxWidth()
+            .clickable(enabled = receiver.info.compatible) { target = ReceiverList.targetFor(receiver, target) }
+            .padding(vertical = 8.dp),
+        )
+      }
+    }
     if (Transport.AVAILABLE) {
       OutlinedTextField(
         value = target,
@@ -169,6 +203,14 @@ fun MainScreen(modifier: Modifier = Modifier) {
     )
   }
 }
+
+@Composable
+private fun receiverLabel(receiver: FoundReceiver): String =
+  if (receiver.info.compatible) {
+    stringResource(R.string.receivers_item, receiver.info.name, receiver.host)
+  } else {
+    stringResource(R.string.receivers_incompatible, receiver.info.name)
+  }
 
 @Composable
 private fun linkText(link: StreamSender.State): String = when (link) {

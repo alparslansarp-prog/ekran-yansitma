@@ -32,9 +32,9 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
   bildirmemeli/istememeli. İzinsiz davranış kaynaklarda farklı anlatılıyor (bağlantı kesilir;
   `registerService` SecurityException; `discoverServices` sistem seçicisi açar) → cihazda denenecek.
   Google Play'in 25 Ağustos 2027'den itibaren API 37 hedefini zorunlu kılacağı bildiriliyor (Play
-  politika sayfasından doğrulanmalı). Bizi etkileyen: telefon (Android 17 A37'de, şimdilik API 36
-  hedefli → etkilenmemeli; adım 3c cihaz testinde izin istemeden keşif ve bağlantının çalıştığı
-  doğrulanacak). TV (Android 14) ve alıcı tablet bugün etkilenmez; alıcı da API 37 hedeflerse
+  politika sayfasından doğrulanmalı). **Cihazda doğrulandı (10 Aralık 2026, A37 Android 17, hedef 36):**
+  sistem izni kendiliğinden verdi (`granted=true`, bayrak `REVOKE_WHEN_REQUESTED`); keşif ve TLS
+  bağlantısı izin penceresi olmadan çalıştı (docs/test-sonuclari/2026-12-10-faz4-adim3c-telefonda-kesif.md). TV (Android 14) ve alıcı tablet bugün etkilenmez; alıcı da API 37 hedeflerse
   `registerService` ve gelen bağlantılar için aynı izin gerekir.
   Hedef API 37'ye çıkarken yapılacaklar: (1) iki manifeste `ACCESS_LOCAL_NETWORK`; (2) ilk keşif/
   bağlantıdan hemen önce, açıklamayla izin isteği; (3) reddedilirse anlaşılır mesaj ve sistem ayarına

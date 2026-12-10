@@ -10,6 +10,11 @@
     <string name="mode_title">Oynatma modu</string>
     <string name="mode_film">Film: ses ve görüntü senkron (görüntü biraz gecikir)</string>
     <string name="mode_low_latency">Oyun / sunum: en düşük görüntü gecikmesi (ses geride kalabilir)</string>
+    <string name="receivers_title">Ağdaki TV\'ler</string>
+    <string name="receivers_searching">Aranıyor… (TV\'de uygulama açık olmalı)</string>
+    <string name="receivers_failed">Arama başlatılamadı (hata %1$d); adresi elle yazın</string>
+    <string name="receivers_item">%1$s  •  %2$s</string>
+    <string name="receivers_incompatible">%1$s (farklı sürüm: uygulamaları güncelleyin)</string>
     <string name="target_label">Alıcı adresi (IP)</string>
     <string name="link_connecting">Alıcıya bağlanılıyor…</string>
     <string name="link_connected">Alıcıya bağlı, görüntü gönderiliyor</string>

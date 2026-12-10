@@ -74,7 +74,7 @@ Bir faz kapısı geçilmeden sonraki faza geçme.
    Adımlar (her biri ayrı test, rapor, commit):
    1. Release APK otomatik kontrolü — TAMAM (docs/test-sonuclari/2026-12-09-faz4-adim1-release-kontrolu.md).
    2. Release bağlantı katmanı — TAMAM (docs/test-sonuclari/2026-12-09-faz4-adim2-release-baglanti.md): TLS 1.3 + parmak izi (mTLS), tek port + oturum belirteci; şifresiz bağlantı yalnız debug. Geçici: hedef "IP#parmakizi" elle, TV her parmak izini kabul ediyor (adım 4'e kadar); release APK debug anahtarıyla imzalı.
-   3. Keşif: mDNS (TV yayınlar, telefon listeler).
+   3. Keşif: mDNS (TV yayınlar, telefon listeler) — TAMAM (docs/test-sonuclari/2026-12-10-faz4-adim3b-tv-yayini.md, 2026-12-10-faz4-adim3c-telefonda-kesif.md). Protokol v1.0.2: servis adı `<ad> (<id öneki>)`, görünen ad TXT `n` (Android 14 ad çakışması). Parmak izi adım 5'e kadar elle (proje sahibinin A kararı, 10 Aralık 2026).
    4. Yerel kayıt: DataStore (bölüm 3.5), eşleşmemiş cihaz reddi, birim testleri.
    5. PIN eşleşmesi: J-PAKE entegrasyonu, 3 yanlışta yeni PIN.
    6. QR eşleşmesi: ZXing + CameraX; kamera izni yalnız "QR tara"da, reddedilirse PIN yolu; tek kullanımlık, 5 dk.
