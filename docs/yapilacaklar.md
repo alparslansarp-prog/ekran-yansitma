@@ -19,6 +19,9 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
   10 dk, Oyun / sunum modunda; sonuç tablosu ölçütlerle karşılaştırmalı.
 
 ## Bilinen ve ertelenen konular
+- [ ] **FAZ 4 kapısından önce: ses kesintisi yeniden ölçümü.** Adım 2'de release'te dakikada 5–8 kesinti
+  görüldü (FAZ 3'te ~2). En az 3 dk, ısınma hariç, iki modda ölçülüp FAZ 3 ile karşılaştırılacak
+  (docs/test-sonuclari/2026-12-09-faz4-adim2-release-baglanti.md).
 - [ ] **Kalite/çözünürlük ayarı → FAZ 9** (proje sahibinin kararı). Şimdilik sabit: ekran boyutuna göre en fazla 1080p, 60 fps, 8 Mbit/sn.
 - [ ] **Release imzası geçici:** release APK'lar şimdilik yerel *debug* anahtarıyla imzalanıyor (cihazda
   denemek için, FAZ 4 adım 2). Play yayınından önce gerçek yükleme anahtarı oluşturulacak ve

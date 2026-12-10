@@ -47,8 +47,12 @@ Testler iki gerçek hata yakaladı ve düzeltildi:
 | Oyun / sunum | **58,2 / 74,1 ms** | 28,6 / 40,3 ms | 225 / 248 ms | FAZ 3 TLS ölçümüyle (62,2 / 75,2 ms) uyumlu |
 | Film | 211,0 / 289,8 ms | 29,2 / 46,3 ms | 221 / 307 ms | Görüntü sese göre bilerek geciktiriliyor; A/V farkı 8–21 ms |
 
-Ses kesintisi (underrun): Film 60 sn'de 8, Oyun 60 sn'de 5 (başlangıç ısınması dahil). FAZ 3'teki
-"90 sn'de 3" ile aynı mertebe; ağ duraklamalarıyla ilişkisi FAZ 8 ölçüm araçlarıyla incelenecek.
+Ses kesintisi (underrun): Film 60 sn'de 8, Oyun 60 sn'de 5 (başlangıç ısınması dahil). Bu, FAZ 3'teki
+"90 sn'de 3" (dakikada ~2) değerinden **daha kötü**: dakikada 5–8, yani yaklaşık 2,5–4 kat. Ölçümler kısa
+olduğu ve ısınma dahil sayıldığı için fark kesin değil; ama "aynı mertebe" denemez.
+**Yapılacak:** kapıdaki ses dinleme testinden önce release'te daha uzun (en az 3 dk), ısınma hariç
+sayılan bir ölçümle yeniden karşılaştırılacak. Ağ duraklamalarıyla ilişkisi FAZ 8 ölçüm araçlarıyla incelenecek.
+(Düzeltme 10 Aralık 2026: ilk sürümde yanlışlıkla "aynı mertebe" yazılmıştı.)
 Oyun modunun ses özetinde bir negatif en küçük değer (−28 ms) var; oturum başında saat eşitlemesi
 oturmadan alınmış tek bir örnek olmalı, medyan/p95'i etkilemiyor.
 
