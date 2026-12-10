@@ -246,7 +246,7 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener, Audio
           (arrival?.let { " | ses varis medyan=${LatencyStats.ms(it.medianUs)} p95=${LatencyStats.ms(it.p95Us)} ms" } ?: "") +
           (stats?.let {
             " | hedef=${it.targetMs} ms ses-donanimi=${it.outputPathMs} ms tampon=${it.bufferedMs} ms cozucude=${it.codecPending}" +
-              " kesinti=${it.underruns} sessizlik=${it.silenceMs} ms kirpilan=${it.trimmedMs} ms atilan=${it.droppedChunks}"
+              " kesinti=${it.underruns} sessizlik=${it.silenceMs} ms kirpilan=${it.trimmedMs} ms atilan=${it.droppedChunks} takilma-payi=${it.stallReserveMs} ms"
           } ?: ""))
       }
       _state.update {

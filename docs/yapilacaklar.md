@@ -19,13 +19,15 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
   10 dk, Oyun / sunum modunda; sonuç tablosu ölçütlerle karşılaştırmalı.
 
 ## Bilinen ve ertelenen konular
-- [ ] **Hareketli içerikte ses kesintisi (karar bekliyor).** Neden içerik + ağ takılmaları
+- [ ] **Hareketli içerikte ses kesintisi (sürüyor).** Neden içerik + ağ takılmaları
   (docs/test-sonuclari/2026-12-10-ses-kesintisi-ab.md). Ses önceliği ve bit hızı düşürme uygulandı
-  (docs/test-sonuclari/2026-12-10-ses-oncelik-bit-hizi.md): Oyun modu gecikmesi p95 70,9 ms (hedef ≤ 100),
-  ama Film hedefi (≤ 1 kesinti/dk) karşılanmadı (2,9–3,6/dk; kalanlar ~20 sn'de bir 200–400 ms'lik
-  takılmalarda). Ping ölçümü TV'nin Wi-Fi güç tasarrufuna işaret ediyor (kanıtlanmadı).
-- [ ] **Oyun modunda ses kesintisi (önceden var, nedeni araştırılmadı).** Sürekli kaydırmada dakikada
-  27–29 kesinti, çoğu ağ takılmasıyla aynı anda değil; TV ses donanımı gecikmesi 35–98 ms arasında oynuyor.
+  (2026-12-10-ses-oncelik-bit-hizi.md); Film hedefi (≤ 1 kesinti/dk) tutmadı. TV Wi-Fi kilidi takılmaları
+  gidermedi; TV güç tasarrufu neden değil (2026-12-10-wifi-kilidi-uyarlanir-tampon.md). Takılmalar
+  ~22 sn'de bir 200–280 ms. Uyarlanır ses tamponunun ilk sürümü ses atıyordu; düzeltildi, cihazda
+  ölçülmesi bekleniyor.
+- [ ] **FAZ 8 (UDP değerlendirmesi) için ipucu.** Akıştaki takılmaların çoğu 200–230 ms; bu, TCP'nin
+  en düşük yeniden gönderme bekleyişine (200 ms) denk. Takılmalar seyrek paket kaybından geliyorsa UDP
+  yardım edebilir (kanıtlanmadı). Proje sahibinin kararı: UDP FAZ 8'de kalıyor.
 - [ ] **Adım 7: TV arka plana geçince sunucu kapansın (proje sahibinin önerisi, 10 Aralık 2026).** Şu an
   TV'de HOME'a basınca TLS sunucusu ve mDNS yayını açık kalıyor (docs/test-sonuclari/2026-12-10-faz4-adim3b-tv-yayini.md).
   Öneri: uygulama arka plana geçince belirli bir süre (ör. birkaç dakika; süre adım 7'de ölçülerek

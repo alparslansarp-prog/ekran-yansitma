@@ -32,6 +32,7 @@ import com.ekranyansitma.receiver.discovery.DiscoveryAdvertiser
 import com.ekranyansitma.receiver.stream.ReceiverController
 import com.ekranyansitma.receiver.stream.SecureReceiver
 import com.ekranyansitma.receiver.stream.Transport
+import com.ekranyansitma.receiver.stream.WifiLatencyLock
 import kotlinx.coroutines.delay
 
 /** Alici ekrani: gelen goruntuyu en-boy oranini koruyarak tam ekran gosterir. */
@@ -45,7 +46,10 @@ fun MainScreen(modifier: Modifier = Modifier) {
   val advertiser = remember { DiscoveryAdvertiser(context.applicationContext, SecureReceiver.PORT) }
   val discovery by advertiser.state.collectAsStateWithLifecycle()
 
+  val wifiLock = remember { WifiLatencyLock(context) }
+
   DisposableEffect(controller) {
+    wifiLock.acquire()
     val receiver = Transport.createReceiver(controller)
     controller.keyframeRequester = { receiver?.requestKeyframe() }
     receiver?.start()
@@ -55,6 +59,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
       controller.keyframeRequester = {}
       receiver?.stop()
       controller.release()
+      wifiLock.release()
     }
   }
 

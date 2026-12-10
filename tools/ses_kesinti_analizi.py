@@ -11,6 +11,10 @@ Alici her ~5 sn'de iki satir yazar (ReceiverController):
 Betik art arda gelen satir ciftlerinden aralik basina kesinti artisini hesaplar, ilk --isinma
 saniyeyi sayi disi birakir ve her kesintili araligin ag takilmasiyla (ag maks > --takilma-ms)
 ayni aralikta olup olmadigini yazar. Ses oynatici yeniden acilirsa (sayac duserse) yeni oturum sayilir.
+
+"atilan=N" (kod cozucu girisi dolu oldugu icin atilan ses parcalari, 20 ms) da sayilir: her atma
+duyulur bir bosluktur ama AudioTrack kesinti sayacina girmez (10 Aralik 2026: bir kosuda kesinti=0
+gorunurken ~4.000 parca atilmisti). Ozetteki "en az duyulur bosluk" = kesinti + atma olan aralik sayisi.
 """
 
 import argparse
@@ -21,6 +25,7 @@ from datetime import datetime
 TIME = re.compile(r"^(\d\d-\d\d) (\d\d:\d\d:\d\d\.\d{3})")
 NETWORK = re.compile(r"\| ag n=\d+ medyan=([\d.,]+) p95=([\d.,]+) min=[-\d.,]+ maks=([\d.,]+) ms")
 UNDERRUNS = re.compile(r"\bkesinti=(\d+)")
+DROPPED = re.compile(r"\batilan=(\d+)")
 MODE = re.compile(r"\bmod=(\w+)")
 
 
@@ -29,7 +34,7 @@ def number(text):
 
 
 def parse(lines):
-    """(zaman_sn, mod, toplam_kesinti, ag_p95, ag_maks) listesi; zaman ilk satira gore."""
+    """(zaman_sn, mod, toplam_kesinti, ag_p95, ag_maks, toplam_atilan) listesi; zaman ilk satira gore."""
     rows = []
     start = None
     pending_network = None
@@ -49,20 +54,24 @@ def parse(lines):
             mode = MODE.search(line)
             p95, peak = pending_network or (None, None)
             pending_network = None
-            rows.append(((stamp - start).total_seconds(), mode.group(1) if mode else "?", int(under.group(1)), p95, peak))
+            dropped = DROPPED.search(line)
+            rows.append(((stamp - start).total_seconds(), mode.group(1) if mode else "?", int(under.group(1)), p95, peak,
+                         int(dropped.group(1)) if dropped else 0))
     return rows
 
 
 def analyze(rows, warmup_s, stall_ms):
-    intervals = []  # (bitis_sn, mod, artis, ag_p95, ag_maks)
+    intervals = []  # (bitis_sn, mod, kesinti_artisi, ag_p95, ag_maks, atilan_artisi)
     previous = None
     for row in rows:
-        seconds, mode, total, p95, peak = row
+        seconds, mode, total, p95, peak, dropped = row
         if previous is not None and seconds > warmup_s:
             # Sayac dustuyse ses oynatici yeniden acilmis: bu aralikta sayilan kadar artis
-            delta = total - previous if total >= previous else total
-            intervals.append((seconds, mode, delta, p95, peak))
-        previous = total
+            prev_total, prev_dropped = previous
+            delta = total - prev_total if total >= prev_total else total
+            dropped_delta = dropped - prev_dropped if dropped >= prev_dropped else dropped
+            intervals.append((seconds, mode, delta, p95, peak, dropped_delta))
+        previous = (total, dropped)
     return intervals
 
 
@@ -78,12 +87,18 @@ def report(intervals, warmup_s, stall_ms, out):
     print(f"Olculen sure: {measured_s:.0f} sn (ilk {warmup_s:.0f} sn haric), {len(intervals)} aralik", file=out)
     print(f"Kesinti: {total} -> dakikada {total * 60 / measured_s:.1f}" if measured_s > 0 else f"Kesinti: {total}", file=out)
     print(f"Ag takilmasi (ag maks > {stall_ms:.0f} ms) olan araliklardaki kesinti: {with_stall} / {total}", file=out)
+    dropped = sum(i[5] for i in intervals)
+    drop_intervals = sum(1 for i in intervals if i[5])
+    print(f"Atilan ses parcasi: {dropped} (~{dropped * 20} ms ses), {drop_intervals} aralikta", file=out)
+    gaps = total + drop_intervals
+    print(f"En az duyulur bosluk (kesinti + atma olan aralik): {gaps} -> dakikada {gaps * 60 / measured_s:.1f}"
+          if measured_s > 0 else f"En az duyulur bosluk: {gaps}", file=out)
     print("", file=out)
-    print("bitis_sn | mod | kesinti | ag_p95_ms | ag_maks_ms", file=out)
-    for seconds, mode, delta, p95, peak in intervals:
-        if delta or (peak is not None and peak > stall_ms):
+    print("bitis_sn | mod | kesinti | atilan | ag_p95_ms | ag_maks_ms", file=out)
+    for seconds, mode, delta, p95, peak, dropped_delta in intervals:
+        if delta or dropped_delta or (peak is not None and peak > stall_ms):
             mark = "  <- takilma" if peak is not None and peak > stall_ms else ""
-            print(f"{seconds:8.0f} | {mode} | {delta:7d} | {p95 if p95 is not None else '-':>9} | {peak if peak is not None else '-':>10}{mark}", file=out)
+            print(f"{seconds:8.0f} | {mode} | {delta:7d} | {dropped_delta:6d} | {p95 if p95 is not None else '-':>9} | {peak if peak is not None else '-':>10}{mark}", file=out)
     return 0
 
 

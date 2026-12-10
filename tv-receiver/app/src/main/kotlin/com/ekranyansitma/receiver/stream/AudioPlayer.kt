@@ -48,6 +48,7 @@ class AudioPlayer(private val listener: Listener) {
    * [underruns]: zamanlama basladiktan sonraki kesintiler (bkz. [underrunBaseline]).
    * [targetMs]: yakalamadan hoparlore hedef sure; [outputPathMs]: cihazin ses donanimi gecikmesi.
    * [silenceMs]/[trimmedMs]: baslangictan beri eklenen sessizlik / kirpilan ses.
+   * [stallReserveMs]: hedefe eklenen takilma payi (bkz. [PlayoutScheduler]).
    */
   data class Stats(
     val underruns: Int,
@@ -58,6 +59,7 @@ class AudioPlayer(private val listener: Listener) {
     val outputPathMs: Int?,
     val silenceMs: Long,
     val trimmedMs: Long,
+    val stallReserveMs: Int,
   )
 
   private var codec: MediaCodec? = null
@@ -107,6 +109,7 @@ class AudioPlayer(private val listener: Listener) {
       outputPathMs = scheduler.outputPathUs()?.let { (it / 1000).toInt() },
       silenceMs = silenceFrames * 1000 / SAMPLE_RATE,
       trimmedMs = trimmedFrames * 1000 / SAMPLE_RATE,
+      stallReserveMs = scheduler.stallReserveMs,
     )
   }
 
@@ -152,6 +155,7 @@ class AudioPlayer(private val listener: Listener) {
       .setBufferSizeInBytes(maxOf(minBuffer, TRACK_BUFFER_BYTES))
       .build()
     t.play()
+    scheduler.trackCapacityUs = t.bufferSizeInFrames * 1_000_000L / SAMPLE_RATE
     Log.i(TAG, "Ses basladi: ${c.name}, AudioTrack tamponu ${t.bufferSizeInFrames * 1000 / SAMPLE_RATE} ms (kapasite ${t.bufferCapacityInFrames * 1000 / SAMPLE_RATE} ms), " +
       "dusuk-gecikme=${t.performanceMode == AudioTrack.PERFORMANCE_MODE_LOW_LATENCY}")
     codec = c
@@ -262,9 +266,11 @@ class AudioPlayer(private val listener: Listener) {
     private const val ONSET_QUIET_FRAMES = SAMPLE_RATE / 5
     private const val CHANNELS = 2
     private const val BYTES_PER_FRAME = 2 * CHANNELS
-    /** 400 ms: hedef + eklenen sessizlik tamponda beklemeden yer bulsun. */
-    private const val TRACK_BUFFER_BYTES = SAMPLE_RATE * 400 / 1000 * BYTES_PER_FRAME
-    private const val INPUT_TIMEOUT_US = 20_000L
+    /** 1 sn: hedef + takilma payi + eklenen sessizlik tamponda beklemeden yer bulsun. Doluluk
+     *  [PlayoutScheduler] hedefiyle belirlenir; buyuk tampon kendiliginden gecikme eklemez. */
+    private const val TRACK_BUFFER_BYTES = SAMPLE_RATE * 1000 / 1000 * BYTES_PER_FRAME
+    // Ag is parcacigindan cagrilir: uzun bekleme goruntuyu ve sonraki sesi geciktirir (10 Aralik 2026 olcumu)
+    private const val INPUT_TIMEOUT_US = 5_000L
     private const val OUTPUT_TIMEOUT_US = 10_000L
     private const val JOIN_TIMEOUT_MS = 500L
   }

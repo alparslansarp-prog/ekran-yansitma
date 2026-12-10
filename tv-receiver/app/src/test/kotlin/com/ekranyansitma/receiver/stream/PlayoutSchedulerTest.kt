@@ -18,6 +18,8 @@ class PlayoutSchedulerTest {
   private inner class FakeTrack(val halUs: Long) {
     var queueEndUs = 0L
     var underruns = 0
+    /** Yazmadan sonra tamponda bekleyen en fazla ses (µs); gercek AudioTrack bunu kapasiteyle sinirlar. */
+    var maxQueuedUs = 0L
 
     fun write(nowUs: Long, scheduler: PlayoutScheduler, captureUs: Long, countUnderrun: Boolean): Long {
       if (queueEndUs in 1 until nowUs && countUnderrun) underruns++
@@ -26,6 +28,7 @@ class PlayoutSchedulerTest {
       val silenceUs = d.silenceFrames * 1_000_000L / rate
       val keptUs = (chunkFrames - d.trimFrames) * 1_000_000L / rate
       queueEndUs = start + silenceUs + keptUs
+      maxQueuedUs = maxOf(maxQueuedUs, queueEndUs - nowUs)
       // Parcanin (kirpilmamis kisminin) ilk orneginin hoparlore cikis ani - yakalama ani
       return start + silenceUs + halUs - (captureUs + d.trimFrames * 1_000_000L / rate)
     }
@@ -66,17 +69,64 @@ class PlayoutSchedulerTest {
     assertEquals(185_000.0, scheduler.targetUs.toDouble(), 2_000.0)
   }
 
+  /** [start]'tan baslayan [lengthUs]'lik takilma: o araliktaki parcalar takilma bitince hep birden gelir. */
+  private fun stall(delays: MutableList<Long>, start: Int, lengthUs: Long) {
+    val chunks = (lengthUs / chunkUs).toInt()
+    for (i in start until start + chunks) delays[i] = delays[i] + (start + chunks - i) * chunkUs
+  }
+
   @Test
-  fun `ag takilmasindan sonra biriken gecikme eritilir`() {
-    val delays = MutableList(1_500) { 40_000L }
-    // 400 ms takilma: bu parcalar gec gelir, sonra hepsi birden
-    for (i in 500 until 520) delays[i] = 40_000L + (520 - i) * chunkUs
+  fun `ag takilmasindan sonra biriken gecikme bekleme suresi ve erime sonunda eritilir`() {
+    val delays = MutableList(8_000) { 40_000L }
+    stall(delays, 500, 400_000)
     val scheduler = PlayoutScheduler(rate)
     val latencies = run(FakeTrack(halUs = 30_000), scheduler, delays)
 
     val before = latencies[480]
-    val after = latencies.subList(1_300, 1_500)
+    // Bekleme suresi icinde pay korunur
+    assertTrue("pay korunmali: ${scheduler.stallReserveMs}", latencies[1_500] > before + 300_000)
+    val after = latencies.subList(7_800, 8_000)
     assertTrue("takilmadan once/sonra: $before / ${after.max()}", after.max() <= before + PlayoutScheduler.LATE_TOLERANCE_US)
+    assertEquals(0, scheduler.stallReserveMs)
+  }
+
+  @Test
+  fun `tekrarlayan takilmalarda ilkinden sonra kesinti olmaz`() {
+    val random = Random(7)
+    val delays = MutableList(5_000) { 40_000L + random.nextLong(0, 15_000) }
+    // ~22 sn'de bir 220 ms takilma (olcumdeki desen)
+    val stalls = (600 until 5_000 step 1_100).toList()
+    for (s in stalls) stall(delays, s, 220_000)
+    val firstStallEnd = stalls.first() + 20
+
+    val track = FakeTrack(halUs = 90_000)
+    val scheduler = PlayoutScheduler(rate)
+    run(track, scheduler, delays, skipUnderrunChunks = firstStallEnd)
+
+    assertEquals("ilk takilmadan sonra kesinti", 0, track.underruns)
+    assertTrue("pay takilmayi kapsamali: ${scheduler.stallReserveMs}", scheduler.stallReserveMs >= 180)
+  }
+
+  @Test
+  fun `hedef ses tamponunun kapasitesini asmaz`() {
+    val random = Random(11)
+    val delays = MutableList(4_000) { 40_000L + random.nextLong(0, 15_000) }
+    for (s in (600 until 4_000 step 1_100)) stall(delays, s, 280_000)
+    val track = FakeTrack(halUs = 90_000)
+    val scheduler = PlayoutScheduler(rate).apply { trackCapacityUs = 250_000 }
+    run(track, scheduler, delays)
+
+    assertTrue("tampon dolulugu ${track.maxQueuedUs} µs", track.maxQueuedUs <= 250_000)
+    assertTrue("hedef ${scheduler.targetUs} µs", scheduler.targetUs <= 90_000 + 250_000 - chunkUs - PlayoutScheduler.CAPACITY_SAFETY_US)
+  }
+
+  @Test
+  fun `iyi agda takilma payi sifir kalir`() {
+    val random = Random(3)
+    val delays = List(3_000) { 50_000L + random.nextLong(-20_000, 40_000) }
+    val scheduler = PlayoutScheduler(rate)
+    run(FakeTrack(halUs = 100_000), scheduler, delays)
+    assertEquals(0, scheduler.stallReserveMs)
   }
 
   @Test
