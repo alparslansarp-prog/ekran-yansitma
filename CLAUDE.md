@@ -88,7 +88,7 @@ Bir faz kapısı geçilmeden sonraki faza geçme.
    - QR: eşleşme çalışır; süresi dolmuş ve kullanılmış QR reddedilir; kamera izni "QR tara"dan önce istenmez.
    - Yetki: eşleşmemiş cihaz bağlanamaz; TV'de eşleşme silinince bağlantı reddedilir.
    - Yerel kayıt: geçmiş 50 kaydı aşmaz; uygulama verisinde özel anahtar, QR anahtarı veya PIN yok (dosyalar incelenerek).
-   - Ses: release'te TV'de çalışır, iki modda proje sahibinin dinleme onayı.
+   - Ses: release'te TV'de çalışır, iki modda proje sahibinin dinleme onayı. Dinleme hareketli içerikle de yapılır (sürekli kaydırma ve oyun veya aksiyon videosu; proje sahibinin 10 Aralık 2026 eki). Durağan/az hareketli içerikle alınan onay yetmez.
    - Yeniden bağlanma: telefonda Wi-Fi 10 sn kapatıp açınca ağ geldikten sonra ≤ 5 sn'de kendiliğinden devam; TV uygulaması yeniden açılınca da; ikisinde de yeniden eşleşme istenmez.
    - Ekran döndürme: 10 kez yatay/dikey çevirmede çökme veya donma yok; TV'de görüntü her seferinde doğru en-boy oranıyla gelir.
    - Durma: ekran kilitlenince ve yansıtma bildirimden durdurulunca uygulama çökmez, kullanıcıya anlaşılır mesaj gösterilir.

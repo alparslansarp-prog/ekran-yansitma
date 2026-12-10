@@ -34,5 +34,11 @@ interface StreamSender {
 
     /** Yeni baglanti kuruldu veya kareler atildi; alici cozmeye devam edebilsin diye anahtar kare gerekli. */
     fun onKeyframeNeeded()
+
+    /**
+     * Ag durumuna gore goruntu bit hizi: kodlayicinin en yuksek bit hizinin carpani (0 < [scale] <= 1).
+     * Beklemeden donmeli (ag is parcaciginda cagrilir).
+     */
+    fun onVideoBitrateScale(scale: Float) {}
   }
 }

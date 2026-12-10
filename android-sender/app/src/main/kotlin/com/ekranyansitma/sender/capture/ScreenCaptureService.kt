@@ -60,6 +60,13 @@ class ScreenCaptureService : Service() {
     override fun onKeyframeNeeded() {
       mainHandler.post { forceKeyframe() }
     }
+
+    override fun onVideoBitrateScale(scale: Float) {
+      mainHandler.post {
+        val enc = encoder ?: return@post
+        enc.setBitrate((enc.config.bitrate * scale).toInt())
+      }
+    }
   }
 
   private val statsLogger = object : Runnable {

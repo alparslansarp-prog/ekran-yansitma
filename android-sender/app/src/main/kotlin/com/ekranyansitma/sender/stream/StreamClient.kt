@@ -16,8 +16,6 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.net.InetSocketAddress
 import java.net.Socket
-import java.util.concurrent.ArrayBlockingQueue
-import java.util.concurrent.TimeUnit
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLSocket
 import kotlin.concurrent.thread
@@ -35,6 +33,11 @@ import kotlin.concurrent.thread
  * Gecikme birikmesine karsi (docs/test-sonuclari/2026-12-09-faz3-gecikme-tablet-wifi.md): TCP gonderme
  * tamponu [SEND_BUFFER_BYTES] ile kucuk tutulur, [MAX_FRAME_AGE_US]'den eski kareler atilir ve anahtar
  * kare istenir: gecikmenin birikmesindense kisa bir donma tercih edilir.
+ *
+ * Ses onceligi (docs/test-sonuclari/2026-12-10-ses-oncelik-bit-hizi.md): ses, bekleyen goruntunun onune
+ * gecer ([PriorityMediaQueue]); cekirdek tamponu kucuk oldugu icin ses ag takilmasinda goruntunun
+ * arkasinda degil uygulama kuyrugunun basinda bekler. Ag sikisinca [BitrateGovernor] goruntu bit hizini
+ * dusurur ([StreamSender.Listener.onVideoBitrateScale]).
  */
 class StreamClient(
   private val host: String,
@@ -54,7 +57,7 @@ class StreamClient(
   /** Yeniden denenmeyecek hata: eslesme yok veya protokol surumu uyusmuyor. */
   private class FatalException(message: String) : Exception(message)
 
-  private val queue = ArrayBlockingQueue<MediaFrame>(QUEUE_CAPACITY)
+  private val queue = PriorityMediaQueue(videoCapacity = QUEUE_CAPACITY)
   private val worker = thread(start = false, name = "StreamClient-${connector.label}") { retryLoop() }
   private val controlWriteLock = Any()
 
@@ -123,11 +126,14 @@ class StreamClient(
   }
 
   private fun enqueue(frame: MediaFrame) {
-    if (!queue.offer(frame)) {
-      Log.w(TAG, "Gonderim kuyrugu dolu: ${queue.size} kare atildi, anahtar kare isteniyor")
-      queue.clear()
-      awaitingKeyframe = true
-      listener.onKeyframeNeeded()
+    when (queue.offer(frame)) {
+      PriorityMediaQueue.Offer.ACCEPTED -> Unit
+      PriorityMediaQueue.Offer.VIDEO_OVERFLOW -> {
+        Log.w(TAG, "Goruntu kuyrugu dolu: kareler atildi, anahtar kare isteniyor")
+        awaitingKeyframe = true
+        listener.onKeyframeNeeded()
+      }
+      PriorityMediaQueue.Offer.AUDIO_OVERFLOW -> Log.w(TAG, "Ses kuyrugu dolu: en eski ses parcasi atildi")
     }
   }
 
@@ -258,16 +264,43 @@ class StreamClient(
         listener.onStateChanged(StreamSender.State.Connected)
         listener.onKeyframeNeeded()
         watchForClose(s)
+        val stats = SendStats()
+        val governor = BitrateGovernor()
+        applyBitrate(governor.scale, "oturum basi")
+        var reportAtUs = nowUs() + STATS_INTERVAL_US
         while (!closed && !s.isClosed) {
-          val frame = queue.poll(POLL_TIMEOUT_MS, TimeUnit.MILLISECONDS) ?: continue
+          val now = nowUs()
+          if (now >= reportAtUs) {
+            Log.i(STATS_TAG, stats.takeReport(now - reportAtUs + STATS_INTERVAL_US) + " | bit hizi carpani=${"%.2f".format(governor.scale)}")
+            reportAtUs = now + STATS_INTERVAL_US
+          }
+          governor.tick(now)?.let { applyBitrate(it, "ag duzeldi") }
+          val frame = queue.poll(POLL_TIMEOUT_MS) ?: continue
           val ageUs = nowUs() - frame.ptsUs
           if (frame.type == MediaFrameType.VIDEO_FRAME && ageUs > MAX_FRAME_AGE_US) {
+            stats.onStaleVideoDrop(1 + queue.videoSize())
             dropStale(ageUs)
+            governor.onStaleDrop(nowUs())?.let { applyBitrate(it, "bayat kare") }
             continue
           }
           // Bayat ses de atilir (gecikme birikmesin); anahtar kare gerekmez, sadece o 20 ms kaybolur
-          if (frame.type == MediaFrameType.AUDIO_FRAME && ageUs > MAX_FRAME_AGE_US) continue
+          if (frame.type == MediaFrameType.AUDIO_FRAME && ageUs > MAX_FRAME_AGE_US) {
+            stats.onAudioDropped()
+            continue
+          }
+          val writeStart = nowUs()
           MediaFrameCodec.write(frame, out)
+          val writeUs = nowUs() - writeStart
+          when (frame.type) {
+            MediaFrameType.VIDEO_FRAME -> {
+              stats.onVideo(frame.payload.size, frame.keyframe, ageUs, writeUs)
+              governor.onVideoWrite(nowUs(), ageUs, writeUs)?.let {
+                applyBitrate(it, "sikisma (yazma ${writeUs / 1000} ms, yas ${ageUs / 1000} ms)")
+              }
+            }
+            MediaFrameType.AUDIO_FRAME -> stats.onAudio(ageUs, writeUs)
+            else -> Unit
+          }
         }
       }
     } catch (e: IOException) {
@@ -313,10 +346,14 @@ class StreamClient(
 
   private fun nowUs() = System.nanoTime() / 1_000
 
-  /** Kuyruktaki kareler de en az bu kadar eski; hepsi atilir, yeni anahtar kare beklenir. */
+  private fun applyBitrate(scale: Float, reason: String) {
+    Log.i(GOVERNOR_TAG, "Goruntu bit hizi carpani ${"%.2f".format(scale)} ($reason)")
+    listener.onVideoBitrateScale(scale)
+  }
+
+  /** Kuyruktaki goruntu kareleri de en az bu kadar eski; hepsi atilir (ses korunur), anahtar kare beklenir. */
   private fun dropStale(ageUs: Long) {
-    val dropped = 1 + queue.size
-    queue.clear()
+    val dropped = 1 + queue.clearVideo()
     awaitingKeyframe = true
     listener.onKeyframeNeeded()
     Log.w(TAG, "Bayat kare: ${ageUs / 1_000} ms gecikmis, $dropped kare atildi, anahtar kare isteniyor")
@@ -344,6 +381,11 @@ class StreamClient(
 
   companion object {
     private const val TAG = "StreamClient"
+    /** Gonderim ozeti etiketi: `adb logcat -s SendStats` */
+    private const val STATS_TAG = "SendStats"
+    private const val STATS_INTERVAL_US = 5_000_000L
+    /** Bit hizi kararlari: `adb logcat -s BitrateGovernor` */
+    private const val GOVERNOR_TAG = "BitrateGovernor"
     /** Alicidaki SecureReceiver.PORT ile ayni olmali. */
     const val TLS_PORT = 47801
     /** 60 fps goruntu + 50 kare/sn ses ile ~0,5 sn; daha fazlasi biriktiyse ag yetismiyor demektir. */
@@ -354,8 +396,13 @@ class StreamClient(
     private const val RETRY_DELAY_MS = 2_000L
     private const val JOIN_TIMEOUT_MS = 2_000L
     private const val WRITE_BUFFER_BYTES = 64 * 1024
-    /** Linux bu degeri ikiye katlar (~256 KB): 100 ms RTT'de bile ~20 Mbit/sn'ye yeter. */
-    private const val SEND_BUFFER_BYTES = 128 * 1024
+    /**
+     * Linux bu degeri ikiye katlar (~64 KB = 8 Mbit/sn'de ~64 ms). Eskiden 128 KB'ti (~256 KB): ag takilmasinda
+     * ~250 ms'lik goruntu cekirdekte birikiyor, ses onun arkasinda kaliyor ve gonderici sikismayi hic
+     * gormuyordu (docs/test-sonuclari/2026-12-10-ses-oncelik-bit-hizi.md). Yerel agda RTT ~5–10 ms ile
+     * 64 KB, 50 Mbit/sn'den fazlasina yeter.
+     */
+    private const val SEND_BUFFER_BYTES = 32 * 1024
     /** Yakalamadan bu kadar sonra hala gonderilmemis kare gostermeye degmez. */
     private const val MAX_FRAME_AGE_US = 150_000L
 

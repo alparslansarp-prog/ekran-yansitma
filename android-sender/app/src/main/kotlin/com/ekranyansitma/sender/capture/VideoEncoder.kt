@@ -70,6 +70,15 @@ class VideoEncoder(
     codec.setParameters(Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0) })
   }
 
+  /**
+   * Kodlama bit hizini calisirken degistirir (ag sikisinca dusurmek icin; StreamClient/BitrateGovernor).
+   * Kodlayici yeni degeri birkac kare icinde uygular.
+   */
+  fun setBitrate(bitsPerSecond: Int) {
+    if (released) return
+    codec.setParameters(Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_VIDEO_BITRATE, bitsPerSecond) })
+  }
+
   fun release() {
     if (released) return
     released = true

@@ -19,12 +19,18 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
   10 dk, Oyun / sunum modunda; sonuç tablosu ölçütlerle karşılaştırmalı.
 
 ## Bilinen ve ertelenen konular
-- [ ] **Hareketli içerikte ses kesintisi (ürün sorunu, karar bekliyor).** Neden araştırıldı (10 Aralık
-  2026, docs/test-sonuclari/2026-12-10-ses-kesintisi-ab.md): artış 2. adımdaki bağlantı katmanından değil,
-  ekran içeriğinden. Sürekli kaydırmada dakikada 23–27 kesinti (FAZ 3 kodu da aynı), durağan ekranda 0,4;
-  kesintilerin %96–100'ü ağ takılmalı (ağ maks > 150 ms) aralıklarda. Olası çözümler raporda (sese
-  öncelik, takılmada bit hızı düşürme, takılmada ses tamponu, ayrı ses bağlantısı). FAZ 4 kapısındaki
-  ses dinleme testi hareketli içerikle de yapılmalı.
+- [ ] **Hareketli içerikte ses kesintisi (karar bekliyor).** Neden içerik + ağ takılmaları
+  (docs/test-sonuclari/2026-12-10-ses-kesintisi-ab.md). Ses önceliği ve bit hızı düşürme uygulandı
+  (docs/test-sonuclari/2026-12-10-ses-oncelik-bit-hizi.md): Oyun modu gecikmesi p95 70,9 ms (hedef ≤ 100),
+  ama Film hedefi (≤ 1 kesinti/dk) karşılanmadı (2,9–3,6/dk; kalanlar ~20 sn'de bir 200–400 ms'lik
+  takılmalarda). Ping ölçümü TV'nin Wi-Fi güç tasarrufuna işaret ediyor (kanıtlanmadı).
+- [ ] **Oyun modunda ses kesintisi (önceden var, nedeni araştırılmadı).** Sürekli kaydırmada dakikada
+  27–29 kesinti, çoğu ağ takılmasıyla aynı anda değil; TV ses donanımı gecikmesi 35–98 ms arasında oynuyor.
+- [ ] **Adım 7: TV arka plana geçince sunucu kapansın (proje sahibinin önerisi, 10 Aralık 2026).** Şu an
+  TV'de HOME'a basınca TLS sunucusu ve mDNS yayını açık kalıyor (docs/test-sonuclari/2026-12-10-faz4-adim3b-tv-yayini.md).
+  Öneri: uygulama arka plana geçince belirli bir süre (ör. birkaç dakika; süre adım 7'de ölçülerek
+  seçilecek) sonra sunucu ve yayın kapansın; süre dolmadan ön plana dönülürse açık kalsın. Yeniden bağlanma
+  kapısıyla ("TV uygulaması yeniden açılınca kendiliğinden devam") birlikte test edilmeli.
 - [ ] **Android 17 yerel ağ izni (`ACCESS_LOCAL_NETWORK`) — hedef API 37'ye çıkınca.** Kaynaklara göre
   (10 Aralık 2026 web araştırması, cihazda henüz doğrulanmadı): API 37'yi hedefleyen uygulama, yerel ağdaki
   her TCP/UDP bağlantısı ve mDNS (`NsdManager`) için bu çalışma zamanı iznine ihtiyaç duyar (izin grubu
