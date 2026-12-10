@@ -280,8 +280,10 @@ class StreamClient(
     } finally {
       connected = false
       mediaSocket = null
-      // Medya koptuysa oturum da biter (alici kontrol kapaninca medyayi kapatir; tersi de gecerli)
-      runCatching { control.close() }
+      // Medya koptuysa oturum da biter (alici kontrol kapaninca medyayi kapatir; tersi de gecerli).
+      // Kullanici kapattiysa kontrolu burada KAPATMA: close() once `stop` yazar, sonra kendisi kapatir;
+      // burada kapatmak `stop`'un aliciya hic gitmemesine yol acan bir yarisa neden oluyordu.
+      if (!closed) runCatching { control.close() }
     }
   }
 
