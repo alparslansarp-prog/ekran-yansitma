@@ -17,14 +17,14 @@ class DiscoveryTest {
 
   @Test
   fun `yayinlanan kayit geri okunur`() {
-    val receiver = assertNotNull(Discovery.parse("Salon TV", bytes(Discovery.txt(id))))
+    val receiver = assertNotNull(Discovery.parse("Salon TV (${id.take(4)})", bytes(Discovery.txt(id, "Salon TV"))))
     assertEquals(Discovery.Receiver("Salon TV", id, Protocol.VERSION), receiver)
     assertTrue(receiver.compatible)
   }
 
   @Test
   fun `farkli surum listede kalir ama uyumsuz`() {
-    val receiver = assertNotNull(Discovery.parse("TV", bytes(Discovery.txt(id, version = 2))))
+    val receiver = assertNotNull(Discovery.parse("TV", bytes(Discovery.txt(id, "Salon TV", version = 2))))
     assertEquals(2, receiver.version)
     assertFalse(receiver.compatible)
   }
@@ -38,18 +38,38 @@ class DiscoveryTest {
     assertNull(Discovery.parse("TV", bytes(mapOf("v" to "1", "id" to "abc"))), "kimlik UUID degil")
     assertNull(Discovery.parse("TV", bytes(mapOf("v" to "1", "id" to id.uppercase()))), "kanonik degil")
     assertNull(Discovery.parse("TV", mapOf("v" to "1".toByteArray(), "id" to null)), "degersiz anahtar")
-    assertNull(Discovery.parse("  ", bytes(Discovery.txt(id))), "bos ad")
+    assertNull(Discovery.parse("  ", bytes(mapOf("v" to "1", "id" to id))), "bos ad, n yok")
+    assertNull(Discovery.parse("  ", bytes(mapOf("v" to "1", "id" to id, "n" to " "))), "bos ad, n bos")
   }
 
   @Test
   fun `bilinmeyen TXT alanlari yok sayilir`() {
-    val txt = bytes(Discovery.txt(id) + ("gelecek" to "x"))
+    val txt = bytes(Discovery.txt(id, "Salon TV") + ("gelecek" to "x"))
     assertNotNull(Discovery.parse("TV", txt))
   }
 
   @Test
-  fun `gecersiz kimlikle yayin yapilamaz`() {
-    assertFailsWith<IllegalArgumentException> { Discovery.txt("salon") }
+  fun `gecersiz kimlik veya adla yayin yapilamaz`() {
+    assertFailsWith<IllegalArgumentException> { Discovery.txt("salon", "Salon TV") }
+    assertFailsWith<IllegalArgumentException> { Discovery.txt(id, " ") }
+    assertFailsWith<IllegalArgumentException> { Discovery.txt(id, "Ş".repeat(40)) }
+  }
+
+  @Test
+  fun `n yoksa servis adi gosterilir (v1_0_1 alicisi)`() {
+    val receiver = assertNotNull(Discovery.parse("Eski TV", bytes(mapOf("v" to "1", "id" to id))))
+    assertEquals("Eski TV", receiver.name)
+    val blank = assertNotNull(Discovery.parse("Eski TV", bytes(mapOf("v" to "1", "id" to id, "n" to "  "))))
+    assertEquals("Eski TV", blank.name)
+  }
+
+  @Test
+  fun `servis adi kimlik onekiyle benzersiz ve 63 bayti asmaz`() {
+    val fixed = "3bfa5de4-d67a-4ddc-8496-6b2421e1c0f8"
+    assertEquals("Oturma Odası (3bfa)", Discovery.instanceName("Oturma Odası", fixed))
+    val long = Discovery.instanceName("Ş".repeat(40), fixed)
+    assertTrue(long.endsWith(" (3bfa)"))
+    assertTrue(long.toByteArray(Charsets.UTF_8).size <= Discovery.MAX_NAME_BYTES)
   }
 
   @Test

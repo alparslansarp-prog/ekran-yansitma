@@ -1,4 +1,4 @@
-# Ekran Yansıtma Protokolü — v1.0.1
+# Ekran Yansıtma Protokolü — v1.0.2
 
 Durum: **v1.0 YAYIMLANDI** (9 Aralık 2026, proje sahibinin FAZ 3 kapı onayıyla). Bölüm 8'deki 4 açık
 sorunun hepsi karara bağlandı. Bundan sonraki değişiklikler sürüm notuyla yapılır (bölüm 9).
@@ -31,10 +31,16 @@ Alıcı, Android `NsdManager` ile şu servisi yayınlar:
 | Alan | Değer |
 |---|---|
 | Servis tipi | `_ekranyansit._tcp` |
-| Servis adı | Kullanıcının göreceği cihaz adı, örn. `Salon TV` |
-| Port | Alıcının dinlediği TCP portu (sabit değil, sistem verir) |
+| Servis adı | Cihaz adı + kimliğin ilk 4 karakteri, örn. `Salon TV (3bfa)` (benzersiz olsun diye; aşağıya bakın) |
+| Port | Alıcının dinlediği TCP portu. Gönderici portu buradan alır, sabit varsaymaz (alıcı şu an 47801 kullanıyor) |
 | TXT `v` | Protokol sürümü, örn. `1` |
 | TXT `id` | Alıcının kalıcı kimliği (UUID, ilk açılışta üretilir) |
+| TXT `n` | Kullanıcının göreceği cihaz adı, örn. `Salon TV` (UTF-8, en fazla 63 bayt; v1.0.2) |
+
+Gönderici listede `n`'yi gösterir; `n` yoksa veya boşsa servis adını gösterir. Servis adı bilerek
+benzersizdir: Android 14 aynı cihazdaki iki servisin adı aynıysa, türleri farklı olsa da kaydı sessizce
+askıda bırakıyor (Grundig Google TV'de ölçüldü: TV'nin kumanda servisi `_androidtvremote2._tcp` cihaz
+adıyla yayında). Gönderici servis adının biçimine güvenmez, yalnızca gösterim için kullanır.
 
 Keşif yalnızca "kim var" bilgisini verir; güven kurmaz. Güven eşleşmeyle kurulur (bölüm 3).
 
@@ -263,6 +269,9 @@ kamera ile "ekrandan ekrana" ölçümle doğrulanır.
 
 ## 9. Sürüm notları
 
+- **v1.0.2 (10 Aralık 2026):** keşifte TXT `n` (görünen ad) eklendi; servis adı `<ad> (<id'nin ilk 4
+  karakteri>)` biçiminde benzersiz yapıldı (bölüm 2). Bağlantı mesajları değişmedi; v1.0 ile uyumlu
+  (`n`'siz yayın servis adıyla gösterilir).
 - **v1.0.1 (9 Aralık 2026):** bölüm 3.5 (yerel kayıt: Keystore / DataStore / 50 kayıt) ve QR için kamera
   izni kuralı eklendi. Ağdaki mesajlar değişmedi; v1.0 ile uyumlu.
 - **v1.0 (9 Aralık 2026):** 4 açık soru karara bağlandı (bölüm 8). v0.1'e göre: ses AAC yerine Opus

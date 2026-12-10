@@ -136,6 +136,7 @@ private fun discoveryText(state: DiscoveryAdvertiser.State): String? = when (sta
   DiscoveryAdvertiser.State.Registering -> stringResource(R.string.receiver_discovery_pending)
   is DiscoveryAdvertiser.State.Advertised -> stringResource(R.string.receiver_discovery_name, state.name)
   is DiscoveryAdvertiser.State.Failed -> stringResource(R.string.receiver_discovery_failed, state.errorCode)
+  DiscoveryAdvertiser.State.TimedOut -> stringResource(R.string.receiver_discovery_timeout)
 }
 
 private const val DEFAULT_ASPECT = 9f / 16f

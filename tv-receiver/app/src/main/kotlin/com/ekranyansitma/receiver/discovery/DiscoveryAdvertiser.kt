@@ -4,6 +4,8 @@ import android.content.Context
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.util.Log
 import com.ekranyansitma.protocol.Discovery
@@ -14,8 +16,13 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * Aliciyi yerel agda mDNS / DNS-SD ile duyurur (docs/protokol.md bolum 2): servis tipi
- * [Protocol.SERVICE_TYPE], ad = cihaz adi, TXT `v` ve `id`. Yalnizca TLS portu duyurulur; debug'daki
- * sifresiz port bilerek yayinlanmaz.
+ * [Protocol.SERVICE_TYPE], servis adi "<cihaz adi> (<id onegi>)", TXT `v`, `id`, `n` (gorunen ad).
+ * Yalnizca TLS portu duyurulur; debug'daki sifresiz port bilerek yayinlanmaz.
+ *
+ * Android 14 (Grundig Google TV'de olculdu) ayni adli baska bir servis varsa (orn. TV kumandasinin
+ * `_androidtvremote2._tcp` servisi cihaz adiyla yayinda) kaydi hic geri cagri vermeden askida birakir.
+ * Bu yuzden servis adi kimlik onekiyle benzersizdir ve [REGISTRATION_TIMEOUT_MS] icinde yanit gelmezse
+ * durum [State.TimedOut] olur (ekranda "agda gorunmuyor").
  *
  * Kesif guven KURMAZ: yayini goren herkes adi ve portu gorur; baglanti yine TLS + parmak iziyle dogrulanir.
  */
@@ -24,9 +31,11 @@ class DiscoveryAdvertiser(private val context: Context, private val port: Int) {
   sealed interface State {
     data object Off : State
     data object Registering : State
-    /** [name]: agda gercekte gorunen ad (Android cakismada degistirebilir, orn. "Salon TV (2)"). */
+    /** [name]: telefonda gorunecek ad (TXT `n`); servis adi bundan farkli, kimlik onekli. */
     data class Advertised(val name: String) : State
     data class Failed(val errorCode: Int) : State
+    /** Sistem kayda hic yanit vermedi. */
+    data object TimedOut : State
   }
 
   private val nsd = context.getSystemService(NsdManager::class.java)
@@ -34,23 +43,34 @@ class DiscoveryAdvertiser(private val context: Context, private val port: Int) {
   val state: StateFlow<State> = _state.asStateFlow()
 
   private var listener: NsdManager.RegistrationListener? = null
+  private val handler = Handler(Looper.getMainLooper())
+  private val timeout = Runnable {
+    if (_state.value == State.Registering) {
+      Log.w(TAG, "Yayin ${REGISTRATION_TIMEOUT_MS / 1000} sn icinde onaylanmadi (sistem yanit vermedi)")
+      _state.value = State.TimedOut
+    }
+  }
 
   @Synchronized
   fun start() {
     if (listener != null) return
+    val id = ReceiverId.getOrCreate(context)
+    val displayName = Discovery.serviceName(deviceName(), Build.MODEL)
     val info = NsdServiceInfo().apply {
-      serviceName = Discovery.serviceName(deviceName(), Build.MODEL)
+      serviceName = Discovery.instanceName(displayName, id)
       serviceType = Protocol.SERVICE_TYPE
       port = this@DiscoveryAdvertiser.port
-      Discovery.txt(ReceiverId.getOrCreate(context)).forEach { (key, value) -> setAttribute(key, value) }
+      Discovery.txt(id, displayName).forEach { (key, value) -> setAttribute(key, value) }
     }
     val l = object : NsdManager.RegistrationListener {
       override fun onServiceRegistered(registered: NsdServiceInfo) {
+        handler.removeCallbacks(timeout)
         Log.i(TAG, "Yayinda: \"${registered.serviceName}\" ${Protocol.SERVICE_TYPE} port $port")
-        _state.value = State.Advertised(registered.serviceName)
+        _state.value = State.Advertised(displayName)
       }
 
       override fun onRegistrationFailed(failed: NsdServiceInfo, errorCode: Int) {
+        handler.removeCallbacks(timeout)
         Log.w(TAG, "Yayin baslatilamadi: hata $errorCode")
         _state.value = State.Failed(errorCode)
         synchronized(this@DiscoveryAdvertiser) { if (listener === this) listener = null }
@@ -68,10 +88,12 @@ class DiscoveryAdvertiser(private val context: Context, private val port: Int) {
     _state.value = State.Registering
     Log.i(TAG, "Yayin isteniyor: \"${info.serviceName}\" port $port")
     nsd.registerService(info, NsdManager.PROTOCOL_DNS_SD, l)
+    handler.postDelayed(timeout, REGISTRATION_TIMEOUT_MS)
   }
 
   @Synchronized
   fun stop() {
+    handler.removeCallbacks(timeout)
     val l = listener ?: return
     listener = null
     // Kayit basarisiz olduysa dinleyici sistemde yoktur; IllegalArgumentException zararsiz
@@ -84,5 +106,7 @@ class DiscoveryAdvertiser(private val context: Context, private val port: Int) {
 
   private companion object {
     const val TAG = "DiscoveryAdvertiser"
+    /** Probing normalde ~1 sn surer (TV logu); 10 sn yanitsizlik askida kalmis kayit demektir. */
+    const val REGISTRATION_TIMEOUT_MS = 10_000L
   }
 }
