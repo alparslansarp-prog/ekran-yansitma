@@ -17,7 +17,7 @@ import java.net.Inet4Address
  * eslesmemis gonderici reddedilecek (FAZ 4 kapi kriteri "Yetki").
  */
 object SecureReceiver {
-  /** mDNS gelene kadar (adim 3) sabit; gondericideki ile ayni olmali. */
+  /** Sabit port; mDNS ile de duyurulur (DiscoveryAdvertiser). Gonderici portu kesiften alir. */
   const val PORT = 47801
   private const val TAG = "SecureReceiver"
 

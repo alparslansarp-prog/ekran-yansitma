@@ -28,7 +28,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ekranyansitma.receiver.R
+import com.ekranyansitma.receiver.discovery.DiscoveryAdvertiser
 import com.ekranyansitma.receiver.stream.ReceiverController
+import com.ekranyansitma.receiver.stream.SecureReceiver
 import com.ekranyansitma.receiver.stream.Transport
 import kotlinx.coroutines.delay
 
@@ -39,12 +41,17 @@ fun MainScreen(modifier: Modifier = Modifier) {
   val controller = remember { ReceiverController() }
   val state by controller.state.collectAsStateWithLifecycle()
   val hint = remember { Transport.connectionHint(context) }
+  // Yalnizca TLS portu duyurulur (debug'daki sifresiz port kesifte gorunmez)
+  val advertiser = remember { DiscoveryAdvertiser(context.applicationContext, SecureReceiver.PORT) }
+  val discovery by advertiser.state.collectAsStateWithLifecycle()
 
   DisposableEffect(controller) {
     val receiver = Transport.createReceiver(controller)
     controller.keyframeRequester = { receiver?.requestKeyframe() }
     receiver?.start()
+    advertiser.start()
     onDispose {
+      advertiser.stop()
       controller.keyframeRequester = {}
       receiver?.stop()
       controller.release()
@@ -100,6 +107,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
           color = Color.White,
           style = MaterialTheme.typography.titleLarge,
         )
+        discoveryText(discovery)?.let { Text(it, color = Color.White) }
         state.lastError?.let { Text(stringResource(R.string.receiver_last_error, it), color = Color(0xFFFF8A80)) }
       } else {
         val median = state.latencyMedianMs
@@ -120,6 +128,14 @@ fun MainScreen(modifier: Modifier = Modifier) {
       }
     }
   }
+}
+
+@Composable
+private fun discoveryText(state: DiscoveryAdvertiser.State): String? = when (state) {
+  DiscoveryAdvertiser.State.Off -> null
+  DiscoveryAdvertiser.State.Registering -> stringResource(R.string.receiver_discovery_pending)
+  is DiscoveryAdvertiser.State.Advertised -> stringResource(R.string.receiver_discovery_name, state.name)
+  is DiscoveryAdvertiser.State.Failed -> stringResource(R.string.receiver_discovery_failed, state.errorCode)
 }
 
 private const val DEFAULT_ASPECT = 9f / 16f
