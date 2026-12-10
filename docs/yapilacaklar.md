@@ -19,20 +19,12 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
   10 dk, Oyun / sunum modunda; sonuç tablosu ölçütlerle karşılaştırmalı.
 
 ## Bilinen ve ertelenen konular
-- [ ] **Ses kesintisi artışının nedeni (proje sahibi: kapıyı beklemeden).** Adım 2'de release'te dakikada
-  5–8 kesinti görüldü, FAZ 3'te ~2 (docs/test-sonuclari/2026-12-09-faz4-adim2-release-baglanti.md).
-  Kod incelemesi (10 Aralık 2026): adım 2 ses paketlerinin gönderim yolunu değiştirmedi (aynı kuyruk,
-  tampon, bayat kare kuralı; FAZ 3 `tvtls1` de TLS'liydi). Tek yeni şey gönderici medya soketinde
-  eşzamanlı okuma yapan `watchForClose` (Conscrypt okuma/yazmayı ayrı kilitlerle yapar; etkisi
-  beklenmiyor, ölçülmedi). Ölçüm koşulları farklıydı: FAZ 3 test sinyali ekranı (az görüntü verisi),
-  adım 2 sürekli kaydırma (yoğun görüntü, ses aynı TCP bağlantısında görüntünün arkasında bekler).
-  A/B planı (aynı ağ, TV, A37; her koşu 3 dk, Film modu, `tools/ses_kesinti_analizi.py`, ilk 10 sn hariç):
-  1. Adım 2 release + test sinyali ekranı → FAZ 3 koşuluyla aynı içerik.
-  2. Adım 2 release + sürekli kaydırma → içeriğin etkisi.
-  3. FAZ 3 kodu (`57721bb`, debug, TLS) + sürekli kaydırma → 2 ile aynıysa bağlantı katmanı sorumlu değil.
-  4. Yalnız 3 ile 2 farklıysa: `watchForClose` geçici kapatılarak tekrar.
-  Kesintilerin ağ takılmasıyla (ag maks > 150 ms) aynı aralıkta olup olmadığı da raporlanır.
-  Sonuç `docs/test-sonuclari/`a yazılır; yeni neden çıkarsa düzeltme ayrı adımdır.
+- [ ] **Hareketli içerikte ses kesintisi (ürün sorunu, karar bekliyor).** Neden araştırıldı (10 Aralık
+  2026, docs/test-sonuclari/2026-12-10-ses-kesintisi-ab.md): artış 2. adımdaki bağlantı katmanından değil,
+  ekran içeriğinden. Sürekli kaydırmada dakikada 23–27 kesinti (FAZ 3 kodu da aynı), durağan ekranda 0,4;
+  kesintilerin %96–100'ü ağ takılmalı (ağ maks > 150 ms) aralıklarda. Olası çözümler raporda (sese
+  öncelik, takılmada bit hızı düşürme, takılmada ses tamponu, ayrı ses bağlantısı). FAZ 4 kapısındaki
+  ses dinleme testi hareketli içerikle de yapılmalı.
 - [ ] **Android 17 yerel ağ izni (`ACCESS_LOCAL_NETWORK`) — hedef API 37'ye çıkınca.** Kaynaklara göre
   (10 Aralık 2026 web araştırması, cihazda henüz doğrulanmadı): API 37'yi hedefleyen uygulama, yerel ağdaki
   her TCP/UDP bağlantısı ve mDNS (`NsdManager`) için bu çalışma zamanı iznine ihtiyaç duyar (izin grubu
