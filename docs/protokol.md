@@ -98,7 +98,13 @@ kayıtlı listede arar. Listede yoksa bağlantı reddedilir.
 - **DataStore'da yalnızca gizli olmayan bilgiler:** eşleşmiş cihazın adı, sertifika parmak izi (SHA-256),
   eşleşme tarihi ve son bağlantı anı. Parmak izi gizli değildir (TLS'te zaten açıkça görünür); güven,
   karşı tarafın bu sertifikanın özel anahtarına sahip olduğunun TLS'te kanıtlanmasından gelir.
-- **Bağlantı geçmişi en fazla 50 kayıt:** yeni kayıt eklenince en eskisi silinir.
+- Gönderici, eşleştiği TV'nin cihaz kimliğini (mDNS TXT `id`, bölüm 2) de kaydedebilir. Kimlik zaten
+  yayında açıkça görünür, gizli değildir; keşifte bulunan TV'yi kayıtla eşlemek için kullanılır.
+- **Bağlantı geçmişi en fazla 50 kayıt:** yeni kayıt eklenince en eskisi silinir. Kayıt: karşı tarafın adı,
+  parmak izi, bağlantı anı. Yalnızca başarılı (eşleşmiş) bağlantılar yazılır.
+- Biçim: uygulama verisinde `files/datastore/eslesmeler.json` (DataStore), içerik `PairingRecords`
+  (`protocol-spec/.../pairing/PairingRecords.kt`). Dosya bozuksa boş kayıtla değiştirilir: kimse eşleşmiş
+  sayılmaz, yeniden eşleşme gerekir. Elle eklenmiş geçersiz parmak izleri okunurken ayıklanır.
 - Analitik yok; kayıtlar cihazdan çıkmaz. Uygulama verisi silinince eşleşmeler de silinir (yeniden eşleşme gerekir).
 
 ## 4. Bağlantılar
