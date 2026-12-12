@@ -44,6 +44,7 @@ import com.ekranyansitma.receiver.stream.BackgroundShutdown
 import com.ekranyansitma.receiver.stream.ReceiverController
 import com.ekranyansitma.receiver.stream.StreamReceiver
 import com.ekranyansitma.receiver.stream.SecureReceiver
+import com.ekranyansitma.receiver.stream.TdlsCleaner
 import com.ekranyansitma.receiver.stream.Transport
 import com.ekranyansitma.receiver.stream.WifiLatencyLock
 import kotlinx.coroutines.delay
@@ -60,6 +61,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
   val advertiser = remember { DiscoveryAdvertiser(context.applicationContext, SecureReceiver.PORT) }
   val discovery by advertiser.state.collectAsStateWithLifecycle()
 
+  val tdls = remember { TdlsCleaner(context) }
   val wifiLock = remember { WifiLatencyLock(context) }
   val pinPrompt by SecureReceiver.pinPrompt.collectAsStateWithLifecycle()
 
@@ -81,6 +83,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
         val r = Transport.createReceiver(context.applicationContext, controller)
         receiver = r
         controller.keyframeRequester = { r?.requestKeyframe() }
+        controller.onPeerGone = tdls::onPeerGone
         r?.start()
         advertiser.start()
       },

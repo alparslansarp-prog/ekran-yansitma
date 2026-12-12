@@ -37,6 +37,9 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener, Audio
   /** Kod cozucu kare attiginda cagrilir; arayuz bunu `StreamReceiver.requestKeyframe`'e baglar. */
   @Volatile var keyframeRequester: () -> Unit = {}
 
+  /** Gonderici ayrildi; parametre son IP adresi (bkz. [TdlsCleaner]). */
+  @Volatile var onPeerGone: (String) -> Unit = {}
+
   private val latency = LatencyMeter()
   @Volatile private var lastReportUs = 0L
   private val clockSamples = AtomicLong()
@@ -172,6 +175,7 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener, Audio
       decoder = null
       lastConfig = null
     }
+    _state.value.peer?.let(onPeerGone)
     _state.update { State(lastError = reason) }
   }
 
