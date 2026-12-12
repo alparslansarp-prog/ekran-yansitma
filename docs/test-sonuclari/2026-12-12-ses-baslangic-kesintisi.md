@@ -79,8 +79,8 @@ Koşullar yukarıdakiyle aynı.
 
 ## Açık kalanlar
 
-- **Telefonla (A37 → TV) düzeltme sonrası ölçüm yapılmadı.** Telefon şu an TV ile eşleşmemiş; QR testleri için
-  bilerek eşleşmemiş tutuluyor. Sorun alıcı tarafında olduğu için telefonda da düzelmesi beklenir; FAZ 4 kapısının
-  ses testinde ölçülecek.
+- Telefonla (A37 → TV, aynı koşullar) düzeltme sonrası iki başlangıç ölçüldü:
+  - I: kesinti 0 (0–20 sn), hedef 212 ms, kırpılan 40 ms;
+  - J: başlangıçta 0, 10–15. saniyeler arasında 1 kesinti (kararlı durumdaki normal oran), kırpılan 40 ms.
 - Önceki dinleme onayları (10–12 Aralık) bu hata varken alındı. İlk 5 saniyedeki kesintiler o dinlemelerde de
   vardı. Kapıdaki dinleme testinde özellikle yansıtmanın ilk saniyelerine dikkat edilmesi önerilir.
