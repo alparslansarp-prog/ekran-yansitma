@@ -13,10 +13,10 @@ object Transport {
   /** Gondericideki debug Transport ile ayni olmali. */
   private const val PLAIN_PORT = 47800
 
-  fun createReceiver(listener: StreamReceiver.Listener): StreamReceiver? = MultiReceiver(
+  fun createReceiver(context: Context, listener: StreamReceiver.Listener): StreamReceiver? = MultiReceiver(
     listOf(
       StreamServer(PLAIN_PORT, listener, DebugTcpServerSockets) { true },
-      SecureReceiver.create(listener),
+      SecureReceiver.create(context, listener),
     ),
   )
 

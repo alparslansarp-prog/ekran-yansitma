@@ -50,7 +50,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
 
   DisposableEffect(controller) {
     wifiLock.acquire()
-    val receiver = Transport.createReceiver(controller)
+    val receiver = Transport.createReceiver(context.applicationContext, controller)
     controller.keyframeRequester = { receiver?.requestKeyframe() }
     receiver?.start()
     advertiser.start()

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Yalnizca DEBUG derlemesi: adim 5'e (PIN eslesmesi) kadar adb ile eslestirme. Release'te yok. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- DUMP izni: yalnizca adb kabugu ve sistem gonderebilir, siradan uygulamalar gonderemez -->
+        <receiver
+            android:name=".pairing.DebugPairingReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="com.ekranyansitma.receiver.debug.PAIR" />
+                <action android:name="com.ekranyansitma.receiver.debug.UNPAIR" />
+                <action android:name="com.ekranyansitma.receiver.debug.LIST" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

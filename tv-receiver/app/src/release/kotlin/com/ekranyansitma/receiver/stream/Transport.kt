@@ -6,7 +6,8 @@ import android.content.Context
 object Transport {
   const val NAME = "TLS 1.3 (şifreli, parmak izi doğrulamalı)"
 
-  fun createReceiver(listener: StreamReceiver.Listener): StreamReceiver? = SecureReceiver.create(listener)
+  fun createReceiver(context: Context, listener: StreamReceiver.Listener): StreamReceiver? =
+    SecureReceiver.create(context, listener)
 
   fun connectionHint(context: Context): String? = SecureReceiver.connectionHint(context)
 }
