@@ -26,10 +26,11 @@ class PairingStoreTest {
   }
 
   @Test
-  fun `ilk dogrulanmis baglanti TV'yi kaydeder, sonrakiler gecmise yazilir`() = runBlocking {
+  fun `eslesme TV'yi kaydeder ama gecmise yazmaz, baglantilar gecmise yazilir`() = runBlocking {
     var clock = 100L
     val store = PairingStore(MemoryDataStore()) { clock }
-    store.onVerifiedConnection("Salon TV", fp, "id-1")
+    store.pair("Salon TV", fp, "id-1")
+    assertTrue(store.current().history.isEmpty())
     clock = 200
     store.onVerifiedConnection("Salon TV", fp, "id-1")
     val r = store.current()
@@ -37,14 +38,23 @@ class PairingStoreTest {
     assertEquals(100L, tv.pairedAtMs)
     assertEquals(200L, tv.lastConnectedMs)
     assertEquals("id-1", tv.id)
-    assertEquals(listOf(100L, 200L), r.history.map { it.atMs })
+    assertEquals(listOf(200L), r.history.map { it.atMs })
+  }
+
+  @Test
+  fun `eslesmemis TV ile baglanti kayit eklemez`() = runBlocking {
+    val store = PairingStore(MemoryDataStore())
+    store.onVerifiedConnection("Yabanci TV", fp, "id-9")
+    val r = store.current()
+    assertTrue(r.devices.isEmpty())
+    assertTrue(r.history.isEmpty())
   }
 
   @Test
   fun `TV adi degisirse kayit guncellenir, eslesme tarihi korunur`() = runBlocking {
     var clock = 1L
     val store = PairingStore(MemoryDataStore()) { clock }
-    store.onVerifiedConnection("Eski", fp, null)
+    store.pair("Eski", fp, null)
     clock = 5
     store.onVerifiedConnection("Yeni", fp, "id-2")
     val tv = store.current().devices.single()
@@ -56,6 +66,7 @@ class PairingStoreTest {
   @Test
   fun `gecmis 50 kaydi asmaz`() = runBlocking {
     val store = PairingStore(MemoryDataStore())
+    store.pair("TV", fp, null)
     repeat(70) { store.onVerifiedConnection("TV", fp, null) }
     assertEquals(PairingRecords.MAX_HISTORY, store.current().history.size)
   }

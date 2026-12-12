@@ -7,8 +7,8 @@ import com.ekranyansitma.protocol.tls.Tls
 import com.ekranyansitma.sender.security.DeviceIdentity
 
 /**
- * Hedef "IP:port#<parmak izi>": TV kesif listesinden secilir; parmak izi daha once dogrulanmis bir
- * baglantiyla kaydedildiyse kayittan gelir, degilse (adim 5'e kadar) ilk seferde elle girilir.
+ * Hedef "IP:port#<parmak izi>": TV kesif listesinden secilir; parmak izi PIN eslesmesinde (TLS'te gorulup
+ * J-PAKE onayiyla dogrulanarak) kaydedilir ve oradan gelir.
  * Parmak izi sabitlenir: TLS'te baska sertifika gosteren alici reddedilir.
  */
 internal object SecureTarget {

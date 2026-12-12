@@ -34,8 +34,8 @@ object ReceiverList {
 
   /**
    * Listeden secilen alicinin hedef metni: "IP:port#<parmak izi>". Parmak izi kesifte YOK (guven kesiften
-   * gelmez): TV daha once dogrulanmis bir baglantiyla kaydedildiyse (ayni cihaz kimligi) kayittaki parmak izi,
-   * degilse alanda yazili olan kullanilir (adim 5'e kadar ilk seferde elle girilir).
+   * gelmez): TV eslesmisse (ayni cihaz kimligi) kayittaki parmak izi, degilse alanda yazili olan kullanilir
+   * (eslesmemis TV'ye dokununca once PIN eslesmesi yapilir; elle yazma yalnizca yedek).
    */
   fun targetFor(receiver: FoundReceiver, currentTarget: String, records: PairingRecords = PairingRecords()): String {
     val known = records.devices.lastOrNull { it.id == receiver.info.id }?.fingerprint

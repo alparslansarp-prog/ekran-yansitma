@@ -30,24 +30,26 @@ class PairingStore(private val dataStore: DataStore<PairingRecords>, private val
   suspend fun current(): PairingRecords = dataStore.data.first()
 
   /**
-   * Parmak izi TLS'te DOGRULANMIS bir oturum acildiginda cagrilir: TV kayitli degilse eklenir, kayitliysa
-   * ad ve kimlik yenilenir; her durumda baglanti gecmise yazilir.
-   *
-   * GECICI (adim 5'e kadar): parmak izi kullanici tarafindan elle girildigi icin ilk dogrulanmis baglanti
-   * eslesme sayilir (proje sahibinin A karari). Adim 5'ten sonra eslesme yalnizca PIN/QR ile eklenecek.
+   * PIN (ileride QR) eslesmesi basariyla bitti: TV kaydedilir (varsa eslesme tarihi yenilenir).
+   * Eslesme bir yansitma baglantisi olmadigindan gecmise yazilmaz.
+   */
+  suspend fun pair(name: String, fingerprint: String, id: String?): PairingRecords =
+    dataStore.updateData { it.pair(name, fingerprint, nowMs(), id) }
+
+  /**
+   * Parmak izi TLS'te DOGRULANMIS bir oturum acildiginda cagrilir: TV kayitliysa ad ve kimlik yenilenir
+   * ve baglanti gecmise yazilir. Kayitli olmayan TV EKLENMEZ: eslesme yalnizca [pair] ile (PIN/QR) olur
+   * (FAZ 4 adim 5; adim 4'teki "ilk baglanti eslesme sayilir" gecici karari bitti).
    */
   suspend fun onVerifiedConnection(name: String, fingerprint: String, id: String?): PairingRecords =
     dataStore.updateData { r ->
-      val now = nowMs()
-      val existing = r.find(fingerprint)
-      val paired = if (existing == null) {
-        r.pair(name, fingerprint, now, id)
-      } else if (existing.name != name || (id != null && existing.id != id)) {
+      val existing = r.find(fingerprint) ?: return@updateData r
+      val refreshed = if (existing.name != name || (id != null && existing.id != id)) {
         r.pair(name, fingerprint, existing.pairedAtMs, id)
       } else {
         r
       }
-      paired.recordConnection(fingerprint, now)
+      refreshed.recordConnection(fingerprint, nowMs())
     }
 
   suspend fun unpair(fingerprint: String): PairingRecords = dataStore.updateData { it.unpair(fingerprint) }
