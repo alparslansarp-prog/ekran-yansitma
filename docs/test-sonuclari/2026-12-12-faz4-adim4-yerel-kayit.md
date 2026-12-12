@@ -1,7 +1,7 @@
 # FAZ 4 adım 4 — Yerel kayıt ve eşleşmemiş cihaz reddi
 
-Tarih: 12 Aralık 2026. Durum: **kod ve birim testleri tamam, cihaz testleri bekliyor.** Cihazlar şu an
-erişilebilir değil; aşağıdaki "Cihazda yapılacak testler" bölümündekilerin hiçbiri henüz yapılmadı.
+Tarih: 12 Aralık 2026. Durum: **tamam.** Kod ve birim testleri sabah, cihaz testlerinin altısı öğleden
+sonra yapıldı ve hepsi geçti (bölüm "Cihaz testleri").
 
 ## Ne yapıldı
 - **`protocol-spec/.../pairing/PairingRecords.kt`:** Eşleşmiş cihazlar ve bağlantı geçmişi için ortak
@@ -44,8 +44,8 @@ Testlerin denetledikleri:
 
 **Sınırlama:** Gerçek dosyalı DataStore bu bilgisayarda (Windows JVM) test edilemiyor. DataStore geçici
 dosyayı var olan dosyanın üstüne taşıyamıyor ("Unable to rename"); Android'de (Linux) bu sorun yok.
-Bu yüzden depo testleri bellek içi DataStore ile, JSON okuma-yazma ise ayrıca yapıldı. **Diske yazma
-cihazda doğrulanacak.**
+Bu yüzden depo testleri bellek içi DataStore ile, JSON okuma-yazma ise ayrıca yapıldı. Diske yazma
+cihazda doğrulandı (cihaz testi 5 ve 6).
 
 ## Release kontrolü
 - `assembleRelease` ve `check` iki uygulamada da geçti.
@@ -54,21 +54,49 @@ cihazda doğrulanacak.**
 - Release APK'da `DebugPairing` hiçbir dex dosyasında geçmiyor. Manifest'te yalnızca
   `androidx.profileinstaller.ProfileInstallReceiver` var (aapt2 ile bakıldı).
 
-## Cihazda yapılacak testler (henüz yapılmadı)
-Gönderici A37 ve Galaxy Tab S10+, alıcı Grundig TV, release.
+## Cihaz testleri (12 Aralık 2026)
+- Göndericiler: Galaxy A37 5G (SM-A376B, Android 17) ve Galaxy Tab S10+ (SM-X820, Android 16).
+- Alıcı: Grundig Google TV UHD+ (Android 14).
+- Hepsi release. Eşleştirme için TV'ye geçici olarak debug kuruldu, ardından aynı anahtarla imzalı release
+  üstüne kuruldu.
+- Ağ: ofis Wi-Fi'ı, 5 GHz (5320 MHz), üç cihaz aynı erişim noktasında.
 
-1. **Eşleşmemiş cihaz reddi:** TV verisi temizken telefon bağlanır. TV reddeder ve parmak izini loglar,
-   telefon "Alıcı bu cihazla eşleşmemiş" gösterir.
-2. **Debug ile eşleştirme, release ile bağlantı:**
-   - TV'ye debug kurulur; PAIR ile telefonun parmak izi eklenir.
-   - Aynı anahtarla imzalı release APK üstüne kurulur; kaydın korunduğu LIST ile ve bağlantıyla
-     doğrulanır. LIST yalnız debug'da olduğu için kontrol bir sonraki debug kurulumunda yapılır, ya da
-     bağlanabilmek yeterli kanıttır.
-3. **Eşleşme silinince ret:** TV'de UNPAIR, ardından yeni bağlantı reddedilir.
-4. **Telefon kaydı:** İlk doğrulanmış bağlantıdan sonra TV listede "(kayıtlı)" görünür; parmak izi alanı
-   boşken seçilince parmak izi kayıttan gelir.
-5. **Dosya incelemesi:** İki cihazda `run-as` (debug) ile `files/datastore/eslesmeler.json` okunur. İçinde
-   yalnızca ad, parmak izi, zamanlar ve kimlik olmalı; özel anahtar, QR anahtarı veya PIN olmamalı.
-   Uygulama verisindeki diğer dosyalar da listelenir.
-6. **Geçmiş sınırı:** 50'den fazla bağlantıdan sonra geçmiş 50 kayıt. Birim testi var; cihazda dosyada
-   sayılarak teyit edilir.
+| # | Test | Cihaz | Sonuç |
+|---|---|---|---|
+| 1 | Eşleşmemiş cihaz reddi | A37, Tab S10+ | **Geçti.** TV kaydı boşken (LIST: 0 cihaz, dosya yok) iki cihaz da TLS el sıkışmasından sonra reddedildi. TV tam parmak izini logladı, gönderici "Alıcı bu cihazla eşleşmemiş" gösterdi. |
+| 2 | Debug ile eşleştir, release ile bağlan | A37, Tab S10+ | **Geçti.** PAIR → release kurulumu → bağlantı kabul edildi ("Eslesmis gonderici kabul edildi"), yansıtma başladı. Kayıt release kurulumundan sonra korundu. |
+| 3 | Eşleşme silinince ret | A37 | **Geçti.** UNPAIR'den sonra aynı telefon reddedildi. Geçmiş kayıtları (5) silinmedi; tasarım gereği. |
+| 4 | Gönderici kaydı | A37, Tab S10+ | **Geçti.** İlk doğrulanmış bağlantıdan sonra TV listede "Oturma Odası • 192.168.16.130 (kayıtlı)". A37'de hedef alanında yalnız IP bırakılıp TV seçilince parmak izi kayıttan geldi. |
+| 5 | Dosya incelemesi | A37, TV | **Geçti.** Aşağıda. |
+| 6 | Geçmiş sınırı | A37, TV | **Geçti.** TV'de 54, telefonda 58 kabul edilmiş bağlantıdan sonra iki dosyada da geçmiş tam 50 kayıt; en eski kayıtlar düşmüş (ilk kayıt 11:14'ten 11:53'e kaydı). Dosya boyutu 6,3 KB (TV), 6,5 KB (telefon). |
+
+**Test 5, uygulama verisindeki dosyaların hepsi** (`run-as` ile, debug kurulumunda):
+- TV:
+  - `files/datastore/eslesmeler.json`: cihaz adı, parmak izi, `pairedAtMs`, `lastConnectedMs`, geçmiş
+    (ad, parmak izi, `atMs`).
+  - `shared_prefs/discovery.xml`: yalnızca `receiver_id` (mDNS kimliği, UUID).
+  - `files/profileInstalled`, `profileinstaller_…dat`, `cache/oat_primary/…/base.art`: derleme/profil
+    dosyaları.
+- Telefon:
+  - `files/datastore/eslesmeler.json`: TV adı, parmak izi, tarihler, `id` (TV'nin mDNS kimliği), geçmiş.
+  - `shared_prefs/sender.xml`: oynatma modu ve hedef (`IP:port#TV parmak izi`).
+  - `shared_prefs/android.app.ActivityThread.IDS.xml`: sistem sayacı.
+  - Profil dosyaları.
+- İki cihazda da özel anahtar, QR anahtarı veya PIN yok. TLS özel anahtarları Android Keystore'da duruyor,
+  uygulama klasöründe değil. PIN ve QR henüz yok (adım 5 ve 6); o adımlarda bu inceleme tekrarlanacak.
+- Geçmişte yalnız TV'nin kabul ettiği bağlantılar var. TV'de ses ölçümü sırasında yalnız kilitli eski sürüm
+  kuruluyken yapılan bağlantılar kayıtlı değil (o sürüm kayıt tutmuyor). Telefon ise her doğrulanmış
+  bağlantıyı kaydetti; bu doğru.
+
+**Testler sırasında görülenler:**
+- **Modem bulgusu:** Ofis modemi 2,4 GHz ve 5 GHz istemcileri arasında trafik geçirmiyor. Test sırasında
+  telefon kendiliğinden 2,4 GHz'e geçti; TV listede görünmeye devam etti ama bağlantı "No route to host"
+  ile kurulamadı. Wi-Fi kapatılıp açılınca 5 GHz'e döndü ve sorun geçti. `docs/yapilacaklar.md`'ye
+  yazıldı (adım 9 mesajı, FAZ 8 2,4 GHz testi).
+- **Mesaj tutarsızlığı:** Eşleşmemiş cihazda gönderici "kalıcı hata" logluyor ama ekranda "2 sn sonra
+  yeniden denenecek" yazıyor. Yakalama da sürüyor. Adım 9'a not edildi.
+- **Tablet:** İlk çalıştırmada bildirim izni soruldu (Android 13+). İzin verildikten sonra paylaşım penceresi
+  açıldı. Reddedilince ne olduğu adım 9'da denenecek.
+
+**Kapsam dışı (sonraki adımlar):** Gerçek eşleşme yolu (PIN, QR) adım 5–6'da. Bağlantı sürerken TV'de
+eşleşme silinirse açık oturumun kesilmesi bu adımda yok; kontrol yalnız yeni bağlantıda yapılıyor.

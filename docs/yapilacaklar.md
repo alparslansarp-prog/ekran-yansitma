@@ -23,8 +23,19 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
   (docs/test-sonuclari/2026-12-10-ses-kesintisi-ab.md). Ses önceliği ve bit hızı düşürme uygulandı
   (2026-12-10-ses-oncelik-bit-hizi.md); Film hedefi (≤ 1 kesinti/dk) tutmadı. TV Wi-Fi kilidi takılmaları
   gidermedi; TV güç tasarrufu neden değil (2026-12-10-wifi-kilidi-uyarlanir-tampon.md). Takılmalar
-  ~22 sn'de bir 200–280 ms. Uyarlanır ses tamponunun ilk sürümü ses atıyordu; düzeltildi, cihazda
-  ölçülmesi bekleniyor.
+  ~22 sn'de bir 200–280 ms. Uyarlanır ses tamponunun ilk sürümü ses atıyordu; düzeltildi ve 12 Aralık
+  2026'da cihazda ölçüldü: yeni sürüm ~0,4 kesinti/dk, yalnız kilit ~4,2/dk (bölüm 5). Kulakla dinleme
+  onayı bekleniyor.
+- [ ] **Modem 2,4 GHz ↔ 5 GHz istemcileri arasında trafik geçirmiyor (12 Aralık 2026, ofis ağı).**
+  Aynı ağ adına bağlı iki cihazdan biri 2,4 GHz'te, diğeri 5 GHz'teyken birbirlerine ulaşamıyorlar:
+  ARP cevapsız, "No route to host". mDNS yayını (çoklu yayın) yine de geçiyor, yani telefon TV'yi listede
+  görüyor ama bağlanamıyor. İki kez görüldü: TV 2,4 / bilgisayar 5 GHz; telefon kendiliğinden 2,4'e
+  geçince telefon ↔ TV. Wi-Fi kapatılıp açılınca cihaz 5 GHz'e döndü ve sorun geçti. Kullanıcı tarafında
+  da olabilir. Adım 9'da (hata mesajları): "TV listede ama bağlanılamıyor" durumu için anlaşılır mesaj,
+  örneğin "TV ve telefon aynı Wi-Fi bandında olmayabilir". FAZ 8'deki 2,4 GHz testinde bu durum ayrıca
+  denenecek.
+- [ ] **Adım 9: eşleşmemiş cihaz mesajı tutarsız.** Telefon logu "kalıcı hata" diyor, ekran ise "2 sn sonra
+  yeniden denenecek" gösteriyor; yakalama da gereksiz yere sürüyor (12 Aralık 2026, adım 4 cihaz testi).
 - [ ] **FAZ 8 (UDP değerlendirmesi) için ipucu.** Akıştaki takılmaların çoğu 200–230 ms; bu, TCP'nin
   en düşük yeniden gönderme bekleyişine (200 ms) denk. Takılmalar seyrek paket kaybından geliyorsa UDP
   yardım edebilir (kanıtlanmadı). Proje sahibinin kararı: UDP FAZ 8'de kalıyor.

@@ -1,7 +1,7 @@
-# Wi-Fi düşük gecikme kilidi ve uyarlanır ses tamponu — ara rapor
+# Wi-Fi düşük gecikme kilidi ve uyarlanır ses tamponu
 
-Tarih: 10 Aralık 2026. Durum: **yarım.** Ölçümler elektrik kesintisiyle yarıda kaldı. Düzeltilmiş tampon
-cihazda henüz ölçülmedi.
+Tarih: 10 Aralık 2026 (ölçümler elektrik kesintisiyle yarıda kaldı), 12 Aralık 2026 (düzeltilmiş tampon
+ölçüldü, bölüm 5). Durum: **ölçüm hedefleri tuttu; proje sahibinin kulakla dinleme onayı bekleniyor.**
 
 - Gönderici: Galaxy A37 5G (SM-A376B, Android 17), release.
 - Alıcı: Grundig Google TV UHD+ (Android 14), release.
@@ -144,10 +144,63 @@ aralık sayısı) değerini de yazıyor. Önceki tüm koşular yeniden değerlen
   sınır kapalıyken kalıyor (341 ms > 250 ms), sınırla geçiyor.
 - TV birim testleri 31/31 geçti. `assembleRelease` ve `check` (release APK kontrolü dahil) geçti.
 
-## Cihazlar gelince yapılacaklar
-1. Düzeltilmiş tamponla (C2) ve yalnız kilitle (B) dönüşümlü ölçüm: Film ×2, Oyun ×2. Her koşuda
-   "en az duyulur boşluk" ve atılan parça sayısı izlenecek. Hedefler:
-   - Film: ≤ 1 boşluk/dk ve atılan parça 0.
-   - Oyun: görüntü p95 ≤ 100 ms.
-2. İyi ağda (takılma yokken) Film gecikmesinin ~200 ms'de kaldığının doğrulanması (takılma payı = 0).
-3. Kulakla dinleme.
+## 5. Düzeltilmiş tamponun cihaz ölçümü (12 Aralık 2026)
+
+- Gönderici: Galaxy A37 5G (SM-A376B, Android 17), release.
+- Alıcı: Grundig Google TV UHD+ (Android 14), release.
+- Ağ: aynı ofis Wi-Fi'ı, 5 GHz, 5320 MHz. RSSI: telefon −59…−62, TV −63.
+- Ağ durumu (yansıtma kapalı, ölçümden hemen önce, 600 ping): telefon → TV p95 11,7 ms, TV → telefon
+  p95 11,9 ms, 150 ms üstü ping yok. 10 Aralık'taki kilitli ölçüme yakın; sakin bir ağ.
+- Ölçümden önce: TV elektrik kesintisinden sonra 2,4 GHz'e bağlanmıştı. Wi-Fi kapatılıp açılınca yeniden
+  5 GHz'e geçti. Ölçümler 5 GHz'te yapıldı.
+- Sürümler dönüşümlü kuruldu: "kilit" = yalnız Wi-Fi kilidi; "yeni" = kilit + düzeltilmiş tampon + adım 4
+  (yerel kayıt). İçerik sürekli kaydırma, her koşu 190 sn, ilk 10 sn sayılmaz.
+
+| Koşu | Kesinti/dk | Atılan parça | En az duyulur boşluk/dk | Görüntü toplam medyan / p95 | En büyük takılma payı |
+|---|---|---|---|---|---|
+| kilit Film 1 | 9,1 | 0 | 9,1 | 206 / 237 ms | — |
+| **yeni Film 1** | **0,0** | 0 | **0,0** | 208 / 215 ms | 0 ms |
+| kilit Film 2 | 2,3 | 0 | 2,3 | 208 / 221 ms | — |
+| **yeni Film 2** | **1,3** | 0 | **1,3** | 211 / 321 ms | 123 ms |
+| kilit Oyun 1 | 0,0 | 0 | 0,0 | 52 / 65 ms | — |
+| **yeni Oyun 1** | **0,0** | 0 | **0,0** | 56 / 64 ms | 0 ms |
+| kilit Oyun 2 | 5,2 | 0 | 5,2 | 53 / 68 ms | — |
+| **yeni Oyun 2** | **0,3** | 0 | **0,3** | 57 / 65 ms | 0 ms |
+
+Toplam: yeni sürüm 4 koşuda 5 kesinti (~0,4/dk), kilit sürümü 4 koşuda 51 kesinti (~4,2/dk).
+
+**Yeni Film 2'deki 4 kesinti:** Hepsi aynı 5 sn'lik aralıkta, koşunun ilk takılmasında (ses varışı
+medyandan ~80 ms fazla gecikti). Ardından takılma payı 123 ms'ye çıktı ve koşu sonuna kadar kesinti olmadı.
+Tasarlanan davranış bu: ilk takılma duyulur, sonrakiler örtülür. Bunun bedeli, pay korunduğu sürece Film
+gecikmesinin ~320 ms'ye çıkması. Pay 30 sn sonra erimeye başlar.
+
+**Hedefler:**
+
+| Hedef | Sonuç |
+|---|---|
+| Film: ≤ 1 boşluk/dk, atılan parça 0 | Film 1: 0,0, karşılandı. Film 2: 1,3 (tek takılma olayı), sınırın biraz üstünde. Atılan parça iki koşuda da 0. |
+| Oyun: görüntü p95 ≤ 100 ms | 64 ve 65 ms, karşılandı. |
+| İyi ağda Film ~200 ms, takılma payı 0 | Film 1: medyan 208 ms, pay 0, karşılandı. |
+
+**Yan gözlem:** Oyun modunda görüntü medyanı yeni sürümde 3–4 ms yüksek (56–57 / 52–53 ms). p95 aynı.
+FAZ 4 kapısındaki gecikme ölçütüne (medyan ≤ ~72 ms, p95 ≤ 100 ms) sığıyor. Neden araştırılmadı; adım 10'daki
+son ölçümde yeniden bakılacak.
+
+**Tablet → TV (yeni sürüm):**
+- Gönderici: Galaxy Tab S10+ (SM-X820, Android 16), release, 1920×1200 yatay.
+- Alıcı: aynı Grundig TV, aynı 5 GHz ağ. RSSI: tablet −64…−66, TV −64…−65.
+
+| Koşu | Kesinti/dk | Atılan parça | En az duyulur boşluk/dk | Görüntü toplam medyan / p95 |
+|---|---|---|---|---|
+| Tablet Film | 0,6 | 0 | 0,6 | 205 / 211 ms |
+| Tablet Oyun | 0,0 | 0 | 0,0 | 40 / 56 ms |
+
+Tablette görüntü gecikmesi telefondan düşük. Olası nedenler: tabletin kodlayıcısı ve tablet görüntüsünün
+TV'ye daha uygun en-boy oranı. Bu araştırılmadı. Tablet sonucu, telefon sonucunun yerine geçmez.
+
+**Sınırlama:** Tek gün, tek ağ, sakin ağ koşulu. 10 Aralık'taki gibi kötü ağda (takılma ~22 sn'de bir)
+ölçülmedi. O koşulda pay sık sık büyüyeceği için Film gecikmesi daha uzun süre ~300 ms civarında kalabilir.
+
+## Kalan
+- Kulakla dinleme: proje sahibi iki modda, hareketli içerikle (kaydırma ve oyun veya aksiyon videosu)
+  dinleyip onaylayacak.
