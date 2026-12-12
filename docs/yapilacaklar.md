@@ -31,7 +31,8 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
   için TV "kayıtlı" görünüyor; bağlantı "Alıcı bu cihazla eşleşmemiş" hatasıyla bitiyor. Öneri: bu hatada
   kaydı "eşleşme gerekli" diye işaretleyip PIN penceresini açmak. Eşleşmeyi silme arayüzü de adım 9
   (telefon) ve FAZ 5'te (TV) yapılacak (docs/test-sonuclari/2026-12-12-faz4-adim5-pin-eslesmesi.md).
-- [ ] **FAZ 8 güvenlik: PIN denemelerinde geri çekilme.** Şu an PIN başına 3 deneme var, sonra yeni PIN.
+- [ ] **LANSMAN ÖNCESİ ŞART — PIN denemelerinde artan bekleme süresi** (FAZ 8; proje sahibinin 12 Aralık
+  2026 kararı: bu yapılmadan mağazaya çıkılmaz). Şu an PIN başına 3 deneme var, sonra yeni PIN.
   Arka arkaya yenilenen PIN'lerle uzun süreli deneme yine de mümkün. Öneri: yenilemeden sonra artan bekleme
   süresi (ör. 30 sn, 1 dk, 5 dk) ve TV'de "çok fazla yanlış deneme" uyarısı.
 - [ ] **Adım 6: kamera izni reddedilince PIN yolu.** Uygulama şu an kamera izni istemiyor; reddedilmiş izinle

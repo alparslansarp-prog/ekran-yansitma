@@ -15,6 +15,7 @@ Ticari ekran yansıtma uygulaması (rakipler: LetsView, 1001TVs). Kullanıcı te
 - **Geliştirme ortamı:** Yalnızca VS Code (Windows). Android Studio KURULMAYACAK. Android SDK komut satırı araçları (sdkmanager, avdmanager, emulator, adb), Gradle wrapper ve VS Code eklentileri kullanılacak.
 - **Test cihazları:** Windows PC, Android tablet (Samsung Galaxy Tab S10+, SM-X820, Android 16, adb seri no R52YA03HZ6A), gönderici telefon (Samsung Galaxy A37 5G, SM-A376B/DS, Android 17), Android telefonlar, Google TV: Grundig Google TV UHD+ (Android 14 / API 34, 4K panel, kablosuz adb ile bağlanır; 9 Aralık 2026'dan beri). Alıcı uygulama tablette de çalışacak şekilde yazılır; FAZ 3 kapı ölçümleri TV'de yapılır.
 - **Google Play:** Bireysel hesap (yayından önce 12 testçiyle 14 gün kapalı test zorunlu).
+- **İlk sürüm kapsamı (12 Aralık 2026, proje sahibi):** yalnızca Android telefon/tablet → Android TV. Windows alıcısı, medya aktarımı, çoklu cihaz ve iOS/iPadOS **ikinci sürüme** kalır.
 
 ## Mimari (MVP)
 
@@ -95,12 +96,13 @@ Bir faz kapısı geçilmeden sonraki faza geçme.
    - Tablet: kapı testlerinden en az biri (eşleşme + yansıtma + ses) Galaxy Tab S10+ → TV ile yapılır.
    - Gecikme: Oyun / sunum modunda TV medyanı FAZ 3'e göre en fazla +10 ms (≤ ~72 ms), p95 ≤ 100 ms.
    Ertelenen işler: `docs/yapilacaklar.md`.
+   FAZ 4 bitince (kapı geçilince) kapalı teste uygun bir release sürümü hazırlanır (proje sahibinin 12 Aralık 2026 talimatı). Yükleme anahtarı ve Play imzası güvenlik kararıdır: o noktada durulup proje sahibine sorulur.
 5. Android TV alıcı — Kapı: D-pad, TV kalite listesi geçti.
-6. iOS/iPadOS — ertelendi.
-7. Windows alıcı — Kapı: Android → Windows senaryosu geçti.
+6. iOS/iPadOS — ikinci sürüm.
+7. Windows alıcı — ikinci sürüm. Kapı: Android → Windows senaryosu geçti.
 8. Performans ve güvenlik — Kapı: zayıf Wi-Fi + 2 saatlik yayın testi.
-9. Arayüz ve medya aktarımı. Kalite/çözünürlük ayarı (kullanıcının çözünürlük, kare hızı, bit hızı seçmesi) bu fazda yapılır (proje sahibinin 9 Aralık 2026 kararı); o zamana kadar gönderici ekran boyutuna göre sabit ayar kullanır (en fazla 1080p, 60 fps, 8 Mbit/sn).
-10. Mağaza ve lansman.
+9. Arayüz (medya aktarımı ikinci sürümde). Kalite/çözünürlük ayarı (kullanıcının çözünürlük, kare hızı, bit hızı seçmesi) bu fazda yapılır (proje sahibinin 9 Aralık 2026 kararı); o zamana kadar gönderici ekran boyutuna göre sabit ayar kullanır (en fazla 1080p, 60 fps, 8 Mbit/sn).
+10. Mağaza ve lansman. Ön şart: PIN denemelerinde artan bekleme süresi (docs/yapilacaklar.md, "lansman öncesi şart").
 
 ## Çalışma kuralları (proje sahibinin talimatları)
 
@@ -111,6 +113,8 @@ Bir faz kapısı geçilmeden sonraki faza geçme.
 - Hata olursa önce nedenini araştır, sonra çözüm üret.
 - Çalışmayan kodu başarılı gibi gösterme. Gerçek cihazda test edilmemiş özelliği test edilmiş gibi sunma; "emülatörde çalıştı" ile "tablette çalıştı" farkını açıkça yaz.
 - Yazılım indirmeden veya kurmadan önce (JDK, Android SDK, sistem imajı, VS Code eklentisi) ne indirileceğini, nereden ve yaklaşık boyutunu söyle ve onay al.
+- **Kalıcı yetki (12 Aralık 2026):** Google veya Maven Central'dan gelen, açık kaynak ve 10 MB altındaki kütüphaneler sormadan eklenebilir; yalnızca raporda (ad, sürüm, lisans, boyut) belirtilir. Şu durumlarda dur ve sor: faz kapıları, güvenlik ve ödeme kararları, ürün kapsamını etkileyen konular, kod dışı indirmeler (SDK, sistem imajı vb.).
+- Otomatik cihaz testleri sürerken proje sahibi cihazlara dokunmaz (12 Aralık 2026); el ile adım gerekiyorsa açıkça istenir.
 - Sistem ayarlarını (ortam değişkenleri, PATH) değiştirmeden önce ne değişeceğini açıkla.
 - Yönetici (UAC) izni gerektirmeyen yolu tercih et: `winget install --scope user`, zip olarak gelen araçları (JDK, Android SDK komut satırı araçları) `%LOCALAPPDATA%` veya `C:\Android` gibi kullanıcının yazabildiği bir klasöre aç, ortam değişkenlerini yalnızca kullanıcı düzeyinde (`[Environment]::SetEnvironmentVariable(..., 'User')`) ayarla. Yönetici izni gerçekten kaçınılmazsa nedenini önceden söyle.
 - Her komutu tek tek onaya sunma yükünü azaltmak için benzer işleri tek bir komutta topla; ama silme, sistem ayarı değiştirme ve indirme işlemlerini her zaman açıkça söyle.
