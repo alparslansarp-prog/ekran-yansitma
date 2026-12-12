@@ -60,7 +60,7 @@ class StreamClient(
   }
 
   /** Yeniden denenmeyecek hata: eslesme yok veya protokol surumu uyusmuyor. */
-  private class FatalException(message: String) : Exception(message)
+  private class FatalException(val problem: LinkProblem, message: String) : Exception(message)
 
   /** Yansitmayi baska cihaz devraldi; yeniden denenmez (bolum 4, v1.0.7). */
   private class ReplacedException(val by: String) : Exception("Yansıtmayı $by devraldı")
@@ -81,6 +81,8 @@ class StreamClient(
   @Volatile private var mediaSocket: Socket? = null
   @Volatile private var controlOut: OutputStream? = null
   @Volatile private var mediaError: String? = null
+  /** Bu denemede TV'ye (TLS dahil) ulasildi mi; hatanin turunu ayirir. Yalnizca [worker] kullanir. */
+  private var reached = false
   @Volatile private var playbackMode = ControlMessage.PlaybackMode.FILM
   /**
    * Kullanicinin baslattigi baglanti: ilk oturum acilana dek `hello(takeover=true)` gonderilir ve alicida
@@ -161,24 +163,24 @@ class StreamClient(
       listener.onStateChanged(StreamSender.State.Connecting)
       try {
         runSession()
-        if (!closed) listener.onStateChanged(StreamSender.State.Failed(mediaError ?: "Alıcı bağlantıyı kapattı"))
+        notifyFailed(mediaError ?: "Alıcı bağlantıyı kapattı", LinkProblem.LOST)
       } catch (e: ReplacedException) {
         Log.i(TAG, "Yansitmayi baska cihaz devraldi; yeniden denenmeyecek")
         if (!closed) listener.onStateChanged(StreamSender.State.Replaced(e.by))
         return
       } catch (e: FatalException) {
         Log.w(TAG, "Kalici hata: ${e.message}")
-        if (!closed) listener.onStateChanged(StreamSender.State.Failed(e.message))
+        notifyFailed(e.message, e.problem, retrying = false)
         return
       } catch (e: IOException) {
         if (!closed) {
           Log.w(TAG, "Baglanti hatasi: ${e.message}")
-          listener.onStateChanged(StreamSender.State.Failed(mediaError ?: e.message))
+          notifyFailed(mediaError ?: e.message, if (reached) LinkProblem.LOST else LinkProblem.ofConnectError(e))
         }
       } catch (e: ProtocolException) {
         if (!closed) {
           Log.w(TAG, "Protokol hatasi: ${e.message}")
-          listener.onStateChanged(StreamSender.State.Failed(e.message))
+          notifyFailed(e.message, LinkProblem.OTHER)
         }
       } catch (e: InterruptedException) {
         return
@@ -192,26 +194,36 @@ class StreamClient(
     }
   }
 
+  private fun notifyFailed(detail: String?, problem: LinkProblem, retrying: Boolean = true) {
+    if (!closed) listener.onStateChanged(StreamSender.State.Failed(problem, detail, retrying))
+  }
+
   /** Bir oturum: kontrol ve medya baglantilari acik kaldikca doner. */
   private fun runSession() {
     mediaError = null
+    reached = false
     val control = connector.connect(host, port, network)
+    reached = true
     controlSocket = control
     var mediaThread: Thread? = null
     try {
+      // close() tam baglanirken geldiyse soketi gormemistir: "Durdur"dan sonra oturum acilmamali
+      if (closed) return
       control.soTimeout = HANDSHAKE_TIMEOUT_MS
       val input = BufferedInputStream(control.getInputStream())
       val out = BufferedOutputStream(control.getOutputStream())
       writeControl(out, hello(ControlMessage.Role.CONTROL).copy(takeover = takeover))
       when (val reply = ControlCodec.read(input)) {
         is ControlMessage.HelloAck -> {
-          if (reply.v != Protocol.VERSION) throw FatalException("Alıcı farklı bir protokol sürümü kullanıyor (${reply.v})")
-          if (!reply.paired) throw FatalException("Alıcı bu cihazla eşleşmemiş")
+          if (reply.v != Protocol.VERSION) throw FatalException(LinkProblem.VERSION, "Alıcı farklı bir protokol sürümü kullanıyor (${reply.v})")
+          if (!reply.paired) throw FatalException(LinkProblem.NOT_PAIRED, "Alıcı bu cihazla eşleşmemiş")
         }
         is ControlMessage.Replaced -> throw ReplacedException(reply.by)
-        is ControlMessage.Error -> throw FatalException(
-          if (reply.code == "version") "Alıcı farklı bir protokol sürümü kullanıyor" else "Alıcı hatası: ${reply.message}",
-        )
+        is ControlMessage.Error -> throw if (reply.code == "version") {
+          FatalException(LinkProblem.VERSION, "Alıcı farklı bir protokol sürümü kullanıyor")
+        } else {
+          FatalException(LinkProblem.OTHER, "Alıcı hatası: ${reply.message}")
+        }
         null -> throw IOException("Alıcı bağlantıyı kapattı")
         else -> throw ProtocolException("hello_ack beklenirken: $reply")
       }
@@ -243,7 +255,7 @@ class StreamClient(
         is ControlMessage.StartAck -> return message.session
         is ControlMessage.Replaced -> throw ReplacedException(message.by)
         is ControlMessage.Ping -> pong(message, receivedUs, out)
-        is ControlMessage.Error -> throw FatalException("Alıcı oturumu reddetti: ${message.message}")
+        is ControlMessage.Error -> throw FatalException(LinkProblem.OTHER, "Alıcı oturumu reddetti: ${message.message}")
         else -> Log.w(TAG, "start_ack beklenirken: $message")
       }
     }
@@ -282,7 +294,7 @@ class StreamClient(
       val s = connector.connect(host, port, network)
       mediaSocket = s
       s.use {
-        if (control.isClosed) return
+        if (closed || control.isClosed) return
         val out = BufferedOutputStream(s.getOutputStream(), WRITE_BUFFER_BYTES)
         ControlCodec.write(hello(ControlMessage.Role.MEDIA, token), out)
         queue.clear()

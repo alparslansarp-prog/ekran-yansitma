@@ -5,6 +5,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.ekranyansitma.sender.ui.main.MainScreen
+import com.ekranyansitma.sender.ui.settings.SettingsScreen
 
 @Composable
 fun MainNavigation() {
@@ -16,7 +17,10 @@ fun MainNavigation() {
     entryProvider =
       entryProvider {
         entry<Main> {
-          MainScreen()
+          MainScreen(onOpenSettings = { backStack.add(Settings) })
+        }
+        entry<Settings> {
+          SettingsScreen(onBack = { backStack.removeLastOrNull() })
         }
       },
   )

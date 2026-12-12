@@ -1,6 +1,7 @@
 package com.ekranyansitma.sender.capture
 
 import com.ekranyansitma.protocol.ControlMessage.PlaybackMode
+import com.ekranyansitma.sender.stream.LinkStatus
 import com.ekranyansitma.sender.stream.StreamSender
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -11,9 +12,9 @@ object CaptureSession {
   private val _state = MutableStateFlow<CaptureState>(CaptureState.Idle)
   val state: StateFlow<CaptureState> = _state.asStateFlow()
 
-  /** Aliciya baglanti durumu; gonderim yoksa `null`. */
-  private val _link = MutableStateFlow<StreamSender.State?>(null)
-  val link: StateFlow<StreamSender.State?> = _link.asStateFlow()
+  /** TV'ye baglanti durumu; yansitma yoksa `null`. */
+  private val _link = MutableStateFlow<LinkStatus?>(null)
+  val link: StateFlow<LinkStatus?> = _link.asStateFlow()
 
   val stats = CaptureStats()
 
@@ -33,7 +34,7 @@ object CaptureSession {
     _state.value = newState
   }
 
-  internal fun updateLink(newLink: StreamSender.State?) {
+  internal fun updateLink(newLink: LinkStatus?) {
     _link.value = newLink
   }
 }
@@ -41,14 +42,34 @@ object CaptureSession {
 sealed interface CaptureState {
   data object Idle : CaptureState
 
-  /** [audio]: ses durumu, arayuzde gosterilir (orn. "Ses: Opus …" veya neden kapali oldugu). */
-  data class Running(val config: EncoderConfig, val codecName: String, val audio: String) : CaptureState
+  /** [receiver]: yansitilan TV'nin adi. */
+  data class Running(val config: EncoderConfig, val codecName: String, val audio: AudioStatus, val receiver: String) : CaptureState
 
-  data class Failed(val message: String) : CaptureState
+  /** Yansitma kullanici istemeden durdu; arayuz ve bildirim nedenini aciklar. */
+  data class Stopped(val reason: StopReason, val receiver: String, val detail: String? = null) : CaptureState
 
   /**
    * Yansitmayi [by] adli cihaz devraldi; yakalama durduruldu (gizlilik: yerinden edilen cihazda ekran
    * kaydi surmez). Yalnizca kullanici "Yeniden baglan" ile yeniden baslatabilir.
    */
   data class Replaced(val by: String) : CaptureState
+}
+
+enum class AudioStatus { ON, NO_PERMISSION, ERROR }
+
+/** Kullanicinin "Durdur"u disinda yansitmayi bitiren nedenler. */
+enum class StopReason {
+  /** Ekran kilitlendi: Android (15+) ekran paylasimini kendisi durdurur. */
+  SCREEN_LOCKED,
+
+  /** Durum cubugundaki "Paylasimi durdur" veya baska bir ekran paylasimi/kaydi. */
+  SYSTEM,
+
+  /** TV'de eslesme silinmis. */
+  NOT_PAIRED,
+
+  /** TV'deki uygulamanin surumu farkli. */
+  VERSION,
+
+  ERROR,
 }

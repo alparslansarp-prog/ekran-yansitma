@@ -15,6 +15,7 @@ class ControlCodecTest {
     Hello(v = 1, role = Role.CONTROL, deviceName = "Galaxy A37"),
     Hello(v = 1, role = Role.MEDIA, deviceName = "Galaxy A37", session = "abc123"),
     Hello(v = 1, role = Role.CONTROL, deviceName = "Galaxy A37", takeover = true),
+    Hello(v = 1, role = Role.CONTROL, deviceName = "Galaxy A37", pairing = true),
     HelloAck(v = 1, paired = true),
     PairRequest(method = PairMethod.QR, proof = "ZmFrZS1wcm9vZg"),
     Pake(round = 1, data = "AAEC"),

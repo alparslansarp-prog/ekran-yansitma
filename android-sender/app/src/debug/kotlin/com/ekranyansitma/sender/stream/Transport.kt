@@ -11,7 +11,8 @@ import android.util.Log
  */
 object Transport {
   const val NAME = "Debug: şifresiz TCP veya IP#parmakizi ile TLS 1.3"
-  const val AVAILABLE = true
+  /** Elle adres yazma ve istatistikler arayuzde yalnizca debug derlemesinde gorunur. */
+  const val DEBUG_TOOLS = true
 
   /** Alicidaki debug Transport ile ayni olmali. */
   private const val PLAIN_PORT = 47800

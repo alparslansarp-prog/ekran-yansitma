@@ -8,9 +8,10 @@ import android.content.Context
  */
 object Transport {
   const val NAME = "TLS 1.3 (şifreli, parmak izi doğrulamalı)"
-  const val AVAILABLE = true
+  /** Elle adres yazma ve istatistikler arayuzde yalnizca debug derlemesinde gorunur. */
+  const val DEBUG_TOOLS = false
 
-  /** @param target "192.168.1.20#<parmak izi>"; kesif ve eslesme gelene dek (FAZ 4 adim 3–4) elle girilir. */
+  /** @param target "192.168.1.20#<parmak izi>"; parmak izi eslesme kaydindan gelir. */
   fun createSender(context: Context, target: String, listener: StreamSender.Listener): StreamSender? {
     val trimmed = target.trim()
     if (trimmed.isEmpty()) return null

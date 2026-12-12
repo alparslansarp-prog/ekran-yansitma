@@ -139,7 +139,7 @@ class StreamClientTest {
     val (control, _) = acceptControl()
     ControlCodec.write(ControlMessage.HelloAck(Protocol.VERSION, paired = false), control.getOutputStream())
     val failed = listener.await { it is StreamSender.State.Failed } as StreamSender.State.Failed
-    assertEquals("Alıcı bu cihazla eşleşmemiş", failed.reason)
+    assertEquals("Alıcı bu cihazla eşleşmemiş", failed.detail)
     receiver.soTimeout = 3_000 // yeniden deneme araligi 2 sn
     assertTrue(runCatching { receiver.accept().also { sockets += it } }.exceptionOrNull() is SocketTimeoutException)
   }
@@ -150,7 +150,7 @@ class StreamClientTest {
     val (control, _) = acceptControl()
     ControlCodec.write(ControlMessage.Error("version", "Desteklenmeyen protokol surumu"), control.getOutputStream())
     val failed = listener.await { it is StreamSender.State.Failed } as StreamSender.State.Failed
-    assertEquals("Alıcı farklı bir protokol sürümü kullanıyor", failed.reason)
+    assertEquals("Alıcı farklı bir protokol sürümü kullanıyor", failed.detail)
   }
 
   @Test
@@ -206,6 +206,63 @@ class StreamClientTest {
   }
 
   @Test
+  fun `tam baglanirken kapatilirsa oturum acilmaz`() {
+    val connecting = java.util.concurrent.CountDownLatch(1)
+    val release = java.util.concurrent.CountDownLatch(1)
+    // TLS el sikismasi surerken "Durdur": soket hazir oldugunda istemci coktan kapatilmis olur
+    val slow = object : StreamClient.Connector {
+      override val label = "yavas"
+
+      override fun connect(host: String, port: Int, network: LocalNetwork): Socket {
+        val s = StreamClient.tcpSocket(host, port, network)
+        connecting.countDown()
+        while (true) {
+          try {
+            release.await()
+            return s
+          } catch (e: InterruptedException) {
+            // gercek TLS el sikismasi da kesilmeyi gormez
+          }
+        }
+      }
+    }
+    val states = States()
+    val c = StreamClient("127.0.0.1", receiver.localPort, "test-cihaz", slow, states)
+    c.start(start)
+    assertTrue(connecting.await(5, TimeUnit.SECONDS))
+    c.close()
+    release.countDown()
+    val (s, input) = accept()
+    assertEquals("kapatildiktan sonra hicbir sey gonderilmemeli", -1, input.read())
+    s.close()
+    receiver.soTimeout = 2_500
+    assertTrue("yeniden baglanmamali", runCatching { receiver.accept() }.exceptionOrNull() is SocketTimeoutException)
+    assertEquals(listOf<StreamSender.State>(StreamSender.State.Connecting), states.states.toList())
+  }
+
+  @Test
+  fun `eslesme silinmisse hata kalicidir`() {
+    client.start(start)
+    val (control, _) = acceptControl()
+    ControlCodec.write(ControlMessage.HelloAck(Protocol.VERSION, paired = false), control.getOutputStream())
+    val failed = listener.await { it is StreamSender.State.Failed } as StreamSender.State.Failed
+    assertEquals(LinkProblem.NOT_PAIRED, failed.problem)
+    assertEquals(false, failed.retrying)
+  }
+
+  @Test
+  fun `uygulama kapali, oturum koptu ve yeniden deneme ayirt edilir`() {
+    client.start(start)
+    val (control, media, _) = openSession("ilk")
+    listener.await { it == StreamSender.State.Connected }
+    receiver.close() // TV uygulamasi kapandi: artik kimse dinlemiyor
+    media.close()
+    control.close()
+    assertEquals(LinkProblem.LOST, (listener.await { it is StreamSender.State.Failed } as StreamSender.State.Failed).problem)
+    assertEquals(LinkProblem.TV_APP_CLOSED, (listener.await { it is StreamSender.State.Failed } as StreamSender.State.Failed).problem)
+  }
+
+  @Test
   fun `alici sessiz kalirsa kopma algilanir ve yeniden baglanir`() {
     client.start(start)
     openSession("ilk")
@@ -215,7 +272,7 @@ class StreamClientTest {
     val failed = listener.await(timeoutMs = 8_000) { it is StreamSender.State.Failed } as StreamSender.State.Failed
     val waitedMs = (System.nanoTime() - failedAt) / 1_000_000
     assertTrue("4 sn civarinda algilanmali, $waitedMs ms surdu", waitedMs in 3_000..6_000)
-    assertTrue(failed.reason.orEmpty(), failed.reason.orEmpty().contains("yanıt yok"))
+    assertTrue(failed.detail.orEmpty(), failed.detail.orEmpty().contains("yanıt yok"))
     openSession("ikinci")
     listener.await { it == StreamSender.State.Connected }
   }
@@ -228,7 +285,7 @@ class StreamClientTest {
 
     override fun bind(socket: Socket) {
       binds.incrementAndGet()
-      if (!up) throw java.io.IOException("Wi-Fi bağlı değil")
+      if (!up) throw NoLocalNetworkException()
     }
 
     override fun awaitChange(timeoutMs: Long) {
@@ -247,7 +304,7 @@ class StreamClientTest {
     try {
       c.start(start)
       val failed = states.await { it is StreamSender.State.Failed } as StreamSender.State.Failed
-      assertEquals("Wi-Fi bağlı değil", failed.reason)
+      assertEquals(LinkProblem.NO_WIFI, failed.problem)
       // Ag yokken aliciya hic baglanti gelmez
       receiver.soTimeout = 300
       assertTrue(runCatching { receiver.accept() }.exceptionOrNull() is SocketTimeoutException)

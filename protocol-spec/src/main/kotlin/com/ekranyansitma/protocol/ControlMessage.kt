@@ -36,6 +36,12 @@ sealed interface ControlMessage {
      * `false`: baska cihaz yansitiyorsa alici `replaced` ile reddeder (bolum 4, v1.0.7).
      */
     val takeover: Boolean = false,
+    /**
+     * Yalnizca kontrol baglantisinda: gonderici yansitmak icin degil ESLESMEK icin geldi (v1.0.8). Alici bu
+     * cihazi tanisa bile `hello_ack(paired=false)` doner ve `pair_request` bekler. Telefonda TV unutulmus
+     * (kayit silinmis) ama TV'de duruyorsa yeniden PIN eslesmesi ancak boyle yapilabilir.
+     */
+    val pairing: Boolean = false,
   ) : ControlMessage
 
   @Serializable

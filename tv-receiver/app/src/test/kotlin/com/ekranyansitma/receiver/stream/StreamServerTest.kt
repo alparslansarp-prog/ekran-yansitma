@@ -183,6 +183,14 @@ class StreamServerTest {
   }
 
   @Test
+  fun `eslesmek icin gelen taninan gonderici oturum acamaz`() {
+    val (s, input) = connect(startServer(authorized = true))
+    ControlCodec.write(hello(ControlMessage.Role.CONTROL).copy(pairing = true), s.getOutputStream())
+    assertEquals(ControlMessage.HelloAck(Protocol.VERSION, paired = false), ControlCodec.read(input))
+    assertNull(ControlCodec.read(input)) // sifresiz test baglantisinda eslesme de baslamaz: kapatilir
+  }
+
+  @Test
   fun `sifresiz baglantida PIN eslesmesi hic baslamaz`() {
     // Sifresiz (debug) baglantida parmak izi yok: eslesme kaydedilecek bir kimlik olmadan PIN istenmemeli
     val called = CountDownLatch(1)

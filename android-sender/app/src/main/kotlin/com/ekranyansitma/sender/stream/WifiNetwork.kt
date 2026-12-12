@@ -6,7 +6,6 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.util.Log
-import java.io.IOException
 import java.net.Socket
 
 /**
@@ -48,7 +47,7 @@ class WifiNetwork(context: Context) : LocalNetwork {
   }
 
   override fun bind(socket: Socket) {
-    val network = synchronized(lock) { available.lastOrNull() } ?: throw IOException("Wi-Fi bağlı değil")
+    val network = synchronized(lock) { available.lastOrNull() } ?: throw NoLocalNetworkException()
     network.bindSocket(socket)
   }
 

@@ -49,21 +49,13 @@ class ReceiverListTest {
   }
 
   @Test
-  fun `secilen TV adresi doldurur, yazili parmak izi korunur`() {
-    val tv = found("Salon TV (aaaa)", "Salon TV", host = "192.168.16.130")
-    val fp = "ab".repeat(32)
-    assertEquals("192.168.16.130:47801#$fp", ReceiverList.targetFor(tv, "10.0.0.5#$fp"))
-    assertEquals("192.168.16.130:47801#", ReceiverList.targetFor(tv, ""))
-  }
-
-  @Test
   fun `kayitli TV secilince parmak izi kayittan gelir`() {
     val tv = found("Salon TV (aaaa)", "Salon TV", host = "192.168.16.130")
     val other = found("Yatak TV (bbbb)", "Yatak TV")
     val fp = "cd".repeat(32)
     val records = PairingRecords().pair("Salon TV", fp, 1, id = tv.info.id)
-    assertEquals("192.168.16.130:47801#$fp", ReceiverList.targetFor(tv, "10.0.0.5#" + "ab".repeat(32), records))
-    assertEquals("192.168.1.20:47801#", ReceiverList.targetFor(other, "", records))
+    assertEquals("192.168.16.130:47801#$fp", ReceiverList.targetFor(tv, records))
+    assertEquals("192.168.1.20:47801#", ReceiverList.targetFor(other, records))
     assertTrue(ReceiverList.isKnown(tv, records))
     assertFalse(ReceiverList.isKnown(other, records))
   }

@@ -45,7 +45,12 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
     `minSdk`'yi düşürüp düşürmemek ürün kararıdır (proje sahibine sorulur).
   - Donanım H.264 kod çözücüsü, düşük gecikme modu (`KEY_LOW_LATENCY`) desteği ve Wi-Fi bandı (yalnız 2,4 GHz olabilir).
 
+## Proje sahibinin kararını bekleyen
+- [ ] **TV'ye uzun süre ulaşılamazsa yansıtma kendiliğinden dursun mu?** Şu an kullanıcı durdurana dek yakalama sürüyor (adım 9 raporu).
+- [ ] **Paylaşım penceresi doğrudan tüm ekranı sorsun mu?** Şu an Android'in varsayılanı "Tek bir uygulamayı paylaş" (adım 9 raporu).
+
 ## Bilinen ve ertelenen konular
+- [ ] **TV'de eşleşmiş telefonları silme arayüzü → FAZ 5.** Telefon tarafı hazır: silinince yeniden eşleşme öneriyor.
 - [ ] **Modem 2,4 GHz ↔ 5 GHz istemcileri arasında trafik geçirmiyor (12 Aralık 2026, ofis ağı).**
   Aynı ağ adına bağlı iki cihazdan biri 2,4 GHz'te, diğeri 5 GHz'teyken birbirlerine ulaşamıyorlar:
   ARP cevapsız, "No route to host". mDNS yayını (çoklu yayın) yine de geçiyor, yani telefon TV'yi listede
@@ -58,15 +63,6 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
   (docs/test-sonuclari/2026-12-12-film-gecikmesi-ve-tdls.md).
 - [ ] **Evde bir kez görülen ~40 sn'lik ping/ARP kaybı** (telefon, Wi-Fi'ye döndükten sonra; yansıtma ~5 sn kesildi ve
   kendiliğinden döndü). Nedeni bilinmiyor, yeniden görülürse incelenecek (adım 7 raporu).
-- [ ] **Adım 9: yeniden bağlanma uzun sürerse kullanıcıya ne yapacağını söyleyen mesaj** (proje sahibinin
-  12 Aralık 2026 talimatı). Yeniden bağlanma belirli bir süre içinde (ör. 15 sn) olmazsa telefonda:
-  "TV'ye ulaşılamıyor. Telefon ve TV aynı Wi-Fi ağında mı? Sorun sürerse TV'nin Wi-Fi'ını kapatıp açın."
-  Neden: yukarıdaki modem davranışı kullanıcı modemlerinde de çıkabilir. Mesaj, 2,4/5 GHz bandı farkını da
-  kapsamalı. Süre ve metin adım 9'da kararlaştırılır.
-- [ ] **Adım 9: TV eşleşmeyi silmişse telefon yeniden PIN akışı önermeli.** Şu an telefonda kayıt durduğu
-  için TV "kayıtlı" görünüyor; bağlantı "Alıcı bu cihazla eşleşmemiş" hatasıyla bitiyor. Öneri: bu hatada
-  kaydı "eşleşme gerekli" diye işaretleyip PIN penceresini açmak. Eşleşmeyi silme arayüzü de adım 9
-  (telefon) ve FAZ 5'te (TV) yapılacak (docs/test-sonuclari/2026-12-12-faz4-adim5-pin-eslesmesi.md).
 - [ ] **LANSMAN ÖNCESİ ŞART — eşleşme bağlantısını doğrulanmış https App Link'e taşı** (proje sahibinin
   12 Aralık 2026 kararı). Şu an TV'deki QR `ekranyansit://pair?...` taşıyor. Bu özel şemayı başka bir uygulama
   da kaydedebilir ve bağlantıyı (tek kullanımlık anahtarla birlikte) o uygulama alabilir. Yapılacaklar:
@@ -80,8 +76,6 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
   2026 kararı: bu yapılmadan mağazaya çıkılmaz). Şu an PIN başına 3 deneme var, sonra yeni PIN.
   Arka arkaya yenilenen PIN'lerle uzun süreli deneme yine de mümkün. Öneri: yenilemeden sonra artan bekleme
   süresi (ör. 30 sn, 1 dk, 5 dk) ve TV'de "çok fazla yanlış deneme" uyarısı.
-- [ ] **Adım 9: eşleşmemiş cihaz mesajı tutarsız.** Telefon logu "kalıcı hata" diyor, ekran ise "2 sn sonra
-  yeniden denenecek" gösteriyor; yakalama da gereksiz yere sürüyor (12 Aralık 2026, adım 4 cihaz testi).
 - [ ] **FAZ 8 (UDP değerlendirmesi) için ipucu.** Akıştaki takılmaların çoğu 200–230 ms; bu, TCP'nin
   en düşük yeniden gönderme bekleyişine (200 ms) denk. Takılmalar seyrek paket kaybından geliyorsa UDP
   yardım edebilir (kanıtlanmadı). Proje sahibinin kararı: UDP FAZ 8'de kalıyor.

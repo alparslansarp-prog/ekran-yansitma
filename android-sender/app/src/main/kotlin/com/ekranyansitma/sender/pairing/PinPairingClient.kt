@@ -38,7 +38,7 @@ class PinPairingClient(
       val receiverFingerprint = Tls.peerFingerprint(socket)
       val input = BufferedInputStream(socket.getInputStream())
       val out = BufferedOutputStream(socket.getOutputStream())
-      ControlCodec.write(ControlMessage.Hello(Protocol.VERSION, ControlMessage.Role.CONTROL, deviceName), out)
+      ControlCodec.write(ControlMessage.Hello(Protocol.VERSION, ControlMessage.Role.CONTROL, deviceName, pairing = true), out)
       when (val reply = ControlCodec.read(input)) {
         is ControlMessage.HelloAck -> {
           if (reply.v != Protocol.VERSION) throw ProtocolException("Alıcı farklı bir protokol sürümü kullanıyor (${reply.v})")

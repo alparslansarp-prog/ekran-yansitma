@@ -167,7 +167,7 @@ class StreamServer(
     Log.i(TAG, "${hello.role} baglantisi: $peer (${hello.deviceName})")
     when (hello.role) {
       ControlMessage.Role.MEDIA -> mediaSession(socket, input, peer, hello, fingerprint)
-      ControlMessage.Role.CONTROL -> controlSession(socket, input, fingerprint, hello.deviceName, hello.takeover)
+      ControlMessage.Role.CONTROL -> controlSession(socket, input, fingerprint, hello)
     }
   }
 
@@ -209,9 +209,12 @@ class StreamServer(
     }
   }
 
-  private fun controlSession(socket: Socket, input: InputStream, fingerprint: String?, deviceName: String, takeover: Boolean) {
+  private fun controlSession(socket: Socket, input: InputStream, fingerprint: String?, hello: ControlMessage.Hello) {
+    val deviceName = hello.deviceName
+    val takeover = hello.takeover
     val out = BufferedOutputStream(socket.getOutputStream())
-    val paired = isAuthorized(fingerprint)
+    // Eslesmek icin gelen cihaz taninsa bile oturum acamaz; yalnizca (yeniden) eslesebilir (v1.0.8)
+    val paired = !hello.pairing && isAuthorized(fingerprint)
     try {
       writeControl(out, ControlMessage.HelloAck(Protocol.VERSION, paired))
     } catch (e: IOException) {
@@ -219,7 +222,8 @@ class StreamServer(
       return
     }
     if (!paired) {
-      Log.w(TAG, "Eslesmemis gonderici reddedildi: ${fingerprint ?: "(sifresiz)"}")
+      if (hello.pairing) Log.i(TAG, "Eslesme baglantisi: $deviceName")
+      else Log.w(TAG, "Eslesmemis gonderici reddedildi: ${fingerprint ?: "(sifresiz)"}")
       val handler = pairing
       if (handler != null && fingerprint != null) offerPairing(socket, input, out, handler, fingerprint, deviceName)
       socket.close()

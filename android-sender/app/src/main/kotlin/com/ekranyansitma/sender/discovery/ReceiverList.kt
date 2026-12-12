@@ -33,13 +33,12 @@ object ReceiverList {
     list.filterNot { it.serviceName == serviceName }
 
   /**
-   * Listeden secilen alicinin hedef metni: "IP:port#<parmak izi>". Parmak izi kesifte YOK (guven kesiften
-   * gelmez): TV eslesmisse (ayni cihaz kimligi) kayittaki parmak izi, degilse alanda yazili olan kullanilir
-   * (eslesmemis TV'ye dokununca once PIN eslesmesi yapilir; elle yazma yalnizca yedek).
+   * Eslesmis bir TV'nin hedef metni: "IP:port#<parmak izi>". Adres kesiften, parmak izi YALNIZCA eslesme
+   * kaydindan gelir (guven kesiften gelmez); kayit yoksa parmak izi bos kalir ve baglanti kurulamaz.
    */
-  fun targetFor(receiver: FoundReceiver, currentTarget: String, records: PairingRecords = PairingRecords()): String {
+  fun targetFor(receiver: FoundReceiver, records: PairingRecords): String {
     val known = records.devices.lastOrNull { it.id == receiver.info.id }?.fingerprint
-    return "${receiver.host}:${receiver.port}#" + (known ?: currentTarget.substringAfter('#', "").trim())
+    return "${receiver.host}:${receiver.port}#" + known.orEmpty()
   }
 
   /** Listede kayitli (daha once dogrulanmis) TV mi; arayuzde isaretlemek icin. */

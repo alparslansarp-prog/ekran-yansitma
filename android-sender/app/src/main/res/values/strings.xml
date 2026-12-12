@@ -1,23 +1,13 @@
 <resources>
-    <string name="app_name">Ekran Yansitma</string>
 
-    <string name="capture_start">Yakalamayı başlat</string>
     <string name="capture_stop">Durdur</string>
     <string name="capture_reconnect">Yeniden bağlan</string>
     <string name="capture_state_replaced">Yansıtma %1$s tarafından devralındı.</string>
-    <string name="capture_channel_name">Ekran yakalama</string>
-    <string name="capture_notification_title">Ekran yakalanıyor</string>
-    <string name="capture_state_idle">Hazır.</string>
     <string name="transport_name">Bağlantı yöntemi: %1$s</string>
     <string name="mode_title">Oynatma modu</string>
     <string name="mode_film">Film: ses ve görüntü senkron (görüntü biraz gecikir)</string>
     <string name="mode_low_latency">Oyun / sunum: en düşük görüntü gecikmesi (ses geride kalabilir)</string>
     <string name="receivers_title">Ağdaki TV\'ler</string>
-    <string name="receivers_searching">Aranıyor… (TV\'de uygulama açık olmalı)</string>
-    <string name="receivers_failed">Arama başlatılamadı (hata %1$d); adresi elle yazın</string>
-    <string name="receivers_item">%1$s  •  %2$s</string>
-    <string name="receivers_item_known">%1$s  •  %2$s  (kayıtlı)</string>
-    <string name="receivers_item_new">%1$s  •  %2$s  (eşleşmek için dokunun)</string>
     <string name="pin_title">%1$s ile eşleş</string>
     <string name="pin_connecting">TV\'ye bağlanılıyor…</string>
     <string name="pin_instruction">TV ekranında görünen 6 haneli PIN\'i girin.</string>
@@ -26,7 +16,6 @@
     <string name="pin_renewed">3 kez yanlış girildi. TV\'de yeni bir PIN gösteriliyor.</string>
     <string name="pin_timed_out">Süre doldu. TV\'deki PIN\'i yeniden girin.</string>
     <string name="pin_checking">PIN kontrol ediliyor…</string>
-    <string name="pin_paired">Eşleşti. Artık yansıtmayı başlatabilirsiniz.</string>
     <string name="pin_error_network">TV\'ye bağlanılamadı (%1$s). TV ile telefonun aynı Wi-Fi\'de olduğundan emin olun.</string>
     <string name="pin_error_busy">TV\'de şu an başka bir cihaz eşleşiyor. Biraz sonra yeniden deneyin.</string>
     <string name="pin_error_already_paired">TV bu cihazı zaten tanıyor ama telefonda kaydı yok. TV\'de eşleşmeyi silip yeniden deneyin.</string>
@@ -49,15 +38,63 @@
     <string name="qr_error_unreadable">QR kodu okunamadı. TV ve telefondaki uygulamaların güncel olduğundan emin olun.</string>
     <string name="qr_error_expired">QR kodunun süresi dolmuş veya kullanılmış. TV ekranındaki güncel QR kodunu tarayın.</string>
     <string name="qr_error_wrong_tv">Bu adresteki cihaz QR kodundaki TV değil; eşleşme yapılmadı. TV ekranındaki güncel QR kodunu tarayın.</string>
-    <string name="receivers_incompatible">%1$s (farklı sürüm: uygulamaları güncelleyin)</string>
-    <string name="target_label">Alıcı adresi (IP)</string>
-    <string name="link_connecting">Alıcıya bağlanılıyor…</string>
-    <string name="link_connected">Alıcıya bağlı, görüntü gönderiliyor</string>
-    <string name="link_failed">Bağlantı yok: %1$s (yeniden deneniyor)</string>
-    <string name="capture_state_failed">Hata: %1$s</string>
-    <string name="capture_state_running">Kodlayıcı: %1$s\nBoyut: %2$d×%3$d, hedef %4$d fps, %5$.1f Mbit/sn</string>
-    <string name="audio_on">Ses: %1$s, Opus 48 kHz stereo</string>
-    <string name="audio_off_permission">Ses: kapalı (ses izni verilmedi)</string>
-    <string name="audio_off_error">Ses: başlatılamadı (%1$s)</string>
     <string name="capture_stats">Kare: %1$d (anahtar: %2$d, yapılandırma: %3$d)\nOrtalama: %4$.1f fps, %5$.2f Mbit/sn</string>
+
+    <!-- Ana ekran -->
+    <string name="app_name">Ekran Yansıtma</string>
+    <string name="connect">Bağlan</string>
+    <string name="receiver_unknown">TV</string>
+    <string name="receivers_searching">TV aranıyor…</string>
+    <string name="receivers_none">TV bulunamadı. TV\'de Ekran Yansıtma uygulaması açık mı? Telefon ve TV aynı Wi-Fi ağında mı? Liste boş kalırsa TV ekranındaki QR kodunu tarayabilirsiniz.</string>
+    <string name="receivers_failed">TV araması başlatılamadı (hata %1$d). TV ekranındaki QR kodunu tarayarak eşleşebilirsiniz.</string>
+    <string name="receivers_item_known">Eşleşmiş</string>
+    <string name="receivers_item_new">Yeni TV</string>
+    <string name="receivers_item_hidden">Eşleşmiş, şu an ağda görünmüyor</string>
+    <string name="receivers_incompatible">Sürümü farklı: iki uygulamayı da güncelleyin</string>
+    <string name="pin_paired">Eşleşti. Yansıtmak için listede Bağlan\'a basın.</string>
+    <string name="limits_text">Film ve dizi uygulamalarının korumalı videoları ile bazı banka ekranları TV\'de siyah görünür. Bazı uygulamalar sesini paylaşmaz; o uygulamaların sesi TV\'ye gitmez.</string>
+
+    <!-- Yansitma durumu -->
+    <string name="capture_channel_name">Ekran yansıtma</string>
+    <string name="capture_notification_title">Yansıtma açık: %1$s</string>
+    <string name="link_connecting">TV\'ye bağlanılıyor…</string>
+    <string name="link_connected">Ekranınız TV\'ye yansıtılıyor.</string>
+    <string name="link_no_wifi">Telefon Wi-Fi\'ye bağlı değil. Wi-Fi\'yi açın; yansıtma kendiliğinden devam eder.</string>
+    <string name="link_tv_app_closed">TV\'deki Ekran Yansıtma uygulaması kapalı. TV\'de uygulamayı açın; yansıtma kendiliğinden devam eder.</string>
+    <string name="link_lost">Bağlantı koptu, yeniden bağlanılıyor…</string>
+    <string name="link_unreachable">TV\'ye ulaşılamıyor, yeniden deneniyor…</string>
+    <string name="link_wrong_tv">Bu adresteki cihaz eşleştiğiniz TV değil; güvenlik için bağlanılmadı. Yansıtmayı durdurup TV\'yi listeden yeniden seçin.</string>
+    <string name="link_advice">• TV açık mı ve Ekran Yansıtma uygulaması TV ekranında mı?\n• Telefon ve TV aynı Wi-Fi ağında mı? Modemin 2,4 GHz ve 5 GHz için ayrı ağı varsa ikisini de aynısına bağlayın.\n• Sorun sürerse TV\'nin Wi-Fi\'ını kapatıp açın.</string>
+    <string name="audio_on">Ses: gönderiliyor</string>
+    <string name="audio_off_permission">Ses: kapalı. Ses izni verilmedi; yalnızca görüntü gidiyor. İzni telefonun uygulama ayarlarından verebilirsiniz.</string>
+    <string name="audio_off_error">Ses: açılamadı; yalnızca görüntü gidiyor. Yansıtmayı durdurup yeniden bağlanın.</string>
+
+    <!-- Kullanici istemeden durma -->
+    <string name="stopped_title">Yansıtma durdu</string>
+    <string name="stopped_notification_title">Yansıtma durdu</string>
+    <string name="stopped_screen_locked">Ekran kilitlendiği için Android yansıtmayı durdurdu. Sürdürmek için yeniden bağlanın. Uzun süre izleyecekseniz telefonun ekran kapanma süresini uzatın.</string>
+    <string name="stopped_system">Ekran paylaşımı telefondan durduruldu (durum çubuğundan veya başka bir ekran kaydı başladığı için).</string>
+    <string name="stopped_not_paired">%1$s bu telefonu artık tanımıyor; eşleşme TV\'den silinmiş. Yeniden eşleşin.</string>
+    <string name="stopped_version">TV\'deki uygulamanın sürümü farklı. İki uygulamayı da güncelleyin.</string>
+    <string name="stopped_error">Yansıtma sürdürülemedi (%1$s).</string>
+    <string name="error_unknown">bilinmeyen hata</string>
+    <string name="repair">Yeniden eşleş</string>
+
+    <!-- Ayarlar -->
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_back">Geri</string>
+    <string name="settings_save">Kaydet</string>
+    <string name="settings_name_title">Görünen ad</string>
+    <string name="settings_name_text">Bağlandığınızda TV ekranında ve yansıtmayı devraldığınız cihazda bu ad görünür. Boş bırakırsanız telefonun adı kullanılır. Değişiklik bir sonraki bağlantıda geçerli olur.</string>
+    <string name="settings_name_label">Ad</string>
+    <string name="settings_paired_title">Eşleşmiş TV\'ler</string>
+    <string name="settings_paired_none">Henüz eşleşmiş TV yok.</string>
+    <string name="settings_paired_date">Eşleşme: %1$s</string>
+    <string name="settings_forget">Unut</string>
+    <string name="settings_forget_title">%1$s unutulsun mu?</string>
+    <string name="settings_forget_text">Bu TV\'ye yeniden bağlanmak için PIN veya QR ile yeniden eşleşmeniz gerekir.</string>
+
+    <!-- Yalnizca debug derlemesinde gorunur -->
+    <string name="target_label">Alıcı adresi</string>
+    <string name="debug_start">Adrese bağlan</string>
 </resources>

@@ -106,7 +106,9 @@ class StreamClientTlsTest {
         s.close()
       }
     }
-    assertEquals(null, awaitState(3_000) { it == StreamSender.State.Connected })
+    val rejected = awaitState(3_000) { it is StreamSender.State.Failed && it.problem == LinkProblem.WRONG_TV }
+    assertTrue("baska sertifika WRONG_TV olarak bildirilmeli", rejected != null)
+    assertEquals(null, awaitState(2_000) { it == StreamSender.State.Connected })
     intruder.close()
     acceptor.join(3_000)
     assertTrue("en az iki deneme reddedilmeli: ${attempts.get()}", attempts.get() >= 2)

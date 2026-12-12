@@ -1,5 +1,6 @@
 package com.ekranyansitma.sender.capture
 
+import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -17,6 +18,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
 import android.util.Log
 import android.view.Display
 import android.view.WindowManager
@@ -31,6 +33,8 @@ import com.ekranyansitma.protocol.pairing.PairingRecords
 import com.ekranyansitma.sender.MainActivity
 import com.ekranyansitma.sender.R
 import com.ekranyansitma.sender.pairing.PairingStore
+import com.ekranyansitma.sender.stream.LinkProblem
+import com.ekranyansitma.sender.stream.LinkStatus
 import com.ekranyansitma.sender.stream.StreamSender
 import com.ekranyansitma.sender.stream.Transport
 import kotlinx.coroutines.CoroutineScope
@@ -83,21 +87,31 @@ class ScreenCaptureService : Service() {
   private val encodeLatency = LatencyStats()
   private var statsTicks = 0
 
-  private val senderListener = object : StreamSender.Listener {
-    override fun onStateChanged(state: StreamSender.State) {
-      CaptureSession.updateLink(state)
-      if (state is StreamSender.State.Connected) recordVerifiedConnection()
-      if (state is StreamSender.State.Replaced) mainHandler.post { onReplaced(state.by) }
+  /** Baglanti uzun suredir kurulamadi: arayuz ve bildirim ne yapilacagini anlatir. */
+  private val showAdvice = Runnable {
+    adviceScheduled = false
+    CaptureSession.link.value?.takeIf { !it.connected }?.let { setLink(it.copy(advice = true)) }
+  }
+  private var adviceScheduled = false
+  private var shownNotification: String? = null
+
+  /** Tek yakalamanin geri cagrilari; durduktan sonra gec gelen olaylar yeni duruma karismasin. */
+  private inner class SenderListener : StreamSender.Listener {
+    /** Olusturulunca atanir; [sender] baskaysa veya `null` ise olay bayattir. */
+    var owner: StreamSender? = null
+
+    private fun onMain(block: () -> Unit) {
+      mainHandler.post { if (sender != null && sender === owner) block() }
     }
 
-    override fun onKeyframeNeeded() {
-      mainHandler.post { forceKeyframe() }
-    }
+    override fun onStateChanged(state: StreamSender.State) = onMain { onLinkState(state) }
+
+    override fun onKeyframeNeeded() = onMain { forceKeyframe() }
 
     override fun onVideoBitrateScale(scale: Float) {
-      mainHandler.post {
+      onMain {
         bitrateScale = scale
-        val enc = encoder ?: return@post
+        val enc = encoder ?: return@onMain
         enc.setBitrate((enc.config.bitrate * scale).toInt())
       }
     }
@@ -126,14 +140,19 @@ class ScreenCaptureService : Service() {
         if (data == null) {
           fail("Ekran yakalama izni verisi eksik")
         } else {
+          getSystemService(NotificationManager::class.java).cancel(STOPPED_NOTIFICATION_ID)
+          receiverName = intent.getStringExtra(EXTRA_RECEIVER_NAME)
           startInForeground()
           target = intent.getStringExtra(EXTRA_TARGET).orEmpty()
-          receiverName = intent.getStringExtra(EXTRA_RECEIVER_NAME)
           receiverId = intent.getStringExtra(EXTRA_RECEIVER_ID)
           startCapture(resultCode, data, target)
         }
       }
-      ACTION_STOP -> stopSelf()
+      ACTION_STOP -> {
+        Log.i(TAG, "Kullanici durdurdu")
+        // onDestroy beklenmez: yakalama ve gonderim bu satirda biter
+        finish(CaptureState.Idle)
+      }
     }
     return START_NOT_STICKY
   }
@@ -153,6 +172,47 @@ class ScreenCaptureService : Service() {
     }
   }
 
+  private fun onLinkState(state: StreamSender.State) {
+    when {
+      state is StreamSender.State.Replaced -> return onReplaced(state.by)
+      state is StreamSender.State.Failed && !state.retrying -> return stopWith(
+        when (state.problem) {
+          LinkProblem.NOT_PAIRED -> StopReason.NOT_PAIRED
+          LinkProblem.VERSION -> StopReason.VERSION
+          else -> StopReason.ERROR
+        },
+        state.detail,
+      )
+      state is StreamSender.State.Connected -> recordVerifiedConnection()
+    }
+    val link = (CaptureSession.link.value ?: LinkStatus()).next(state)
+    if (link.connected) {
+      mainHandler.removeCallbacks(showAdvice)
+      adviceScheduled = false
+    } else if (!link.advice && !adviceScheduled) {
+      adviceScheduled = true
+      mainHandler.postDelayed(showAdvice, ADVICE_AFTER_MS)
+    }
+    setLink(link)
+  }
+
+  private fun setLink(link: LinkStatus) {
+    CaptureSession.updateLink(link)
+    updateNotification()
+  }
+
+  /**
+   * TV (parmak izi TLS'te dogrulandi) bu telefonu tanimadigini soyledi: kayit artik gecersiz. Silinir ki liste
+   * "Baglan" yerine "Esles" gostersin.
+   */
+  private fun forgetReceiver() {
+    val fingerprint = target.substringAfter('#', "").trim().lowercase()
+    ioScope.launch {
+      runCatching { PairingStore.get(applicationContext).unpair(fingerprint) }
+        .onFailure { Log.w(TAG, "Eslesme kaydi silinemedi", it) }
+    }
+  }
+
   override fun onDestroy() {
     stopCapture()
     if (CaptureSession.state.value is CaptureState.Running) CaptureSession.update(CaptureState.Idle)
@@ -169,8 +229,10 @@ class ScreenCaptureService : Service() {
       // Android 14+: sanal ekran olusturmadan once callback kaydi zorunlu
       mp.registerCallback(object : MediaProjection.Callback() {
         override fun onStop() {
-          Log.i(TAG, "Yakalama sistem tarafindan durduruldu")
-          stopSelf()
+          if (projection !== mp) return // kendimiz durdurduk
+          val locked = isScreenLocked()
+          Log.i(TAG, "Yakalama sistem tarafindan durduruldu (ekran kilitli=$locked)")
+          stopWith(if (locked) StopReason.SCREEN_LOCKED else StopReason.SYSTEM)
         }
 
         // Android 14+: yakalanan ekranin (veya tek uygulamanin) boyutu degisti, orn. cihaz dondu
@@ -181,8 +243,11 @@ class ScreenCaptureService : Service() {
       val config = EncoderConfig.forDisplay(width, height)
       CaptureSession.stats.reset()
       // Gonderici kodlayicidan ONCE olusturulur ki ilk SPS/PPS kacmasin
-      val snd = Transport.createSender(this, target, senderListener)
+      val listener = SenderListener()
+      val snd = Transport.createSender(this, target, listener)
+      listener.owner = snd
       sender = snd
+      setLink(LinkStatus())
       snd?.setPlaybackMode(CaptureSession.playbackMode.value)
       CaptureSession.activeSender = snd
       bitrateScale = 1f
@@ -201,14 +266,14 @@ class ScreenCaptureService : Service() {
         null,
         null,
       )
-      CaptureSession.update(CaptureState.Running(config, enc.codecName, audioStatus))
+      CaptureSession.update(CaptureState.Running(config, enc.codecName, audioStatus, receiverLabel()))
       if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
         getSystemService(DisplayManager::class.java).registerDisplayListener(displayListener, mainHandler)
       }
       mainHandler.postDelayed(statsLogger, 1_000)
     } catch (e: Exception) {
       Log.e(TAG, "Yakalama baslatilamadi", e)
-      fail("Yakalama baslatilamadi: ${e.message}")
+      fail(e.message)
     }
   }
 
@@ -222,7 +287,7 @@ class ScreenCaptureService : Service() {
       CaptureSession.stats.record(it)
       snd?.send(it)
     },
-    onError = { e -> mainHandler.post { fail("Kodlayici hatasi: ${e.message}") } },
+    onError = { e -> mainHandler.post { if (encoder != null) fail("Kodlayici hatasi: ${e.message}") } },
   )
 
   /** Boyut bildirimi dondurme animasyonu sirasinda art arda gelebilir; son deger kisa sure beklenip uygulanir. */
@@ -260,7 +325,7 @@ class ScreenCaptureService : Service() {
         "(${(System.nanoTime() - startedNs) / 1_000_000} ms)")
     } catch (e: Exception) {
       Log.e(TAG, "Ekran dondukten sonra kodlayici kurulamadi", e)
-      fail("Ekran dondukten sonra yansitma surdurulemedi: ${e.message}")
+      fail(e.message)
     }
   }
 
@@ -268,24 +333,31 @@ class ScreenCaptureService : Service() {
    * Ses istege bagli: izin yoksa veya cihaz desteklemiyorsa yalnizca goruntu gonderilir.
    * @return arayuzde gosterilecek durum
    */
-  private fun startAudio(mp: MediaProjection, snd: StreamSender?): String {
+  private fun startAudio(mp: MediaProjection, snd: StreamSender?): AudioStatus {
     if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
       Log.i(TAG, "Ses kapali: RECORD_AUDIO izni yok")
-      return getString(R.string.audio_off_permission)
+      return AudioStatus.NO_PERMISSION
     }
     return try {
       val capture = AudioCapture(
         mp,
         onFrame = { snd?.send(it) },
-        onError = { e -> mainHandler.post { Log.e(TAG, "Ses hatasi, ses kapatiliyor", e); stopAudio() } },
+        onError = { e -> mainHandler.post { onAudioError(e) } },
       )
       audio = capture
       capture.start()
-      getString(R.string.audio_on, capture.codecName)
+      AudioStatus.ON
     } catch (e: Exception) {
       Log.e(TAG, "Ses baslatilamadi", e)
-      getString(R.string.audio_off_error, e.message.orEmpty())
+      AudioStatus.ERROR
     }
+  }
+
+  /** Ses yansitma surerken bozuldu: goruntu devam eder, arayuz sesin kapandigini gosterir. */
+  private fun onAudioError(e: Exception) {
+    Log.e(TAG, "Ses hatasi, ses kapatiliyor", e)
+    stopAudio()
+    (CaptureSession.state.value as? CaptureState.Running)?.let { CaptureSession.update(it.copy(audio = AudioStatus.ERROR)) }
   }
 
   private fun stopAudio() {
@@ -296,6 +368,8 @@ class ScreenCaptureService : Service() {
   private fun stopCapture() {
     mainHandler.removeCallbacks(statsLogger)
     mainHandler.removeCallbacks(applyResize)
+    mainHandler.removeCallbacks(showAdvice)
+    adviceScheduled = false
     pendingSize = null
     getSystemService(DisplayManager::class.java).unregisterDisplayListener(displayListener)
     stopAudio()
@@ -307,8 +381,10 @@ class ScreenCaptureService : Service() {
     virtualDisplay = null
     encoder?.release()
     encoder = null
-    projection?.stop()
+    // Once alan bosaltilir: onStop geri cagrisi "sistem durdurdu" sanilmasin
+    val mp = projection
     projection = null
+    mp?.stop()
   }
 
   /**
@@ -327,17 +403,38 @@ class ScreenCaptureService : Service() {
   /** Baska cihaz yansitmayi devraldi: yakalama tamamen durur, yeniden baglanma yalnizca kullanicidan. */
   private fun onReplaced(by: String) {
     Log.i(TAG, "Yansitma baska cihaz tarafindan devralindi; yakalama durduruluyor")
+    val name = by.replace(Regex("\\s+"), " ").trim().take(MAX_PEER_NAME_CHARS)
+    notifyStopped(getString(R.string.capture_state_replaced, name))
+    finish(CaptureState.Replaced(name))
+  }
+
+  private fun fail(message: String?) {
+    Log.e(TAG, "Yansitma hatasi: $message")
+    stopWith(StopReason.ERROR, message)
+  }
+
+  /** Kullanici istemeden durma: neden ekranda ve (uygulama arka plandaysa gorulsun diye) bildirimde anlatilir. */
+  private fun stopWith(reason: StopReason, detail: String? = null) {
+    Log.i(TAG, "Yansitma durdu: $reason ${detail.orEmpty()}")
+    val receiver = receiverLabel()
+    if (reason == StopReason.NOT_PAIRED) forgetReceiver()
+    notifyStopped(StatusTexts.stopped(this, reason, receiver, detail))
+    finish(CaptureState.Stopped(reason, receiver, detail))
+  }
+
+  private fun finish(state: CaptureState) {
     stopCapture()
-    CaptureSession.update(CaptureState.Replaced(by.replace(Regex("\\s+"), " ").trim().take(MAX_PEER_NAME_CHARS)))
+    CaptureSession.update(state)
+    ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
     stopSelf()
   }
 
-  private fun fail(message: String) {
-    Log.e(TAG, message)
-    stopCapture()
-    CaptureSession.update(CaptureState.Failed(message))
-    stopSelf()
-  }
+  private fun isScreenLocked(): Boolean =
+    getSystemService(KeyguardManager::class.java).isKeyguardLocked || !getSystemService(PowerManager::class.java).isInteractive
+
+  /** TV'nin adi; elle yazilmis adreste (debug) adres. */
+  private fun receiverLabel(): String =
+    receiverName?.trim()?.ifEmpty { null } ?: target.substringBefore('#').trim().ifEmpty { getString(R.string.receiver_unknown) }
 
   /** Fiziksel ekran boyutu (piksel), mevcut yonelimde. */
   private fun displaySize(): Pair<Int, Int> =
@@ -357,23 +454,52 @@ class ScreenCaptureService : Service() {
     nm.createNotificationChannel(
       NotificationChannel(CHANNEL_ID, getString(R.string.capture_channel_name), NotificationManager.IMPORTANCE_LOW),
     )
-    val openApp = PendingIntent.getActivity(
-      this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
+    ServiceCompat.startForeground(
+      this, NOTIFICATION_ID, captureNotification(getString(R.string.link_connecting)),
+      ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION,
     )
+  }
+
+  private fun openAppIntent() = PendingIntent.getActivity(
+    this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
+  )
+
+  private fun captureNotification(text: String): Notification {
     val stop = PendingIntent.getService(
       this, 1, Intent(this, ScreenCaptureService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE,
     )
-    val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
+    return NotificationCompat.Builder(this, CHANNEL_ID)
       // Gecici sistem simgesi; FAZ 9'da uygulamanin kendi simgesiyle degisecek
       .setSmallIcon(android.R.drawable.presence_video_online)
-      .setContentTitle(getString(R.string.capture_notification_title))
-      .setContentIntent(openApp)
+      .setContentTitle(getString(R.string.capture_notification_title, receiverLabel()))
+      .setContentText(text)
+      .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+      .setContentIntent(openAppIntent())
       .addAction(0, getString(R.string.capture_stop), stop)
       .setOngoing(true)
+      .setOnlyAlertOnce(true)
       .build()
-    ServiceCompat.startForeground(
-      this, NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION,
-    )
+  }
+
+  /** Surekli bildirimi baglanti durumuna gore yeniler (yalnizca metin degisince). */
+  private fun updateNotification() {
+    val link = CaptureSession.link.value ?: return
+    val text = StatusTexts.link(this, link)
+    if (text == shownNotification) return
+    shownNotification = text
+    getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, captureNotification(text))
+  }
+
+  private fun notifyStopped(text: String) {
+    val notification = NotificationCompat.Builder(this, CHANNEL_ID)
+      .setSmallIcon(android.R.drawable.presence_video_online)
+      .setContentTitle(getString(R.string.stopped_notification_title))
+      .setContentText(text)
+      .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+      .setContentIntent(openAppIntent())
+      .setAutoCancel(true)
+      .build()
+    getSystemService(NotificationManager::class.java).notify(STOPPED_NOTIFICATION_ID, notification)
   }
 
   companion object {
@@ -382,6 +508,9 @@ class ScreenCaptureService : Service() {
     private const val RESIZE_DEBOUNCE_MS = 100L
     private const val CHANNEL_ID = "capture"
     private const val NOTIFICATION_ID = 1
+    private const val STOPPED_NOTIFICATION_ID = 2
+    /** Bu kadar sure baglanti kurulamazsa ayrintili yardim metni gosterilir. */
+    private const val ADVICE_AFTER_MS = 15_000L
     private const val ACTION_START = "com.ekranyansitma.sender.capture.START"
     private const val ACTION_STOP = "com.ekranyansitma.sender.capture.STOP"
     private const val MAX_PEER_NAME_CHARS = 40

@@ -1,4 +1,4 @@
-# Ekran Yansıtma Protokolü — v1.0.7
+# Ekran Yansıtma Protokolü — v1.0.8
 
 Durum: **v1.0 YAYIMLANDI** (9 Aralık 2026, proje sahibinin FAZ 3 kapı onayıyla). Bölüm 8'deki 4 açık
 sorunun hepsi karara bağlandı. Bundan sonraki değişiklikler sürüm notuyla yapılır (bölüm 9).
@@ -95,7 +95,7 @@ Akış (kontrol bağlantısının TLS'i içinde; o anda karşı tarafın parmak 
 Eşleşme bağlantısında gönderici alıcının sertifikasını henüz bilmez, TLS'te her sertifikayı kabul eder.
 Güven 4. adımdaki onaydan gelir: iki taraf da TLS'te gördüğü parmak izlerini onaya katar.
 
-0. G→A `hello`, A→G `hello_ack(paired=false)`. Gönderici eşleşmek istiyorsa G→A `pair_request(method=pin)`
+0. G→A `hello(pairing=true)`, A→G `hello_ack(paired=false)` (alıcı bu cihazı zaten tanısa bile; v1.0.8). Gönderici eşleşmek istiyorsa G→A `pair_request(method=pin)`
    gönderir, `proof` yoktur. Alıcı başka bir eşleşme sürüyorsa `pair_result(ok=false, reason=busy)`
    gönderir. Değilse PIN'i ekranda gösterir ve kullanıcının PIN'i yazmasını bekler (en fazla 2 dk).
 1. G→A `pake(round=1)`, A→G `pake(round=1)`: J-PAKE 1. tur.
@@ -342,6 +342,10 @@ kamera ile "ekrandan ekrana" ölçümle doğrulanır.
    eklenir (docs/yapilacaklar.md).
 
 ## 9. Sürüm notları
+
+- **v1.0.8 (12 Aralık 2026):** `hello.pairing` alanı (bölüm 3.3). Telefonda TV unutulmuş ama TV'de kayıt
+  duruyorsa yeniden PIN eşleşmesi yapılabilir. Böyle gelen bağlantı oturum açamaz; güvenlik değişmez, PIN yine
+  gerekir. Alan isteğe bağlı (varsayılan `false`); eski alıcı onu yok sayar, yalnız bu durumda yeniden eşleşilemez.
 
 - **v1.0.7 (12 Aralık 2026):** aynı anda tek gönderici kuralı (bölüm 4):
   - `hello.takeover` alanı ve yeni `replaced(by)` mesajı;

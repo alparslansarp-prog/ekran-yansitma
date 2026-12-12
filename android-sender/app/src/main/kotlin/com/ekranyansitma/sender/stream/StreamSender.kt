@@ -31,7 +31,11 @@ interface StreamSender {
 
     data object Connected : State
 
-    data class Failed(val reason: String?) : State
+    /**
+     * Baglanti yok. [retrying] ise gonderici kendiliginden yeniden dener; degilse hata kalicidir (eslesme
+     * silinmis, surum farkli) ve bir daha denenmez.
+     */
+    data class Failed(val problem: LinkProblem, val detail: String? = null, val retrying: Boolean = true) : State
 
     /**
      * Yansitmayi [by] adli cihaz devraldi (protokol bolum 4, v1.0.7). Kalici: yeniden denenmez; yalnizca
