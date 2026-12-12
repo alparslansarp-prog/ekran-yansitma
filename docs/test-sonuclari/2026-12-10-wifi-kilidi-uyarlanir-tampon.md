@@ -1,7 +1,8 @@
 # Wi-Fi düşük gecikme kilidi ve uyarlanır ses tamponu
 
 Tarih: 10 Aralık 2026 (ölçümler elektrik kesintisiyle yarıda kaldı), 12 Aralık 2026 (düzeltilmiş tampon
-ölçüldü, bölüm 5). Durum: **ölçüm hedefleri tuttu; proje sahibinin kulakla dinleme onayı bekleniyor.**
+ölçüldü, bölüm 5). Durum: **tamam.** Ölçüm hedefleri tuttu. Proje sahibi 12 Aralık 2026'da iki modu
+hareketli içerikle dinleyip onayladı.
 
 - Gönderici: Galaxy A37 5G (SM-A376B, Android 17), release.
 - Alıcı: Grundig Google TV UHD+ (Android 14), release.
@@ -201,6 +202,9 @@ TV'ye daha uygun en-boy oranı. Bu araştırılmadı. Tablet sonucu, telefon son
 **Sınırlama:** Tek gün, tek ağ, sakin ağ koşulu. 10 Aralık'taki gibi kötü ağda (takılma ~22 sn'de bir)
 ölçülmedi. O koşulda pay sık sık büyüyeceği için Film gecikmesi daha uzun süre ~300 ms civarında kalabilir.
 
-## Kalan
-- Kulakla dinleme: proje sahibi iki modda, hareketli içerikle (kaydırma ve oyun veya aksiyon videosu)
-  dinleyip onaylayacak.
+## Kulakla dinleme (12 Aralık 2026, proje sahibi)
+Telefon → TV, release, hareketli içerik, iki mod:
+- **Film:** sorun yok.
+- **Oyun / sunum:** sorun yok. Sesin biraz geride olması bu modda beklenen davranış.
+
+**Onaylandı.**

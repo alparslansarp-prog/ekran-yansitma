@@ -19,13 +19,6 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
   10 dk, Oyun / sunum modunda; sonuç tablosu ölçütlerle karşılaştırmalı.
 
 ## Bilinen ve ertelenen konular
-- [ ] **Hareketli içerikte ses kesintisi (sürüyor).** Neden içerik + ağ takılmaları
-  (docs/test-sonuclari/2026-12-10-ses-kesintisi-ab.md). Ses önceliği ve bit hızı düşürme uygulandı
-  (2026-12-10-ses-oncelik-bit-hizi.md); Film hedefi (≤ 1 kesinti/dk) tutmadı. TV Wi-Fi kilidi takılmaları
-  gidermedi; TV güç tasarrufu neden değil (2026-12-10-wifi-kilidi-uyarlanir-tampon.md). Takılmalar
-  ~22 sn'de bir 200–280 ms. Uyarlanır ses tamponunun ilk sürümü ses atıyordu; düzeltildi ve 12 Aralık
-  2026'da cihazda ölçüldü: yeni sürüm ~0,4 kesinti/dk, yalnız kilit ~4,2/dk (bölüm 5). Kulakla dinleme
-  onayı bekleniyor.
 - [ ] **Modem 2,4 GHz ↔ 5 GHz istemcileri arasında trafik geçirmiyor (12 Aralık 2026, ofis ağı).**
   Aynı ağ adına bağlı iki cihazdan biri 2,4 GHz'te, diğeri 5 GHz'teyken birbirlerine ulaşamıyorlar:
   ARP cevapsız, "No route to host". mDNS yayını (çoklu yayın) yine de geçiyor, yani telefon TV'yi listede
