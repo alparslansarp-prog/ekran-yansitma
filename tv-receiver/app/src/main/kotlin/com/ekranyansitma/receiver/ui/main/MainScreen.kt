@@ -27,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ekranyansitma.protocol.pairing.PinGate
 import com.ekranyansitma.receiver.R
 import com.ekranyansitma.receiver.discovery.DiscoveryAdvertiser
 import com.ekranyansitma.receiver.stream.ReceiverController
@@ -47,6 +48,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
   val discovery by advertiser.state.collectAsStateWithLifecycle()
 
   val wifiLock = remember { WifiLatencyLock(context) }
+  val pinPrompt by SecureReceiver.pinPrompt.collectAsStateWithLifecycle()
 
   DisposableEffect(controller) {
     wifiLock.acquire()
@@ -131,6 +133,28 @@ fun MainScreen(modifier: Modifier = Modifier) {
           modifier = Modifier.background(Color(0x80000000)).padding(8.dp),
         )
       }
+    }
+    pinPrompt?.let { PinPanel(it, Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(32.dp)) }
+  }
+}
+
+/** Eslesme PIN'i: odadan okunabilsin diye buyuk; yalnizca bir gonderici PIN beklerken gorunur. */
+@Composable
+private fun PinPanel(prompt: SecureReceiver.PinPrompt, modifier: Modifier = Modifier) {
+  Column(
+    modifier.background(Color(0xE0202020)).padding(horizontal = 48.dp, vertical = 24.dp),
+    horizontalAlignment = Alignment.CenterHorizontally,
+  ) {
+    Text(stringResource(R.string.receiver_pin_request, prompt.deviceName), color = Color.White, style = MaterialTheme.typography.titleLarge)
+    Text(
+      prompt.pin.chunked(3).joinToString(" "),
+      color = Color.White,
+      style = MaterialTheme.typography.displayLarge,
+      modifier = Modifier.padding(vertical = 8.dp),
+    )
+    Text(stringResource(R.string.receiver_pin_instruction), color = Color.White)
+    if (prompt.attemptsLeft < PinGate.MAX_ATTEMPTS) {
+      Text(stringResource(R.string.receiver_pin_attempts, prompt.attemptsLeft), color = Color(0xFFFFCC80))
     }
   }
 }

@@ -35,14 +35,28 @@ import kotlin.concurrent.thread
  * Ayni anda tek gonderici: yeni bir kontrol baglantisi eskisini (ve medyasini) kapatir.
  *
  * [isAuthorized]: karsi tarafin parmak izi (sifresizde `null`) eslesmis mi. Eslesmemisse `hello_ack`
- * `paired=false` doner ve baglanti kapatilir (eslesme akisi FAZ 4 adim 5–6'da eklenecek).
+ * `paired=false` doner. [pairing] verildiyse ve baglanti TLS ise gonderici ardindan `pair_request(pin)`
+ * ile PIN eslesmesi baslatabilir (bolum 3.3); sonuc ne olursa olsun baglanti kapatilir, gonderici
+ * eslestiyse yeniden baglanir. Sifresiz (debug) baglantida eslesme hic onerilmez.
  */
 class StreamServer(
   private val port: Int,
   private val listener: StreamReceiver.Listener,
   private val serverSockets: ServerSocketProvider,
+  private val pairing: PinPairingHandler? = null,
   private val isAuthorized: (fingerprint: String?) -> Boolean,
 ) : StreamReceiver {
+
+  /** Eslesmemis gondericinin PIN eslesmesi (SecureReceiver). */
+  fun interface PinPairingHandler {
+    /**
+     * `pair_request(pin)` alindiktan sonra cagrilir; [input]/[out] kontrol baglantisi, okuma zaman asimi
+     * PIN girisine yetecek kadar ayarli. Sonuc mesajini (`pair_result`) kendisi yazar.
+     *
+     * @return gonderici eslesmis olarak kaydedildiyse `true`.
+     */
+    fun pair(input: InputStream, out: OutputStream, senderFingerprint: String, deviceName: String): Boolean
+  }
 
   /** Dinleme soketini uretir; turu (TLS veya sifresiz) loglarda [label] ile gorunur. */
   interface ServerSocketProvider {
@@ -142,7 +156,7 @@ class StreamServer(
     Log.i(TAG, "${hello.role} baglantisi: $peer (${hello.deviceName})")
     when (hello.role) {
       ControlMessage.Role.MEDIA -> mediaSession(socket, input, peer, hello, fingerprint)
-      ControlMessage.Role.CONTROL -> controlSession(socket, input, fingerprint)
+      ControlMessage.Role.CONTROL -> controlSession(socket, input, fingerprint, hello.deviceName)
     }
   }
 
@@ -182,7 +196,7 @@ class StreamServer(
     }
   }
 
-  private fun controlSession(socket: Socket, input: InputStream, fingerprint: String?) {
+  private fun controlSession(socket: Socket, input: InputStream, fingerprint: String?, deviceName: String) {
     val out = BufferedOutputStream(socket.getOutputStream())
     val paired = isAuthorized(fingerprint)
     try {
@@ -193,6 +207,8 @@ class StreamServer(
     }
     if (!paired) {
       Log.w(TAG, "Eslesmemis gonderici reddedildi: ${fingerprint ?: "(sifresiz)"}")
+      val handler = pairing
+      if (handler != null && fingerprint != null) offerPairing(socket, input, out, handler, fingerprint, deviceName)
       socket.close()
       return
     }
@@ -252,6 +268,38 @@ class StreamServer(
     }
   }
 
+  /**
+   * Eslesmemis gonderici [PAIR_REQUEST_TIMEOUT_MS] icinde `pair_request(pin)` gonderirse PIN eslesmesi.
+   * Eski gonderici `hello_ack(paired=false)` sonrasi kendisi kapatir; burada akis sonu okunur.
+   */
+  private fun offerPairing(
+    socket: Socket,
+    input: InputStream,
+    out: OutputStream,
+    handler: PinPairingHandler,
+    fingerprint: String,
+    deviceName: String,
+  ) {
+    try {
+      socket.soTimeout = PAIR_REQUEST_TIMEOUT_MS
+      val request = ControlCodec.read(input) ?: return
+      if (request !is ControlMessage.PairRequest || request.method != ControlMessage.PairMethod.PIN) {
+        writeControl(out, ControlMessage.PairResult(ok = false, reason = ControlMessage.PairReason.INVALID))
+        Log.w(TAG, "Desteklenmeyen eslesme istegi: $request")
+        return
+      }
+      socket.soTimeout = PIN_ENTRY_TIMEOUT_MS
+      val started = System.nanoTime()
+      val paired = handler.pair(input, out, fingerprint, deviceName)
+      Log.i(TAG, "PIN eslesmesi ${if (paired) "basarili" else "basarisiz"} ($deviceName, ${(System.nanoTime() - started) / 1_000_000} ms)")
+    } catch (e: Exception) {
+      Log.w(TAG, "PIN eslesmesi yarida kaldi: ${e.message}")
+    } finally {
+      // JDK TLS 1.3 kapatirken karsinin close_notify'ini okuma zaman asimina kadar bekleyebilir
+      runCatching { socket.soTimeout = CLOSE_TIMEOUT_MS }
+    }
+  }
+
   /** Baslangicta hizli bir seri (saat farki hemen bulunsun), sonra saniyede bir ping. */
   private fun pingLoop(out: OutputStream) {
     var id = 0L
@@ -280,6 +328,11 @@ class StreamServer(
     private const val TAG = "StreamServer"
     private const val READ_BUFFER_BYTES = 256 * 1024
     private const val HELLO_TIMEOUT_MS = 5_000
+    /** `hello_ack(paired=false)`'tan sonra `pair_request` icin beklenen en uzun sure. */
+    private const val PAIR_REQUEST_TIMEOUT_MS = 10_000
+    /** Kullanicinin PIN'i TV'den okuyup telefona yazmasi icin (protokol bolum 3.3: en fazla 2 dk). */
+    private const val PIN_ENTRY_TIMEOUT_MS = 120_000
+    private const val CLOSE_TIMEOUT_MS = 1_000
     private const val INITIAL_PINGS = 10
     private const val INITIAL_PING_INTERVAL_MS = 100L
     private const val PING_INTERVAL_MS = 1_000L

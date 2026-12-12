@@ -16,4 +16,7 @@
     <string name="receiver_mode_film">Film (senkron)</string>
     <string name="receiver_mode_low_latency">Oyun / sunum</string>
     <string name="receiver_latency_pending">gecikme ölçülüyor…</string>
+    <string name="receiver_pin_request">%1$s eşleşmek istiyor</string>
+    <string name="receiver_pin_instruction">Telefonda bu PIN\'i girin</string>
+    <string name="receiver_pin_attempts">Kalan deneme: %1$d</string>
 </resources>
