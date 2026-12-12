@@ -54,6 +54,31 @@ class PriorityMediaQueueTest {
   }
 
   @Test
+  fun `bayat kareler atilinca bekleyen son yapilandirma korunur`() {
+    val q = PriorityMediaQueue()
+    q.offer(frame(MediaFrameType.VIDEO_FRAME, 1))
+    q.offer(frame(MediaFrameType.VIDEO_CONFIG, 2)) // ekran dondu
+    q.offer(frame(MediaFrameType.VIDEO_FRAME, 3))
+    q.offer(frame(MediaFrameType.VIDEO_CONFIG, 4)) // geri dondu
+    q.offer(frame(MediaFrameType.VIDEO_FRAME, 5))
+    assertEquals(3, q.clearVideo())
+    assertEquals(4L, q.poll(0)!!.ptsUs)
+    assertNull(q.poll(0))
+  }
+
+  @Test
+  fun `goruntu tasarken gelen veya bekleyen yapilandirma kaybolmaz`() {
+    val q = PriorityMediaQueue(videoCapacity = 2)
+    q.offer(frame(MediaFrameType.VIDEO_FRAME, 1))
+    q.offer(frame(MediaFrameType.VIDEO_FRAME, 2))
+    assertEquals(PriorityMediaQueue.Offer.VIDEO_OVERFLOW, q.offer(frame(MediaFrameType.VIDEO_CONFIG, 3)))
+    q.offer(frame(MediaFrameType.VIDEO_FRAME, 4))
+    assertEquals(PriorityMediaQueue.Offer.VIDEO_OVERFLOW, q.offer(frame(MediaFrameType.VIDEO_FRAME, 5)))
+    assertEquals(3L, q.poll(0)!!.ptsUs)
+    assertNull(q.poll(0))
+  }
+
+  @Test
   fun `bos kuyrukta bekler, gelen kareyle uyanir`() {
     val q = PriorityMediaQueue()
     val producer = Thread { Thread.sleep(50); q.offer(frame(MediaFrameType.AUDIO_FRAME, 7)) }.apply { start() }

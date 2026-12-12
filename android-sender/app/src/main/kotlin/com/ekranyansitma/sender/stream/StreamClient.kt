@@ -94,6 +94,10 @@ class StreamClient(
     worker.start()
   }
 
+  override fun updateSession(session: ControlMessage.Start) {
+    startMessage = session
+  }
+
   override fun setPlaybackMode(mode: ControlMessage.PlaybackMode) {
     playbackMode = mode
     val out = controlOut ?: return

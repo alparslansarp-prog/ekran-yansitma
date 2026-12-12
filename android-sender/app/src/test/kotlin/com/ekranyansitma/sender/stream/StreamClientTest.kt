@@ -88,11 +88,11 @@ class StreamClientTest {
   }
 
   /** hello_ack, playback_mode, start, start_ack; ardindan medya baglantisi. */
-  private fun openSession(token: String = "belirtec"): Triple<Socket, Socket, InputStream> {
+  private fun openSession(token: String = "belirtec", expected: ControlMessage.Start = start): Triple<Socket, Socket, InputStream> {
     val (control, controlIn) = acceptControl()
     ControlCodec.write(ControlMessage.HelloAck(Protocol.VERSION, paired = true), control.getOutputStream())
     assertEquals(ControlMessage.SetPlaybackMode(ControlMessage.PlaybackMode.FILM), ControlCodec.read(controlIn))
-    assertEquals(start, ControlCodec.read(controlIn))
+    assertEquals(expected, ControlCodec.read(controlIn))
     ControlCodec.write(ControlMessage.StartAck(token), control.getOutputStream())
     val (media, mediaIn) = accept()
     val hello = ControlCodec.read(mediaIn) as ControlMessage.Hello
@@ -168,6 +168,26 @@ class StreamClientTest {
     // ve bastan yeni bir oturum acar
     openSession("ikinci")
     listener.await { it == StreamSender.State.Connected }
+  }
+
+  @Test
+  fun `ekran donunce yeni yapilandirma ayni oturumda gider, yeniden baglaninca yeni boyut bildirilir`() {
+    client.send(MediaFrame(MediaFrameType.VIDEO_CONFIG, 0, byteArrayOf(1)))
+    client.start(start)
+    val (control, _, mediaIn) = openSession("ilk")
+    listener.await { it == StreamSender.State.Connected }
+    assertEquals(1, MediaFrameCodec.read(mediaIn)!!.payload.single().toInt())
+
+    val rotated = start.copy(width = 1080, height = 1920)
+    client.updateSession(rotated)
+    client.send(MediaFrame(MediaFrameType.VIDEO_CONFIG, 0, byteArrayOf(2)))
+    client.send(MediaFrame(MediaFrameType.VIDEO_FRAME, nowUs(), byteArrayOf(3), keyframe = true))
+    assertEquals(2, MediaFrameCodec.read(mediaIn)!!.payload.single().toInt())
+    assertEquals(3, MediaFrameCodec.read(mediaIn)!!.payload.single().toInt())
+
+    control.close()
+    val (_, _, secondMedia) = openSession("ikinci", expected = rotated)
+    assertEquals(2, MediaFrameCodec.read(secondMedia)!!.payload.single().toInt())
   }
 
   @Test

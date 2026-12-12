@@ -10,6 +10,8 @@ import kotlin.concurrent.withLock
  * Gonderim kuyrugu: ses her zaman bekleyen goruntunun ONUNE gecer.
  * - Ses serisi: `AUDIO_CONFIG`, `AUDIO_FRAME` (kendi icinde sirali)
  * - Goruntu serisi: `VIDEO_CONFIG`, `VIDEO_FRAME` (sirali; yeni SPS/PPS eski karelerin onune gecmez)
+ * Goruntu serisi bosaltilirken bekleyen son `VIDEO_CONFIG` korunur: kaybolursa alici yeni ekran boyutunu
+ * (orn. dondurme) hic ogrenmez ve sonraki kareleri eski yapilandirmayla cozmeye calisir.
  * Uretici: kodlayici is parcaciklari ([offer]); tuketici: tek medya gonderme is parcacigi ([poll]).
  */
 class PriorityMediaQueue(
@@ -38,7 +40,12 @@ class PriorityMediaQueue(
       }.also { audio.addLast(frame) }
     } else {
       if (video.size >= videoCapacity) {
-        video.clear()
+        dropVideoFrames()
+        // Yapilandirma tasmada da kaybolmaz; kare ise anahtar kareyle yeniden istenecek
+        if (frame.type == MediaFrameType.VIDEO_CONFIG) {
+          video.clear()
+          video.addLast(frame)
+        }
         Offer.VIDEO_OVERFLOW
       } else {
         video.addLast(frame)
@@ -60,7 +67,16 @@ class PriorityMediaQueue(
   }
 
   /** Bekleyen goruntuyu atar (bayat kare); ses korunur. Atilan kare sayisi doner. */
-  fun clearVideo(): Int = lock.withLock { video.size.also { video.clear() } }
+  fun clearVideo(): Int = lock.withLock { dropVideoFrames() }
+
+  /** Goruntu karelerini atar, bekleyen son yapilandirmayi birakir. Atilan kare sayisi doner. */
+  private fun dropVideoFrames(): Int {
+    val config = video.lastOrNull { it.type == MediaFrameType.VIDEO_CONFIG }
+    val dropped = video.count { it.type == MediaFrameType.VIDEO_FRAME }
+    video.clear()
+    config?.let(video::addLast)
+    return dropped
+  }
 
   fun clear() = lock.withLock {
     audio.clear()

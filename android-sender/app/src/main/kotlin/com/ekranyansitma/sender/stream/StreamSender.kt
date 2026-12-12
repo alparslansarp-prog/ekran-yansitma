@@ -12,6 +12,12 @@ interface StreamSender {
   /** Baglanmaya baslar; [session] aliciya `start` mesajiyla bildirilir (docs/protokol.md bolum 5.2). */
   fun start(session: ControlMessage.Start)
 
+  /**
+   * Goruntu boyutu oturum surerken degisti (ekran dondu). Alici yeni boyutu goruntu yapilandirmasindan
+   * (SPS) ogrenir; [session] yalnizca sonraki yeniden baglanmalarin `start` mesaji icin saklanir.
+   */
+  fun updateSession(session: ControlMessage.Start)
+
   /** Kodlayici is parcaciginda cagrilir; beklemeden doner. */
   fun send(frame: MediaFrame)
 

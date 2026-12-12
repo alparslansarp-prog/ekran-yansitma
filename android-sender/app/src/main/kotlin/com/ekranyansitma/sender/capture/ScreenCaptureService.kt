@@ -58,6 +58,23 @@ class ScreenCaptureService : Service() {
   private var sender: StreamSender? = null
   private var audio: AudioCapture? = null
 
+  /** Ag durumuna gore son bit hizi carpani; ekran donunce yeni kodlayiciya da uygulanir. */
+  private var bitrateScale = 1f
+  /** Yakalanan icerigin son bildirilen boyutu; [applyResize] buna gore kodlayiciyi yeniler. */
+  private var pendingSize: Pair<Int, Int>? = null
+  private val applyResize = Runnable { pendingSize?.let { (w, h) -> reconfigure(w, h) } }
+
+  /** Android 13 ve oncesi: ekranin donmesi buradan ogrenilir (14+: MediaProjection.Callback). */
+  private val displayListener = object : DisplayManager.DisplayListener {
+    override fun onDisplayChanged(displayId: Int) {
+      if (displayId == Display.DEFAULT_DISPLAY) displaySize().let { (w, h) -> onContentSize(w, h) }
+    }
+
+    override fun onDisplayAdded(displayId: Int) = Unit
+
+    override fun onDisplayRemoved(displayId: Int) = Unit
+  }
+
   /**
    * Yakalama ani (pts) ile kodlayici cikisi arasindaki sure. pts, VirtualDisplay karesinin
    * System.nanoTime() tabanli zaman damgasidir; bu olcum hem kodlama suresini verir hem de
@@ -79,6 +96,7 @@ class ScreenCaptureService : Service() {
 
     override fun onVideoBitrateScale(scale: Float) {
       mainHandler.post {
+        bitrateScale = scale
         val enc = encoder ?: return@post
         enc.setBitrate((enc.config.bitrate * scale).toInt())
       }
@@ -154,6 +172,9 @@ class ScreenCaptureService : Service() {
           Log.i(TAG, "Yakalama sistem tarafindan durduruldu")
           stopSelf()
         }
+
+        // Android 14+: yakalanan ekranin (veya tek uygulamanin) boyutu degisti, orn. cihaz dondu
+        override fun onCapturedContentResize(width: Int, height: Int) = onContentSize(width, height)
       }, mainHandler)
 
       val (width, height) = displaySize()
@@ -164,19 +185,12 @@ class ScreenCaptureService : Service() {
       sender = snd
       snd?.setPlaybackMode(CaptureSession.playbackMode.value)
       CaptureSession.activeSender = snd
-      val enc = VideoEncoder(
-        config,
-        onFrame = {
-          if (it.type == MediaFrameType.VIDEO_FRAME) encodeLatency.add(System.nanoTime() / 1_000 - it.ptsUs)
-          CaptureSession.stats.record(it)
-          snd?.send(it)
-        },
-        onError = { e -> mainHandler.post { fail("Kodlayici hatasi: ${e.message}") } },
-      )
+      bitrateScale = 1f
+      val enc = createEncoder(config, snd)
       encoder = enc
       enc.start()
       val audioStatus = startAudio(mp, snd)
-      snd?.start(ControlMessage.Start(config.width, config.height, config.fps, config.bitrate, audio = audio != null))
+      snd?.start(startMessage(config))
       virtualDisplay = mp.createVirtualDisplay(
         "EkranYansitma",
         config.width,
@@ -188,10 +202,65 @@ class ScreenCaptureService : Service() {
         null,
       )
       CaptureSession.update(CaptureState.Running(config, enc.codecName, audioStatus))
+      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        getSystemService(DisplayManager::class.java).registerDisplayListener(displayListener, mainHandler)
+      }
       mainHandler.postDelayed(statsLogger, 1_000)
     } catch (e: Exception) {
       Log.e(TAG, "Yakalama baslatilamadi", e)
       fail("Yakalama baslatilamadi: ${e.message}")
+    }
+  }
+
+  private fun startMessage(config: EncoderConfig) =
+    ControlMessage.Start(config.width, config.height, config.fps, config.bitrate, audio = audio != null)
+
+  private fun createEncoder(config: EncoderConfig, snd: StreamSender?): VideoEncoder = VideoEncoder(
+    config,
+    onFrame = {
+      if (it.type == MediaFrameType.VIDEO_FRAME) encodeLatency.add(System.nanoTime() / 1_000 - it.ptsUs)
+      CaptureSession.stats.record(it)
+      snd?.send(it)
+    },
+    onError = { e -> mainHandler.post { fail("Kodlayici hatasi: ${e.message}") } },
+  )
+
+  /** Boyut bildirimi dondurme animasyonu sirasinda art arda gelebilir; son deger kisa sure beklenip uygulanir. */
+  private fun onContentSize(width: Int, height: Int) {
+    if (width <= 0 || height <= 0) return
+    pendingSize = width to height
+    mainHandler.removeCallbacks(applyResize)
+    mainHandler.postDelayed(applyResize, RESIZE_DEBOUNCE_MS)
+  }
+
+  /**
+   * Yakalanan icerigin boyutu degisti (ekran dondu): kodlayici yeni boyutla yeniden kurulur. Yeni
+   * kodlayicinin ilk ciktisi yeni SPS/PPS + anahtar karedir; alici goruntuyu buna gore yeniden kurar
+   * (docs/protokol.md bolum 6.2). Ses ve baglanti kesilmez.
+   */
+  private fun reconfigure(width: Int, height: Int) {
+    val old = encoder ?: return
+    val vd = virtualDisplay ?: return
+    val config = EncoderConfig.forDisplay(width, height)
+    if (config.width == old.config.width && config.height == old.config.height) return
+    val startedNs = System.nanoTime()
+    try {
+      // Once eski kodlayici biter: yeni yapilandirmadan sonra eski boyutta kare gonderilmesin
+      vd.surface = null
+      old.release()
+      val enc = createEncoder(config, sender)
+      encoder = enc
+      enc.start()
+      if (bitrateScale < 1f) enc.setBitrate((config.bitrate * bitrateScale).toInt())
+      sender?.updateSession(startMessage(config))
+      vd.resize(config.width, config.height, resources.displayMetrics.densityDpi)
+      vd.surface = enc.inputSurface
+      (CaptureSession.state.value as? CaptureState.Running)?.let { CaptureSession.update(it.copy(config = config)) }
+      Log.i(TAG, "Ekran boyutu degisti: ${old.config.width}x${old.config.height} -> ${config.width}x${config.height} " +
+        "(${(System.nanoTime() - startedNs) / 1_000_000} ms)")
+    } catch (e: Exception) {
+      Log.e(TAG, "Ekran dondukten sonra kodlayici kurulamadi", e)
+      fail("Ekran dondukten sonra yansitma surdurulemedi: ${e.message}")
     }
   }
 
@@ -226,6 +295,9 @@ class ScreenCaptureService : Service() {
 
   private fun stopCapture() {
     mainHandler.removeCallbacks(statsLogger)
+    mainHandler.removeCallbacks(applyResize)
+    pendingSize = null
+    getSystemService(DisplayManager::class.java).unregisterDisplayListener(displayListener)
     stopAudio()
     CaptureSession.activeSender = null
     sender?.close()
@@ -307,6 +379,7 @@ class ScreenCaptureService : Service() {
   companion object {
     private const val TAG = "ScreenCapture"
     private const val LATENCY_LOG_EVERY_S = 5
+    private const val RESIZE_DEBOUNCE_MS = 100L
     private const val CHANNEL_ID = "capture"
     private const val NOTIFICATION_ID = 1
     private const val ACTION_START = "com.ekranyansitma.sender.capture.START"
