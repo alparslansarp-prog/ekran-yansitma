@@ -3,6 +3,24 @@
 Bir faza bağlı ama o fazın kapsamına henüz alınmamış işler. Bir iş yapılınca buradan silinir ve
 ilgili test sonucu belgesine bağlantı verilir.
 
+## Ofiste Grundig TV ile
+Proje sahibinin 12 Aralık 2026 listesi. TV'ye erişim olunca yapılacak; FAZ 4 kapısının TV gerektiren maddeleri buradadır.
+
+- [ ] **Wi-Fi kapı testi:** ofiste **ikinci bir telefonun hotspot ağında**, A37 → Grundig TV, telefonda Wi-Fi 10 sn
+  kapat-aç, 3 tekrar (ofis modemi telefonla uyumsuz olduğu için). Evde tablet alıcıyla 3/3 geçti.
+- [ ] **Ekran döndürme TV'de** (10 kez) ve **tablet → TV** testi (eşleşme + yansıtma + ses).
+- [ ] **Film gecikmesi düzeltmesinin TV'de doğrulanması:** 10 dk Film + yeniden bağlanma sonrası; gecikme tırmanmamalı.
+- [ ] **R8 sonrası TV'de gecikme ölçümü** (FAZ 4 gecikme kapısı: Oyun / sunum medyan ≤ ~72 ms, p95 ≤ 100 ms).
+- [ ] **Hareketli içerikle iki modda dinleme testi** (proje sahibi yapacak).
+
+## FAZ 10: mağaza ve lansman
+- [ ] **Mağaza açıklaması:** "Android TV / Google TV gerektirir" açıkça yazılsın; Samsung Tizen ve LG webOS gibi
+  TV'lerde çalışmadığı belirtilsin (proje sahibinin 12 Aralık 2026 notu).
+- [ ] Ürün adı henüz kesinleşmedi: `applicationId` değiştirilmeyecek, Play Console'a yükleme yapılmayacak.
+
+## İkinci sürüm
+- [ ] Android TV olmayan TV'ler (Tizen, webOS) için **DLNA medya aktarımı** ve **tarayıcı alıcısı**.
+
 ## FAZ 8 öncesi: zayıf Wi-Fi testi için ölçüm araçları
 TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm 8, soru 4; 9 Aralık 2026'da onaylandı).
 

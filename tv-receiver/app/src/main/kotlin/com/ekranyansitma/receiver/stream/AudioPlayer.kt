@@ -49,6 +49,7 @@ class AudioPlayer(private val listener: Listener) {
    * [targetMs]: yakalamadan hoparlore hedef sure; [outputPathMs]: cihazin ses donanimi gecikmesi.
    * [silenceMs]/[trimmedMs]: baslangictan beri eklenen sessizlik / kirpilan ses.
    * [stallReserveMs]: hedefe eklenen takilma payi (bkz. [PlayoutScheduler]).
+   * [codecPtsDriftMs]: kod cozucunun urettigi pts'nin gercek yakalama zamanindan sapmasi (bkz. [InputPtsQueue]).
    */
   data class Stats(
     val underruns: Int,
@@ -60,6 +61,7 @@ class AudioPlayer(private val listener: Listener) {
     val silenceMs: Long,
     val trimmedMs: Long,
     val stallReserveMs: Int,
+    val codecPtsDriftMs: Long,
   )
 
   private var codec: MediaCodec? = null
@@ -80,6 +82,7 @@ class AudioPlayer(private val listener: Listener) {
   @Volatile private var trimmedFrames = 0L
   private var quietFrames = 0L
   private val scheduler = PlayoutScheduler(SAMPLE_RATE)
+  private val inputPts = InputPtsQueue()
   private val zeros = ByteArray((PlayoutScheduler.MAX_SILENCE_US * SAMPLE_RATE / 1_000_000L).toInt() * BYTES_PER_FRAME)
 
   /** Yakalamadan hoparlore hedef sure (µs); henuz belirlenmediyse 0. Goruntu senkronu icin. */
@@ -110,6 +113,7 @@ class AudioPlayer(private val listener: Listener) {
       silenceMs = silenceFrames * 1000 / SAMPLE_RATE,
       trimmedMs = trimmedFrames * 1000 / SAMPLE_RATE,
       stallReserveMs = scheduler.stallReserveMs,
+      codecPtsDriftMs = inputPts.codecDriftUs / 1000,
     )
   }
 
@@ -168,6 +172,7 @@ class AudioPlayer(private val listener: Listener) {
     scheduler.reset()
     chunksIn = 0
     chunksOut = 0
+    inputPts.clear()
     running = true
     output = thread(name = "AudioPlayerOutput") { drain(c, t) }
   }
@@ -182,8 +187,11 @@ class AudioPlayer(private val listener: Listener) {
     val buffer = c.getInputBuffer(index) ?: return
     buffer.clear()
     buffer.put(frame.payload)
+    if (flags == 0) {
+      inputPts.add(frame.ptsUs)
+      chunksIn++
+    }
     c.queueInputBuffer(index, 0, frame.payload.size, frame.ptsUs, flags)
-    if (flags == 0) chunksIn++
   }
 
   private fun drain(c: MediaCodec, t: AudioTrack) {
@@ -197,7 +205,8 @@ class AudioPlayer(private val listener: Listener) {
         if (buffer != null && info.size > 0) {
           chunksOut++
           val chunkFrames = info.size / BYTES_PER_FRAME
-          val decision = schedule(t, ts, info.presentationTimeUs, chunkFrames)
+          val ptsUs = inputPts.take(codecPtsUs = info.presentationTimeUs)
+          val decision = schedule(t, ts, ptsUs, chunkFrames)
           if (decision.silenceFrames > 0) {
             t.write(zeros, 0, decision.silenceFrames * BYTES_PER_FRAME, AudioTrack.WRITE_BLOCKING)
             framesWritten += decision.silenceFrames
@@ -215,7 +224,7 @@ class AudioPlayer(private val listener: Listener) {
             if (t.getTimestamp(ts)) {
               // Kirpilmamis ilk ornegin cikis ani; pts parcanin 0. ornegine ait oldugu icin geri kaydirilir
               val playUs = ts.nanoTime / 1_000 + (startFrame - trim - ts.framePosition) * 1_000_000 / SAMPLE_RATE
-              listener.onAudioScheduled(info.presentationTimeUs, playUs)
+              listener.onAudioScheduled(ptsUs, playUs)
               if (onsetFrame >= trim) listener.onAudioOnset(playUs + onsetFrame * 1_000_000L / SAMPLE_RATE)
             }
           }
