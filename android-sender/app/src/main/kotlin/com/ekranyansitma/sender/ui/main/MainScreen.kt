@@ -8,7 +8,9 @@ import android.media.projection.MediaProjectionManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +24,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -36,6 +39,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -46,6 +52,8 @@ import androidx.core.content.edit
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ekranyansitma.protocol.ControlMessage.PlaybackMode
+import com.ekranyansitma.protocol.Discovery
+import com.ekranyansitma.protocol.Protocol
 import com.ekranyansitma.protocol.pairing.PairingRecords
 import com.ekranyansitma.sender.R
 import com.ekranyansitma.sender.capture.CaptureSession
@@ -57,9 +65,12 @@ import com.ekranyansitma.sender.discovery.ReceiverList
 import com.ekranyansitma.sender.pairing.PairingStore
 import com.ekranyansitma.sender.pairing.PinPairingClient
 import com.ekranyansitma.sender.pairing.PinPairingController
+import com.ekranyansitma.sender.pairing.QrPairingClient
+import com.ekranyansitma.sender.pairing.QrPairingController
 import com.ekranyansitma.sender.security.DeviceIdentity
 import com.ekranyansitma.sender.stream.StreamSender
 import com.ekranyansitma.sender.stream.Transport
+import com.ekranyansitma.sender.ui.qr.QrScanner
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 
@@ -112,6 +123,35 @@ fun MainScreen(modifier: Modifier = Modifier) {
       prefs.edit { putString(PREF_TARGET, target) }
     }
   }
+  // QR ile eslesme (FAZ 4 adim 6): kamera izni YALNIZCA "QR tara"ya basilinca istenir; reddedilirse PIN yolu
+  val qrPairing = remember {
+    QrPairingController(
+      client = QrPairingClient({ DeviceIdentity.getOrCreate() }, Build.MODEL),
+      onPaired = { tv -> runBlocking { pairingStore.pair(tv.name, tv.fingerprint, tv.id) } },
+    )
+  }
+  val qrState by qrPairing.state.collectAsStateWithLifecycle()
+  var scanning by remember { mutableStateOf(false) }
+  var cameraProblem by remember { mutableStateOf<CameraProblem?>(null) }
+  val cameraPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+    if (granted) scanning = true else cameraProblem = CameraProblem.Denied
+  }
+  fun scanQr() {
+    qrPairing.reset()
+    if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+      scanning = true
+    } else {
+      cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+    }
+  }
+  LaunchedEffect(qrState) {
+    val done = qrState as? QrPairingController.State.Done ?: return@LaunchedEffect
+    val tv = done.paired
+    target = tv.target
+    selected = FoundReceiver(serviceName = "", info = Discovery.Receiver(tv.name, tv.id, Protocol.VERSION), host = tv.host, port = tv.port)
+    prefs.edit { putString(PREF_TARGET, target) }
+  }
+
   LaunchedEffect(Unit) {
     // Kayitli secimi geri yukle (varsayilan Film)
     prefs.getString(PREF_MODE, null)?.let { saved ->
@@ -167,6 +207,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
     val running = state is CaptureState.Running
     Text(stringResource(R.string.transport_name, Transport.NAME), style = MaterialTheme.typography.bodyMedium)
     if (Transport.AVAILABLE && !running) {
+      OutlinedButton(onClick = ::scanQr) { Text(stringResource(R.string.qr_scan)) }
       Text(stringResource(R.string.receivers_title), style = MaterialTheme.typography.titleMedium)
       if (found.isEmpty()) {
         val status = when (val b = browseState) {
@@ -245,6 +286,26 @@ fun MainScreen(modifier: Modifier = Modifier) {
     )
   }
 
+  if (scanning) {
+    QrScanDialog(
+      onResult = { text ->
+        scanning = false
+        qrPairing.start(text)
+      },
+      onError = { message ->
+        scanning = false
+        cameraProblem = CameraProblem.Unavailable(message)
+      },
+      onDismiss = { scanning = false },
+    )
+  }
+  cameraProblem?.let { problem -> CameraProblemDialog(problem, onDismiss = { cameraProblem = null }) }
+  QrResultDialog(
+    state = qrState,
+    onRescan = ::scanQr,
+    onDismiss = { qrPairing.reset() },
+  )
+
   pairingWith?.let { receiver ->
     PinDialog(
       state = pinState,
@@ -255,6 +316,107 @@ fun MainScreen(modifier: Modifier = Modifier) {
       },
     )
   }
+}
+
+/** Kamera izni reddedildi veya kamera acilamadi: QR olmadan PIN ile eslesme anlatilir. */
+private sealed interface CameraProblem {
+  data object Denied : CameraProblem
+
+  data class Unavailable(val message: String) : CameraProblem
+}
+
+@Composable
+private fun CameraProblemDialog(problem: CameraProblem, onDismiss: () -> Unit) {
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = {
+      Text(stringResource(if (problem is CameraProblem.Denied) R.string.qr_camera_denied_title else R.string.qr_camera_unavailable_title))
+    },
+    text = {
+      Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (problem is CameraProblem.Unavailable) Text(problem.message)
+        Text(stringResource(R.string.qr_use_pin))
+      }
+    },
+    confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.pin_ok)) } },
+  )
+}
+
+/** Tam ekran kamera onizlemesi; ilk okunan QR metni [onResult]'a gider. */
+@Composable
+private fun QrScanDialog(onResult: (String) -> Unit, onError: (String) -> Unit, onDismiss: () -> Unit) {
+  Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Box(Modifier.fillMaxSize().background(Color.Black)) {
+      QrScanner(onResult = onResult, onError = onError, modifier = Modifier.fillMaxSize())
+      Text(
+        stringResource(R.string.qr_scan_instruction),
+        color = Color.White,
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.align(Alignment.TopCenter).safeDrawingPadding().background(Color(0x99000000)).padding(16.dp),
+      )
+      Button(onClick = onDismiss, modifier = Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(24.dp)) {
+        Text(stringResource(R.string.pin_cancel))
+      }
+    }
+  }
+}
+
+/** QR eslesmesinin sonucu; [state] Idle iken gosterilmez. */
+@Composable
+private fun QrResultDialog(state: QrPairingController.State, onRescan: () -> Unit, onDismiss: () -> Unit) {
+  if (state == QrPairingController.State.Idle) return
+  val failed = state as? QrPairingController.State.Failed
+  // Yeniden taramanin ise yarayacagi hatalar: yanlis/eski QR
+  val canRescan = failed != null && failed.error in setOf(
+    QrPairingController.Error.NOT_OURS,
+    QrPairingController.Error.UNREADABLE,
+    QrPairingController.Error.EXPIRED,
+  )
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = {
+      Text(
+        when (state) {
+          is QrPairingController.State.Connecting -> stringResource(R.string.pin_title, state.name)
+          is QrPairingController.State.Done -> stringResource(R.string.pin_title, state.paired.name)
+          else -> stringResource(R.string.qr_failed_title)
+        },
+      )
+    },
+    text = {
+      Text(
+        when (state) {
+          is QrPairingController.State.Connecting -> stringResource(R.string.pin_connecting)
+          is QrPairingController.State.Done -> stringResource(R.string.pin_paired)
+          is QrPairingController.State.Failed -> qrFailureText(state)
+          QrPairingController.State.Idle -> ""
+        },
+      )
+    },
+    confirmButton = {
+      if (canRescan) {
+        TextButton(onClick = onRescan) { Text(stringResource(R.string.qr_rescan)) }
+      } else if (state !is QrPairingController.State.Connecting) {
+        TextButton(onClick = onDismiss) { Text(stringResource(R.string.pin_ok)) }
+      }
+    },
+    dismissButton = {
+      if (canRescan || state is QrPairingController.State.Connecting) {
+        TextButton(onClick = onDismiss) { Text(stringResource(R.string.pin_cancel)) }
+      }
+    },
+  )
+}
+
+@Composable
+private fun qrFailureText(state: QrPairingController.State.Failed): String = when (state.error) {
+  QrPairingController.Error.NOT_OURS -> stringResource(R.string.qr_error_not_ours)
+  QrPairingController.Error.UNREADABLE -> stringResource(R.string.qr_error_unreadable)
+  QrPairingController.Error.EXPIRED -> stringResource(R.string.qr_error_expired)
+  QrPairingController.Error.WRONG_TV -> stringResource(R.string.qr_error_wrong_tv)
+  QrPairingController.Error.NETWORK -> stringResource(R.string.pin_error_network, state.detail.orEmpty())
+  QrPairingController.Error.REJECTED -> stringResource(R.string.pin_error_invalid, state.detail.orEmpty())
+  QrPairingController.Error.STORE -> stringResource(R.string.pin_error_store, state.detail.orEmpty())
 }
 
 /** PIN eslesmesi penceresi; [state] Idle iken gosterilmez. */

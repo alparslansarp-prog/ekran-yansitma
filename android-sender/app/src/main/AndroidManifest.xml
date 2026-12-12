@@ -10,6 +10,13 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Aliciya yerel agda TLS baglantisi -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- QR ile eslesme: yalnizca kullanici "QR tara"ya basinca istenir; reddedilirse PIN yolu calisir -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Kamerasiz cihazlar da yukleyebilsin (PIN ile eslesir). CAMERA izni Play'de arka kamera ve otomatik
+         odak zorunlulugu ima eder; ikisi de acikca istege bagli yapilir. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
 
     <application
         android:allowBackup="true"

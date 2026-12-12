@@ -34,6 +34,17 @@
     <string name="pin_submit">Eşleş</string>
     <string name="pin_cancel">İptal</string>
     <string name="pin_ok">Tamam</string>
+    <string name="qr_scan">QR tara</string>
+    <string name="qr_scan_instruction">TV ekranındaki QR kodunu kameraya gösterin</string>
+    <string name="qr_rescan">Yeniden tara</string>
+    <string name="qr_failed_title">QR ile eşleşilemedi</string>
+    <string name="qr_camera_denied_title">Kamera izni verilmedi</string>
+    <string name="qr_camera_unavailable_title">Kamera açılamadı</string>
+    <string name="qr_use_pin">QR olmadan da eşleşebilirsiniz: listeden TV\'ye dokunun ve TV ekranında görünen PIN\'i girin.</string>
+    <string name="qr_error_not_ours">Bu QR kodu Ekran Yansıtma\'ya ait değil. TV uygulamasının ekranındaki QR kodunu tarayın.</string>
+    <string name="qr_error_unreadable">QR kodu okunamadı. TV ve telefondaki uygulamaların güncel olduğundan emin olun.</string>
+    <string name="qr_error_expired">QR kodunun süresi dolmuş veya kullanılmış. TV ekranındaki güncel QR kodunu tarayın.</string>
+    <string name="qr_error_wrong_tv">Bu adresteki cihaz QR kodundaki TV değil; eşleşme yapılmadı. TV ekranındaki güncel QR kodunu tarayın.</string>
     <string name="receivers_incompatible">%1$s (farklı sürüm: uygulamaları güncelleyin)</string>
     <string name="target_label">Alıcı adresi (IP)</string>
     <string name="link_connecting">Alıcıya bağlanılıyor…</string>

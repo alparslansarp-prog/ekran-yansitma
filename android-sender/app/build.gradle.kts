@@ -66,6 +66,12 @@ dependencies {
   // Eslesmis TV'ler ve baglanti gecmisi (docs/protokol.md 3.5); yalnizca gizli olmayan bilgiler
   implementation(libs.androidx.datastore)
 
+  // QR ile eslesme (docs/protokol.md 3.2): kamera onizlemesi ve kare analizi (CameraX), QR cozme (ZXing)
+  implementation(libs.androidx.camera.camera2)
+  implementation(libs.androidx.camera.lifecycle)
+  implementation(libs.androidx.camera.view)
+  implementation(libs.zxing.core)
+
   // Arch Components
   implementation(libs.androidx.lifecycle.runtime.compose)
   implementation(libs.androidx.lifecycle.viewmodel.compose)
