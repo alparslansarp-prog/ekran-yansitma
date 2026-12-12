@@ -74,9 +74,13 @@ class StreamClientTest {
   }
 
   /** Kontrol baglantisini kabul eder, hello'yu dogrular. */
+  /** Son kabul edilen kontrol baglantisinin hello'su. */
+  private var lastHello: ControlMessage.Hello? = null
+
   private fun acceptControl(): Pair<Socket, InputStream> {
     val (s, input) = accept()
     val hello = ControlCodec.read(input) as ControlMessage.Hello
+    lastHello = hello
     assertEquals(ControlMessage.Role.CONTROL, hello.role)
     assertEquals(Protocol.VERSION, hello.v)
     assertEquals("test-cihaz", hello.deviceName)
@@ -235,5 +239,42 @@ class StreamClientTest {
     } finally {
       c.close()
     }
+  }
+
+  @Test
+  fun `ilk baglanti devralir, kopma sonrasi otomatik deneme devralmaz`() {
+    client.start(start)
+    val (control, media, _) = openSession("ilk")
+    assertEquals(true, lastHello?.takeover)
+    listener.await { it == StreamSender.State.Connected }
+    media.close()
+    control.close()
+    listener.await { it is StreamSender.State.Failed }
+    openSession("ikinci")
+    assertEquals(false, lastHello?.takeover)
+  }
+
+  @Test
+  fun `oturumdayken replaced gelirse yeniden baglanmaz`() {
+    client.start(start)
+    val (control, _, _) = openSession("ilk")
+    listener.await { it == StreamSender.State.Connected }
+    ControlCodec.write(ControlMessage.Replaced("Tablet"), control.getOutputStream())
+    assertEquals(StreamSender.State.Replaced("Tablet"), listener.await { it is StreamSender.State.Replaced })
+    receiver.soTimeout = 2_500
+    assertTrue("yeniden baglanmamali", runCatching { receiver.accept() }.exceptionOrNull() is SocketTimeoutException)
+  }
+
+  @Test
+  fun `alici baskasiyla mesgulse replaced alinir ve yeniden denenmez`() {
+    client.start(start)
+    val (control, controlIn) = acceptControl()
+    ControlCodec.write(ControlMessage.HelloAck(Protocol.VERSION, paired = true), control.getOutputStream())
+    ControlCodec.read(controlIn) // playback_mode
+    ControlCodec.read(controlIn) // start
+    ControlCodec.write(ControlMessage.Replaced("Galaxy A37"), control.getOutputStream())
+    assertEquals(StreamSender.State.Replaced("Galaxy A37"), listener.await { it is StreamSender.State.Replaced })
+    receiver.soTimeout = 2_500
+    assertTrue("yeniden baglanmamali", runCatching { receiver.accept() }.exceptionOrNull() is SocketTimeoutException)
   }
 }

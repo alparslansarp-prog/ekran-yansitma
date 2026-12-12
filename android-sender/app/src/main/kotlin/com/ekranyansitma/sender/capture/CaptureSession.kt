@@ -45,4 +45,10 @@ sealed interface CaptureState {
   data class Running(val config: EncoderConfig, val codecName: String, val audio: String) : CaptureState
 
   data class Failed(val message: String) : CaptureState
+
+  /**
+   * Yansitmayi [by] adli cihaz devraldi; yakalama durduruldu (gizlilik: yerinden edilen cihazda ekran
+   * kaydi surmez). Yalnizca kullanici "Yeniden baglan" ile yeniden baslatabilir.
+   */
+  data class Replaced(val by: String) : CaptureState
 }

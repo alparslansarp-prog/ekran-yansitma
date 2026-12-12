@@ -161,23 +161,103 @@ Kullanıcıya bunun anlaşılır biçimde söylenmesi adım 9'a bırakıldı: "T
 | HOME, 20 sn sonra geri | Port açık kaldı, oturum kopmadı |
 | HOME, 75 sn sonra geri | Arka plana geçişten tam 60 sn sonra "Sunucu ve yayin kapatiliyor": yayın durdu, oturum kapandı, port PC'den KAPALI. Tablet ~1 sn arayla denemeyi sürdürdü. Geri dönünce sunucu açıldı; 1,09 sn sonra oturum, 1,3 sn sonra görüntü (TV saatiyle). |
 
-## Testte bulunan sorun: iki gönderici birbirini düşürüyor
+## Testte bulunan sorun: iki gönderici birbirini düşürüyordu — GİDERİLDİ
 
-Önceki Wi-Fi testinin sonunda telefondaki "Durdur" dokunuşu tutmamış; telefon arka planda yansıtmayı sürdürüyordu. TV'nin Wi-Fi'si düzelince telefon bağlandı, ardından tablet de bağlandı. Sonuç:
+**Bulgu.** TV'nin Wi-Fi'si düzelince arka planda hâlâ yansıtan telefon bağlandı; ardından tablet de bağlandı.
+- TV kuralı "yeni kontrol bağlantısı eskisini kapatır", gönderici kuralı "kopunca hemen yeniden dene" idi.
+- İki eşleşmiş cihaz ~1,3 sn'de bir el değiştirdi (20 sn'de 22 kez).
+- Bu sorun adım 4'ten beri vardı.
 
-- TV kuralı "yeni kontrol bağlantısı eskisini kapatır" (protokol bölüm 4), gönderici kuralı "kopunca hemen yeniden dene".
-- Bu iki kural birlikte iki eşleşmiş cihazı sonsuz döngüye soktu: her biri ~1,3 sn'de diğerini düşürdü (20 sn'de 22 el değiştirme).
-- Ekranda görüntü sürekli iki cihaz arasında gidip geliyor.
-- Yeniden deneme 2 sn'yken de olurdu; bu adımda değil, adım 4'ten beri var.
+**Proje sahibinin kararı (12 Aralık 2026):**
+- Son bağlanan kazanır.
+- Yerinden edilen cihaz otomatik yeniden bağlanmaz; ekranında "Yansıtma [ad] tarafından devralındı" ve "Yeniden bağlan" çıkar.
+- TV'de kısa bir "[ad] bağlandı" bildirimi görünür.
 
-Çözüm bir ürün davranışı kararı; proje sahibine soruldu. Kod değişmedi.
+**Çözüm (protokol v1.0.7, bölüm 4):**
+- `hello.takeover` yalnız kullanıcının başlattığı bağlantıda `true` olur.
+- Otomatik deneme (`false`) başka cihaz yansıtırken `replaced(by)` ile reddedilir; kullanıcı başlatması (`true`) devralır ve eski cihaza `replaced(by)` gider.
+- `replaced` alan gönderici yeniden denemez ve **ekran yakalamayı tamamen durdurur**. Gerekçe gizlilik: yerinden edilen cihazda kayıt sürmesin.
+- "Yeniden bağlan" aynı TV'ye yakalamayı baştan başlatır. Android her başlangıçta ekran paylaşım onayını yeniden sorar.
+- TV, göndericiden 4 sn hiç pong almazsa bağlantıyı kopmuş sayar; haber vermeden kaybolan cihaz TV'yi meşgul tutmaz.
+
+Değişen dosyalar:
+
+| Yer | Değişiklik |
+|---|---|
+| `protocol-spec` | `Hello.takeover`, `Replaced` |
+| TV `StreamServer`, `ReceiverController`, `MainScreen` | Devralma/red kuralı; `[ad] bağlandı` bildirimi (3 sn) |
+| Gönderici `StreamClient`, `StreamSender`, `ScreenCaptureService`, `CaptureSession`, `MainScreen` | `takeover` gönderme, `Replaced` durumu, yakalamayı durdurma, mesaj + "Yeniden bağlan" |
+| Gönderici `DeviceName` (yeni) | TV'ye model kodu ("SM-A376B") yerine kullanıcının Ayarlar'daki cihaz adı gider; TV bildiriminde ve devralma mesajında bu görünür |
+
+Birim testleri:
+- TV'de 4 yeni test:
+  - devralma ve `replaced` gönderimi;
+  - otomatik denemenin reddi (etkin cihaz etkilenmez);
+  - aynı cihazın sessiz yeniden bağlanması;
+  - etkin cihaz gidince otomatik denemenin kabulü.
+- Göndericide 3 yeni test:
+  - ilk bağlantı `takeover=true`, kopma sonrası `false`;
+  - oturumdayken `replaced` → yeniden bağlanmaz;
+  - meşgul alıcıdan `replaced` → yeniden denenmez.
+- protocol-spec'te kodlama testleri.
+
+**Cihaz testi 1 — el değiştirme (release; A37 telefon, Tab S10+ tablet → Grundig TV):**
+
+| Adım | Telefon | Tablet | TV |
+|---|---|---|---|
+| Telefon başlatır | Yansıtıyor | — | "[telefonun adı] bağlandı" |
+| Tablet başlatır | "Yansıtma [tabletin adı] tarafından devralındı." + "Yeniden bağlan"; yakalama servisi kapalı (`dumpsys`: 0 kayıt) | Yansıtıyor | "[tabletin adı] bağlandı" (ekran görüntüsü) |
+| Sonraki 20 sn | — | — | **0** yeni kontrol bağlantısı |
+| Telefonda "Yeniden bağlan" (sistem onayı verildi) | Yansıtıyor | "…[telefonun adı] tarafından devralındı." + "Yeniden bağlan" | "[telefonun adı] bağlandı" (ekran görüntüsü) |
+| Sonraki 20 sn | — | — | **0** yeni kontrol bağlantısı |
+
+**Cihaz testi 2 — iki cihaz aynı anda deniyor (döngünün asıl nedeni):**
+1. Telefon yansıtırken TV uygulaması kapatıldı; telefon otomatik denemeye geçti.
+2. TV kapalıyken tablet de "Yakalamayı başlat"a bastı; o da deniyor.
+3. TV açılınca ikisi aynı anda (67 ms arayla) bağlandı.
+
+| Koşu | Sonuç |
+|---|---|
+| 1 | Önce telefon kabul edildi (etkin cihaz yoktu); tablet `takeover` ile devraldı. Telefon "devralındı" gösterdi ve durdu. 25 sn'de yalnız 2 kontrol bağlantısı. Bu koşuda TV, yerinden edilen telefonun `start` isteğine de yanıt verdi (güvenlik sorunu değil: belirteci oturuma yazılmadı). |
+| 2 (düzeltmeden sonra) | Aynı sonuç; TV "Devralinmis baglantinin start istegi yok sayildi" logladı, yalnız tabletin oturumu açıldı. 25 sn'de 2 kontrol bağlantısı. |
+
+Sonuç: el değiştirme döngüsü oluşmadı. Bağlantıyı yalnız kullanıcının düğmeye basması el değiştirtiyor.
+
+Gözlenen görsel pürüzler (FAZ 5'e yazıldı):
+- el değiştirirken TV'de ~1 sn bekleme ekranı ve "Son bağlantı: … Socket closed" görünüyor;
+- bildirim, bekleme ekranındaki bir satırın üstüne biniyor.
+
+## "Durdur"a basıldığı halde yansıtmanın sürmesi — inceleme
+
+Olay: Wi-Fi testi betiği (16:37) bitişte telefonda "Durdur"a bastı; telefon arka planda yansıtmayı sürdürdü. 16:41'de TV'ye yeniden bağlandı ve tabletle el değiştirmeye başladı.
+
+Telefonun kayıtlarından (logcat, `-b all`):
+
+| Zaman | Olay |
+|---|---|
+| 16:37:22.59 | Betik ekran ağacını aldı (`uiautomator dump`) |
+| 16:37:23.56 | Bağlantı durum metni değişti: uzun hata ("…EHOSTUNREACH (No route to host)", 2 satır) yerine kısa hata ("…after 3000ms", 1 satır) |
+| 16:37:24.88 | Betik (197, 1772) noktasına dokundu; `InputDispatcher` dokunmayı (basma + bırakma) uygulamaya teslim etti |
+| 16:37:26.95 ve sonrası | Yakalama istatistikleri akmaya devam etti; servise `ACTION_STOP` gelmedi, `StreamClient` kapanmadı |
+
+**Sonuç: dokunma hatası; durdurma mantığında hata yok.**
+- "Durdur" düğmesi, yaklaşık her saniye değişen ve satır sayısı değişen bağlantı durum metninin hemen altındaydı.
+- Ekran ağacı okunduktan sonra metin değişti, düğme yer değiştirdi ve dokunma düğmeyi ıskaladı.
+- Durdurma komutu hiç verilmedi; verildiğinde çalıştığı aynı gün başka testlerde görüldü (tablet: TV "kullanici durdurdu" aldı, yeniden deneme yok).
+
+**Yine de arayüz kusuru.** Düğmenin yerinden oynaması gerçek kullanıcıda da yanlış dokunmaya yol açar.
+- Düzeltme: "Durdur" düğmesi değişken metnin **üstüne** taşındı; üstündeki öğeler yansıtma sırasında değişmiyor.
+- Yeni test betikleri durdurmadan sonra ekranı okuyup sonucu yazdırıyor; eski Wi-Fi betiği bunu yapmıyordu.
+
+Proje sahibinin talimatıyla adım 9'un kapı testine eklendi: "Durdur" uygulama ön planda, arka planda ve bildirimden basıldığında yansıtmayı kesin olarak durdurur (servis kapanır, TV'ye akış gitmez, yeniden deneme olmaz).
 
 ## Birim testleri
 
 | Proje | Sonuç |
 |---|---|
-| tv-receiver | 47/47 geçti (8 yeni: 3 belirteç, 5 `BackgroundShutdown`) |
-| android-sender | 58/58 geçti (3 yeni) |
+| tv-receiver | 51/51 geçti (12 yeni: 3 belirteç, 5 `BackgroundShutdown`, 4 devralma) |
+| android-sender | 61/61 geçti (6 yeni) |
+| protocol-spec | 100/100 geçti |
 
 Gönderici yeni testler:
 - `alici sessiz kalirsa kopma algilanir ve yeniden baglanir`: 4 sn civarında algılandı.

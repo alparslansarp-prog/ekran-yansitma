@@ -54,6 +54,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
   val context = LocalContext.current
   val controller = remember { ReceiverController() }
   val state by controller.state.collectAsStateWithLifecycle()
+  val notice by controller.notice.collectAsStateWithLifecycle()
   val hint = remember { Transport.connectionHint(context) }
   // Yalnizca TLS portu duyurulur (debug'daki sifresiz port kesifte gorunmez)
   val advertiser = remember { DiscoveryAdvertiser(context.applicationContext, SecureReceiver.PORT) }
@@ -191,7 +192,29 @@ fun MainScreen(modifier: Modifier = Modifier) {
     val qr = qrText
     if (peer == null && qr != null) QrPanel(qr, Modifier.align(Alignment.BottomEnd).safeDrawingPadding().padding(32.dp))
     pinPrompt?.let { PinPanel(it, Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(32.dp)) }
+    ConnectedNotice(notice, Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(32.dp))
   }
+}
+
+/** Kullanici yansitmayi baslatinca (veya devralinca) kisa sure "[ad] baglandi" gosterir. */
+@Composable
+private fun ConnectedNotice(notice: ReceiverController.Notice?, modifier: Modifier = Modifier) {
+  var visible by remember { mutableStateOf<ReceiverController.Notice?>(null) }
+  LaunchedEffect(notice?.id) {
+    if (notice == null) return@LaunchedEffect
+    visible = notice
+    delay(NOTICE_MS)
+    visible = null
+  }
+  val shown = visible ?: return
+  // Ad gondericiden gelir: tek satir, en fazla 40 karakter
+  val name = shown.deviceName.replace(Regex("\\s+"), " ").trim().take(MAX_NAME_CHARS)
+  Text(
+    stringResource(R.string.receiver_connected_notice, name),
+    color = Color.White,
+    style = MaterialTheme.typography.titleLarge,
+    modifier = modifier.background(Color(0xE0202020)).padding(horizontal = 24.dp, vertical = 12.dp),
+  )
 }
 
 /** Eslesme QR'i (bolum 3.2): telefonda "QR tara" ile okunur; tek kullanimlik, 5 dk gecerli. */
@@ -245,3 +268,5 @@ private fun discoveryText(state: DiscoveryAdvertiser.State): String? = when (sta
 
 private const val DEFAULT_ASPECT = 9f / 16f
 private const val TAG = "MainScreen"
+private const val NOTICE_MS = 3_000L
+private const val MAX_NAME_CHARS = 40

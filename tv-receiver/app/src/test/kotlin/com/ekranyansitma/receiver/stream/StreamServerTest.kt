@@ -43,7 +43,11 @@ class StreamServerTest {
 
     override fun onDisconnected(reason: String?) = disconnected.countDown()
 
-    override fun onControlConnected() = Unit
+    val controlConnections = CopyOnWriteArrayList<Pair<String, Boolean>>()
+
+    override fun onControlConnected(deviceName: String, announce: Boolean) {
+      controlConnections += deviceName to announce
+    }
 
     override fun onClockSample(sample: ClockSample) = Unit
   }
@@ -97,13 +101,20 @@ class StreamServerTest {
   }
 
   /** Kontrol baglantisini acar, oturumu baslatir; belirteci dondurur. */
-  private fun openSession(s: StreamServer): Pair<Socket, String> {
+  private fun openSession(s: StreamServer, device: String = "test", takeover: Boolean = false): Pair<Socket, String> =
+    openSessionWithInput(s, device, takeover).let { (c, _, t) -> c to t }
+
+  /** [openSession] gibi; ayrica kontrol baglantisinin (tamponlu) girdi akisini dondurur. */
+  private fun openSessionWithInput(s: StreamServer, device: String, takeover: Boolean): Triple<Socket, InputStream, String> {
     val (control, input) = connect(s)
-    ControlCodec.write(hello(ControlMessage.Role.CONTROL), control.getOutputStream())
+    ControlCodec.write(
+      ControlMessage.Hello(Protocol.VERSION, ControlMessage.Role.CONTROL, device, takeover = takeover),
+      control.getOutputStream(),
+    )
     assertEquals(ControlMessage.HelloAck(Protocol.VERSION, paired = true), readControl(input))
     ControlCodec.write(ControlMessage.Start(1920, 1080, 60, 8_000_000, audio = true), control.getOutputStream())
     val ack = readControl(input) as ControlMessage.StartAck
-    return control to ack.session
+    return Triple(control, input, ack.session)
   }
 
   /** Karsi taraf baglantiyi kapatti mi (okuma akis sonu veriyor mu). */
@@ -251,5 +262,61 @@ class StreamServerTest {
     val (media, _) = connect(s)
     ControlCodec.write(hello(ControlMessage.Role.MEDIA, token), media.getOutputStream())
     assertTrue(events.connected.await(2, TimeUnit.SECONDS))
+  }
+
+  /** Kontrol baglantisinin `replaced` alip almadigini (ping'leri atlayarak) bekler. */
+  private fun awaitReplaced(input: InputStream): ControlMessage.Replaced? {
+    repeat(50) {
+      val m = runCatching { ControlCodec.read(input) }.getOrNull() ?: return null
+      if (m is ControlMessage.Replaced) return m
+    }
+    return null
+  }
+
+  @Test
+  fun `baska cihaz takeover ile gelince devralir, eski cihaza replaced gider`() {
+    val s = startServer()
+    val (_, oldIn, _) = openSessionWithInput(s, "Telefon", takeover = true)
+    openSession(s, device = "Tablet", takeover = true)
+    assertEquals(ControlMessage.Replaced("Tablet"), awaitReplaced(oldIn))
+    assertEquals(listOf("Telefon" to true, "Tablet" to true), events.controlConnections.toList())
+  }
+
+  @Test
+  fun `baska cihaz yansitirken otomatik yeniden deneme reddedilir`() {
+    val s = startServer()
+    val (active, activeIn, _) = openSessionWithInput(s, "Tablet", takeover = true)
+    val (retry, retryIn) = connect(s)
+    ControlCodec.write(
+      ControlMessage.Hello(Protocol.VERSION, ControlMessage.Role.CONTROL, "Telefon", takeover = false),
+      retry.getOutputStream(),
+    )
+    assertEquals(ControlMessage.HelloAck(Protocol.VERSION, paired = true), readControl(retryIn))
+    assertEquals(ControlMessage.Replaced("Tablet"), awaitReplaced(retryIn))
+    // Sunucu karsi tarafin kapatmasini bekler, kapatmazsa en gec ~2 sn'de kendisi kapatir
+    retry.soTimeout = 4_000
+    assertTrue(closedByServer(retryIn))
+    // Etkin cihaz etkilenmedi: hala ping aliyor, replaced almadi
+    assertTrue(ControlCodec.read(activeIn) is ControlMessage.Ping)
+    assertEquals(listOf("Tablet" to true), events.controlConnections.toList())
+    active.close()
+  }
+
+  @Test
+  fun `ayni cihazin yeniden baglanmasi sessizce eskisinin yerini alir`() {
+    val s = startServer()
+    val (_, oldIn, _) = openSessionWithInput(s, "Telefon", takeover = true)
+    openSession(s, device = "Telefon", takeover = false)
+    assertNull(awaitReplaced(oldIn))
+    assertEquals(listOf("Telefon" to true, "Telefon" to false), events.controlConnections.toList())
+  }
+
+  @Test
+  fun `etkin cihaz kapaninca otomatik deneme kabul edilir`() {
+    val s = startServer()
+    val (active, _) = openSession(s, device = "Tablet", takeover = true)
+    active.close()
+    Thread.sleep(200)
+    openSession(s, device = "Telefon", takeover = false) // start_ack geldiyse kabul edildi
   }
 }

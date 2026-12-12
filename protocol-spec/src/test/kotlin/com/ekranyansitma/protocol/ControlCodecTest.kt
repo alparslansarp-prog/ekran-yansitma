@@ -14,6 +14,7 @@ class ControlCodecTest {
   private val allMessages: List<ControlMessage> = listOf(
     Hello(v = 1, role = Role.CONTROL, deviceName = "Galaxy A37"),
     Hello(v = 1, role = Role.MEDIA, deviceName = "Galaxy A37", session = "abc123"),
+    Hello(v = 1, role = Role.CONTROL, deviceName = "Galaxy A37", takeover = true),
     HelloAck(v = 1, paired = true),
     PairRequest(method = PairMethod.QR, proof = "ZmFrZS1wcm9vZg"),
     Pake(round = 1, data = "AAEC"),
@@ -24,6 +25,7 @@ class ControlCodecTest {
     StartAck(session = "abc123"),
     Stop(reason = "user"),
     Stop(),
+    ControlMessage.Replaced(by = "Galaxy Tab S10+"),
     KeyframeRequest,
     Ping(id = 7, t0 = 1_000_000),
     Pong(id = 7, t0 = 1_000_000, t1 = 5_000_100, t2 = 5_000_200),
@@ -63,6 +65,12 @@ class ControlCodecTest {
       """{"t":"hello","v":1,"role":"media","deviceName":"A","session":"s"}""",
       ControlCodec.encode(Hello(1, Role.MEDIA, "A", "s")).decodeToString(),
     )
+    // takeover yalnizca true iken yazilir (v1.0.7); eski alicilar alani yok sayar
+    assertEquals(
+      """{"t":"hello","v":1,"role":"control","deviceName":"A","takeover":true}""",
+      ControlCodec.encode(Hello(1, Role.CONTROL, "A", takeover = true)).decodeToString(),
+    )
+    assertEquals("""{"t":"replaced","by":"Tablet"}""", ControlCodec.encode(ControlMessage.Replaced("Tablet")).decodeToString())
   }
 
   @Test

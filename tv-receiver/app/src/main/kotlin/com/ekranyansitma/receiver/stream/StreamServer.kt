@@ -33,7 +33,13 @@ import kotlin.concurrent.thread
  *   kontrol baglantisininkiyle ayni olmali; belirtec tek kullanimliktir ve `start_ack`'ten sonra
  *   [MEDIA_TOKEN_TTL_MS] icinde kullanilmalidir. Degilse baglanti kapatilir.
  *
- * Ayni anda tek gonderici: yeni bir kontrol baglantisi eskisini (ve medyasini) kapatir.
+ * Ayni anda tek gonderici (bolum 4, v1.0.7):
+ * - ayni cihazin yeni kontrol baglantisi (kendi yeniden baglanmasi) eskisini sessizce kapatir;
+ * - baska bir cihaz `hello(takeover=true)` ile gelirse (kullanici baslatti) yansitmayi devralir; eski cihaza
+ *   `replaced(by)` gider ve o cihaz kendiliginden yeniden baglanmaz;
+ * - baska bir cihaz `takeover=false` ile gelirse (otomatik yeniden deneme) `replaced(by=etkin cihaz)` ile
+ *   reddedilir. Boylece iki gonderici birbirini dongu halinde dusuremez.
+ * Gondericiden [CONTROL_IDLE_TIMEOUT_MS] boyunca hic mesaj (pong) gelmezse kontrol baglantisi kapatilir.
  *
  * [isAuthorized]: karsi tarafin parmak izi (sifresizde `null`) eslesmis mi. Eslesmemisse `hello_ack`
  * `paired=false` doner. [pairing] verildiyse ve baglanti TLS ise gonderici ardindan `pair_request`
@@ -80,6 +86,9 @@ class StreamServer(
   private var control: Socket? = null
   private var controlOut: OutputStream? = null
   private var session: Session? = null
+  /** Etkin kontrol baglantisinin sahibi: kimlik (TLS'te parmak izi; sifresiz debug'da ad) ve gorunen ad. */
+  private var activeDevice: String? = null
+  private var activeName: String? = null
 
   override fun start() {
     thread(name = "StreamServer-${serverSockets.label}") { acceptLoop() }
@@ -158,7 +167,7 @@ class StreamServer(
     Log.i(TAG, "${hello.role} baglantisi: $peer (${hello.deviceName})")
     when (hello.role) {
       ControlMessage.Role.MEDIA -> mediaSession(socket, input, peer, hello, fingerprint)
-      ControlMessage.Role.CONTROL -> controlSession(socket, input, fingerprint, hello.deviceName)
+      ControlMessage.Role.CONTROL -> controlSession(socket, input, fingerprint, hello.deviceName, hello.takeover)
     }
   }
 
@@ -200,7 +209,7 @@ class StreamServer(
     }
   }
 
-  private fun controlSession(socket: Socket, input: InputStream, fingerprint: String?, deviceName: String) {
+  private fun controlSession(socket: Socket, input: InputStream, fingerprint: String?, deviceName: String, takeover: Boolean) {
     val out = BufferedOutputStream(socket.getOutputStream())
     val paired = isAuthorized(fingerprint)
     try {
@@ -216,15 +225,44 @@ class StreamServer(
       socket.close()
       return
     }
-    val previous = synchronized(lock) {
-      val old = listOfNotNull(control, media)
-      control = socket
-      controlOut = out
-      session = null
-      old // eski medya kendi finally'sinde temizlenir ve ayrilma bildirilir
+    var busyWith: String? = null
+    var displaced: Pair<Socket, OutputStream>? = null
+    var oldMedia: Socket? = null
+    var sameDeviceControl: Socket? = null
+    val device = fingerprint ?: "sifresiz:$deviceName"
+    synchronized(lock) {
+      val current = control
+      val otherDevice = current != null && activeDevice != device
+      if (otherDevice && !takeover) {
+        busyWith = activeName
+      } else {
+        if (otherDevice) displaced = current!! to controlOut!! else sameDeviceControl = current
+        oldMedia = media // eski medya kendi finally'sinde temizlenir ve ayrilma bildirilir
+        control = socket
+        controlOut = out
+        session = null
+        activeDevice = device
+        activeName = deviceName
+      }
     }
-    previous.forEach { runCatching { it.close() } }
-    listener.onControlConnected()
+    busyWith?.let { active ->
+      Log.i(TAG, "Otomatik yeniden deneme reddedildi: $deviceName (yansitan: $active)")
+      runCatching { writeControl(out, ControlMessage.Replaced(active)) }
+      closeAfterPeer(socket, input)
+      return
+    }
+    displaced?.let { (old, oldOut) ->
+      Log.i(TAG, "Yansitmayi $deviceName devraldi; onceki gondericiye bildiriliyor")
+      runCatching { writeControl(oldOut, ControlMessage.Replaced(deviceName)) }
+      // Mesaj ulassin diye eski kontrol hemen kapatilmaz: gonderici kendisi kapatir, yoksa birazdan kapatilir
+      thread(name = "StreamServer-displaced", isDaemon = true) {
+        runCatching { Thread.sleep(DISPLACED_CLOSE_DELAY_MS) }
+        runCatching { old.close() }
+      }
+    }
+    listOfNotNull(oldMedia, sameDeviceControl).forEach { runCatching { it.close() } }
+    socket.soTimeout = CONTROL_IDLE_TIMEOUT_MS
+    listener.onControlConnected(deviceName, announce = takeover)
     val pinger = thread(name = "StreamServer-ping") { pingLoop(out) }
     try {
       while (true) {
@@ -233,9 +271,16 @@ class StreamServer(
         when (message) {
           is ControlMessage.Start -> {
             val token = SessionToken.generate()
-            synchronized(lock) { if (control === socket) session = Session(token, fingerprint, nowMs()) }
-            writeControl(out, ControlMessage.StartAck(token))
-            Log.i(TAG, "Oturum basladi: ${message.width}x${message.height} ${message.fps} fps ses=${message.audio}")
+            val current = synchronized(lock) {
+              (control === socket).also { if (it) session = Session(token, fingerprint, nowMs()) }
+            }
+            if (current) {
+              writeControl(out, ControlMessage.StartAck(token))
+              Log.i(TAG, "Oturum basladi: ${message.width}x${message.height} ${message.fps} fps ses=${message.audio}")
+            } else {
+              // Bu arada baska cihaz devraldi; `replaced` gonderildi, oturum acilmaz
+              Log.i(TAG, "Devralinmis baglantinin start istegi yok sayildi")
+            }
           }
           is ControlMessage.Pong -> try {
             listener.onClockSample(ClockSync.sample(message, receivedUs))
@@ -263,6 +308,8 @@ class StreamServer(
           control = null
           controlOut = null
           session = null
+          activeDevice = null
+          activeName = null
           media // alanı medya is parcacigi temizler; boylece onDisconnected bildirilir
         } else {
           null
@@ -321,6 +368,22 @@ class StreamServer(
   }
 
   /** Ping, yanitlar ve anahtar kare istegi farkli is parcaciklarindan yazilir. */
+  /**
+   * Reddedilen baglantiyi karsi taraf kapatana dek (en fazla [DISPLACED_CLOSE_DELAY_MS]) okuyup atar, sonra
+   * kapatir. Hemen kapatmak, okunmamis veri yuzunden RST gonderip `replaced` mesajini yok edebilir.
+   */
+  private fun closeAfterPeer(socket: Socket, input: InputStream) {
+    try {
+      socket.soTimeout = DISPLACED_CLOSE_DELAY_MS.toInt()
+      val buffer = ByteArray(4096)
+      while (input.read(buffer) >= 0) Unit
+    } catch (e: IOException) {
+      // zaman asimi veya karsi taraf kapatti
+    } finally {
+      socket.close()
+    }
+  }
+
   private fun writeControl(out: OutputStream, message: ControlMessage) {
     synchronized(out) { ControlCodec.write(message, out) }
   }
@@ -332,6 +395,10 @@ class StreamServer(
     private const val TAG = "StreamServer"
     private const val READ_BUFFER_BYTES = 256 * 1024
     private const val HELLO_TIMEOUT_MS = 5_000
+    /** Alici saniyede bir ping atar, gonderici her birine pong doner; bu kadar sessizlik kopma demektir. */
+    private const val CONTROL_IDLE_TIMEOUT_MS = 4_000
+    /** `replaced` gonderilen baglantinin en gec kapatilacagi sure. */
+    private const val DISPLACED_CLOSE_DELAY_MS = 2_000L
     /** `start_ack`'teki belirtecin medya baglantisinda kullanilabilecegi en uzun sure (protokol bolum 4). */
     const val MEDIA_TOKEN_TTL_MS = 10_000L
     /** `hello_ack(paired=false)`'tan sonra `pair_request` icin beklenen en uzun sure. */

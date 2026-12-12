@@ -70,6 +70,7 @@ class ScreenCaptureService : Service() {
     override fun onStateChanged(state: StreamSender.State) {
       CaptureSession.updateLink(state)
       if (state is StreamSender.State.Connected) recordVerifiedConnection()
+      if (state is StreamSender.State.Replaced) mainHandler.post { onReplaced(state.by) }
     }
 
     override fun onKeyframeNeeded() {
@@ -251,6 +252,14 @@ class ScreenCaptureService : Service() {
     vd.surface = enc.inputSurface
   }
 
+  /** Baska cihaz yansitmayi devraldi: yakalama tamamen durur, yeniden baglanma yalnizca kullanicidan. */
+  private fun onReplaced(by: String) {
+    Log.i(TAG, "Yansitma baska cihaz tarafindan devralindi; yakalama durduruluyor")
+    stopCapture()
+    CaptureSession.update(CaptureState.Replaced(by.replace(Regex("\\s+"), " ").trim().take(MAX_PEER_NAME_CHARS)))
+    stopSelf()
+  }
+
   private fun fail(message: String) {
     Log.e(TAG, message)
     stopCapture()
@@ -302,6 +311,7 @@ class ScreenCaptureService : Service() {
     private const val NOTIFICATION_ID = 1
     private const val ACTION_START = "com.ekranyansitma.sender.capture.START"
     private const val ACTION_STOP = "com.ekranyansitma.sender.capture.STOP"
+    private const val MAX_PEER_NAME_CHARS = 40
     private const val EXTRA_RESULT_CODE = "resultCode"
     private const val EXTRA_DATA = "data"
     private const val EXTRA_TARGET = "target"

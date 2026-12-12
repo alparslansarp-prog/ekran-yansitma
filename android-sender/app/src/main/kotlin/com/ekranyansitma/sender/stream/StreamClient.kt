@@ -62,6 +62,9 @@ class StreamClient(
   /** Yeniden denenmeyecek hata: eslesme yok veya protokol surumu uyusmuyor. */
   private class FatalException(message: String) : Exception(message)
 
+  /** Yansitmayi baska cihaz devraldi; yeniden denenmez (bolum 4, v1.0.7). */
+  private class ReplacedException(val by: String) : Exception("Yansıtmayı $by devraldı")
+
   private val queue = PriorityMediaQueue(videoCapacity = QUEUE_CAPACITY)
   private val worker = thread(start = false, name = "StreamClient-${connector.label}") { retryLoop() }
   private val controlWriteLock = Any()
@@ -79,6 +82,12 @@ class StreamClient(
   @Volatile private var controlOut: OutputStream? = null
   @Volatile private var mediaError: String? = null
   @Volatile private var playbackMode = ControlMessage.PlaybackMode.FILM
+  /**
+   * Kullanicinin baslattigi baglanti: ilk oturum acilana dek `hello(takeover=true)` gonderilir ve alicida
+   * baska cihaz yansitiyorsa devralinir. Bir oturum acildiktan sonraki otomatik yeniden denemeler `false`
+   * gonderir; boylece baska bir cihazi asla kendiliginden dusurmez.
+   */
+  @Volatile private var takeover = true
 
   override fun start(session: ControlMessage.Start) {
     startMessage = session
@@ -149,6 +158,10 @@ class StreamClient(
       try {
         runSession()
         if (!closed) listener.onStateChanged(StreamSender.State.Failed(mediaError ?: "Alıcı bağlantıyı kapattı"))
+      } catch (e: ReplacedException) {
+        Log.i(TAG, "Yansitmayi baska cihaz devraldi; yeniden denenmeyecek")
+        if (!closed) listener.onStateChanged(StreamSender.State.Replaced(e.by))
+        return
       } catch (e: FatalException) {
         Log.w(TAG, "Kalici hata: ${e.message}")
         if (!closed) listener.onStateChanged(StreamSender.State.Failed(e.message))
@@ -185,12 +198,13 @@ class StreamClient(
       control.soTimeout = HANDSHAKE_TIMEOUT_MS
       val input = BufferedInputStream(control.getInputStream())
       val out = BufferedOutputStream(control.getOutputStream())
-      writeControl(out, hello(ControlMessage.Role.CONTROL))
+      writeControl(out, hello(ControlMessage.Role.CONTROL).copy(takeover = takeover))
       when (val reply = ControlCodec.read(input)) {
         is ControlMessage.HelloAck -> {
           if (reply.v != Protocol.VERSION) throw FatalException("Alıcı farklı bir protokol sürümü kullanıyor (${reply.v})")
           if (!reply.paired) throw FatalException("Alıcı bu cihazla eşleşmemiş")
         }
+        is ControlMessage.Replaced -> throw ReplacedException(reply.by)
         is ControlMessage.Error -> throw FatalException(
           if (reply.code == "version") "Alıcı farklı bir protokol sürümü kullanıyor" else "Alıcı hatası: ${reply.message}",
         )
@@ -200,6 +214,7 @@ class StreamClient(
       writeControl(out, ControlMessage.SetPlaybackMode(playbackMode))
       writeControl(out, checkNotNull(startMessage))
       val token = awaitStartAck(input, out)
+      takeover = false
       control.soTimeout = CONTROL_IDLE_TIMEOUT_MS
       controlOut = out
       Log.i(TAG, "Oturum acildi (${connector.label}): $host:$port, mod=$playbackMode")
@@ -222,6 +237,7 @@ class StreamClient(
       val receivedUs = nowUs()
       when (message) {
         is ControlMessage.StartAck -> return message.session
+        is ControlMessage.Replaced -> throw ReplacedException(message.by)
         is ControlMessage.Ping -> pong(message, receivedUs, out)
         is ControlMessage.Error -> throw FatalException("Alıcı oturumu reddetti: ${message.message}")
         else -> Log.w(TAG, "start_ack beklenirken: $message")
@@ -251,6 +267,7 @@ class StreamClient(
           Log.i(TAG, "Alici oturumu kapatti: ${message.reason ?: "-"}")
           return
         }
+        is ControlMessage.Replaced -> throw ReplacedException(message.by)
         else -> Log.w(TAG, "Beklenmeyen kontrol mesaji: $message")
       }
     }

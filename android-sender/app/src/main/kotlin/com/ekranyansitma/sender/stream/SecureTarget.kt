@@ -1,7 +1,6 @@
 package com.ekranyansitma.sender.stream
 
 import android.content.Context
-import android.os.Build
 import android.util.Log
 import com.ekranyansitma.protocol.tls.PinnedTrustManager
 import com.ekranyansitma.protocol.tls.Tls
@@ -27,6 +26,6 @@ internal object SecureTarget {
     val identity = DeviceIdentity.getOrCreate()
     Log.i(TAG, "Bu cihazin parmak izi: ${identity.fingerprint}")
     val tls = Tls.context(identity, PinnedTrustManager { it == pin })
-    return StreamClient(host, port, Build.MODEL, StreamClient.TlsConnector(tls), listener, WifiNetwork(context))
+    return StreamClient(host, port, DeviceName.get(context), StreamClient.TlsConnector(tls), listener, WifiNetwork(context))
   }
 }

@@ -1,4 +1,4 @@
-# Ekran Yansıtma Protokolü — v1.0.6
+# Ekran Yansıtma Protokolü — v1.0.7
 
 Durum: **v1.0 YAYIMLANDI** (9 Aralık 2026, proje sahibinin FAZ 3 kapı onayıyla). Bölüm 8'deki 4 açık
 sorunun hepsi karara bağlandı. Bundan sonraki değişiklikler sürüm notuyla yapılır (bölüm 9).
@@ -173,6 +173,18 @@ Zamanlama:
   almazsa bağlantıyı kopmuş sayar.
 - Eşleşmesi olmayan veya sürümü uyuşmayan alıcıya yeniden denenmez.
 
+**Aynı anda tek gönderici (v1.0.7; proje sahibinin 12 Aralık 2026 kararı: son bağlanan kazanır).**
+- Kontrol `hello`'sunda `takeover` alanı var. Yalnızca kullanıcının başlattığı bağlantıda ("Yakalamayı başlat", "Yeniden bağlan") `true` olur; ilk oturum açılınca gönderici bunu `false` yapar.
+- Alıcıda başka bir cihaz yansıtırken:
+  - `takeover=true` gelirse yeni cihaz devralır; eski cihaza `replaced(by=yeni cihazın adı)` gönderilir;
+  - `takeover=false` gelirse (otomatik yeniden deneme) yeni bağlantıya `hello_ack`'ten sonra `replaced(by=etkin cihazın adı)` gönderilir ve bağlantı kapatılır.
+- `replaced` alan gönderici kendiliğinden yeniden bağlanmaz ve ekranı yakalamayı durdurur. Yalnızca kullanıcı yeniden başlatabilir.
+- Aynı cihazın (aynı parmak izi) yeni bağlantısı, `takeover` ne olursa olsun, eskisinin yerini sessizce alır (kendi yeniden bağlanması).
+- Alıcı göndericiden 4 sn hiç mesaj (`pong`) almazsa kontrol bağlantısını kapatır. Haber vermeden kaybolan cihaz alıcıyı meşgul tutmaz.
+- `replaced` gönderilen bağlantı hemen kapatılmaz: karşı taraf kapatana dek, en fazla 2 sn beklenir. Hemen kapatmak, okunmamış veri yüzünden RST gönderip mesajı yok edebilir.
+
+Böylece otomatik denemeler başka bir cihazı hiçbir zaman düşüremez; iki cihazın birbirini sürekli düşürdüğü döngü oluşamaz.
+
 ## 5. Kontrol kanalı
 
 ### 5.1 Çerçeve biçimi
@@ -194,6 +206,7 @@ En fazla 64 KiB. Her mesajda `"t"` (tip) alanı bulunur.
 | `start` | G→A | `width`, `height`, `fps`, `bitrate`, `audio` (bool) | Oturum başlat; A yanıtında `session` token döner |
 | `start_ack` | A→G | `session` | Medya bağlantısı bu token ile açılır |
 | `stop` | iki yön | `reason` | Oturumu kapat |
+| `replaced` | A→G | `by` (cihaz adı) | Yansıtmayı başka cihaz devraldı (veya alıcı onunla meşgul); gönderici yeniden denemez (v1.0.7) |
 | `keyframe` | A→G | — | Alıcı kod çözmeyi kaybetti, anahtar kare iste |
 | `playback_mode` | G→A | `mode`: `film` \| `low_latency` | Oynatma modu (bölüm 8, soru 3). Kontrol bağlantısı kurulunca ve kullanıcı değiştirince gönderilir; gelmezse alıcı `film` uygular |
 | `ping` | iki yön | `id`, `t0` (gönderenin gönderme anı, µs) | Gidiş-dönüş süresi ve saat farkı ölçümü |
@@ -327,6 +340,12 @@ kamera ile "ekrandan ekrana" ölçümle doğrulanır.
    eklenir (docs/yapilacaklar.md).
 
 ## 9. Sürüm notları
+
+- **v1.0.7 (12 Aralık 2026):** aynı anda tek gönderici kuralı (bölüm 4):
+  - `hello.takeover` alanı ve yeni `replaced(by)` mesajı;
+  - alıcı tarafında 4 sn sessizlik = kopma.
+
+  Yeni alan isteğe bağlı (varsayılan `false`) ve yalnız `true` iken yazılır. `replaced`'ı tanımayan eski gönderici onu protokol hatası sayar ve yeniden dener; bu yüzden iki uygulama birlikte güncellenmeli.
 
 - **v1.0.6 (12 Aralık 2026):** bölüm 4'e iki ekleme:
   - oturum belirteci tek kullanımlık ve 10 sn süreli;

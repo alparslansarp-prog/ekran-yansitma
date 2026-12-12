@@ -26,6 +26,12 @@ interface StreamSender {
     data object Connected : State
 
     data class Failed(val reason: String?) : State
+
+    /**
+     * Yansitmayi [by] adli cihaz devraldi (protokol bolum 4, v1.0.7). Kalici: yeniden denenmez; yalnizca
+     * kullanici yeniden baslatabilir.
+     */
+    data class Replaced(val by: String) : State
   }
 
   /** Geri cagrilar ag is parcaciginda gelir. */

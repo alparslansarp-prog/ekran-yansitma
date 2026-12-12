@@ -60,9 +60,12 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
 - [ ] **FAZ 8 (UDP değerlendirmesi) için ipucu.** Akıştaki takılmaların çoğu 200–230 ms; bu, TCP'nin
   en düşük yeniden gönderme bekleyişine (200 ms) denk. Takılmalar seyrek paket kaybından geliyorsa UDP
   yardım edebilir (kanıtlanmadı). Proje sahibinin kararı: UDP FAZ 8'de kalıyor.
-- [ ] **İki eşleşmiş gönderici birbirini sonsuza dek düşürüyor (12 Aralık 2026, adım 7 testi).** TV "yeni
-  bağlanan eskisini kapatır", gönderici "kopunca hemen yeniden dene" diyor; iki cihaz ~1,3 sn'de bir el
-  değiştiriyor. Ürün kararı bekliyor (proje sahibine soruldu); çözüm adım 9 öncesi yapılmalı.
+- [ ] **Devralma sırasında TV'de kısa görsel pürüzler (FAZ 5).** El değiştirirken ~1 sn bekleme ekranı ve
+  "Son bağlantı: Bağlantı hatası: Socket closed" görünüyor (devralma hata değil); "[ad] bağlandı" bildirimi
+  bekleme ekranındaki "Bağlantı yöntemi" satırının üstüne biniyor
+  (docs/test-sonuclari/2026-12-12-faz4-adim7-yeniden-baglanma.md).
+- [ ] **TV'de gösterilen gönderici adı kullanıcının cihaz adıdır** (Ayarlar'daki ad; kişi adı içerebilir).
+  Ad, devralma mesajında diğer cihazda ve TV'de görünür. Gizlilik politikasında belirtilmeli (FAZ 10).
 - [ ] **TV'de arka plandan dönünce görüntü ~3 sn gecikiyor** (oturum sürüyorsa yeni kod çözücü anahtar kare
   bekliyor). Yüzey yeniden oluşunca hemen anahtar kare istenmeli. FAZ 5 (TV) veya adım 9.
 - [ ] **TV arka plandayken ses 60 sn boyunca çalmaya devam ediyor** (sonra sunucu kapanınca durur). İstenirse

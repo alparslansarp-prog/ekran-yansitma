@@ -3,6 +3,8 @@
 
     <string name="capture_start">Yakalamayı başlat</string>
     <string name="capture_stop">Durdur</string>
+    <string name="capture_reconnect">Yeniden bağlan</string>
+    <string name="capture_state_replaced">Yansıtma %1$s tarafından devralındı.</string>
     <string name="capture_channel_name">Ekran yakalama</string>
     <string name="capture_notification_title">Ekran yakalanıyor</string>
     <string name="capture_state_idle">Hazır.</string>
@@ -51,7 +53,7 @@
     <string name="target_label">Alıcı adresi (IP)</string>
     <string name="link_connecting">Alıcıya bağlanılıyor…</string>
     <string name="link_connected">Alıcıya bağlı, görüntü gönderiliyor</string>
-    <string name="link_failed">Bağlantı yok: %1$s (2 sn sonra yeniden denenecek)</string>
+    <string name="link_failed">Bağlantı yok: %1$s (yeniden deneniyor)</string>
     <string name="capture_state_failed">Hata: %1$s</string>
     <string name="capture_state_running">Kodlayıcı: %1$s\nBoyut: %2$d×%3$d, hedef %4$d fps, %5$.1f Mbit/sn</string>
     <string name="audio_on">Ses: %1$s, Opus 48 kHz stereo</string>

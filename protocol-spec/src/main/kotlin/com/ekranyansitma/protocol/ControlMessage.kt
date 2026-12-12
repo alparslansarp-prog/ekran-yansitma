@@ -30,6 +30,12 @@ sealed interface ControlMessage {
     val role: Role,
     val deviceName: String,
     val session: String? = null,
+    /**
+     * Yalnizca kontrol baglantisinda: kullanici yansitmayi kendisi baslatti ("Yakalamayi baslat" veya
+     * "Yeniden baglan"). Alicida baska bir cihaz yansitiyorsa onu devralir. Otomatik yeniden denemede
+     * `false`: baska cihaz yansitiyorsa alici `replaced` ile reddeder (bolum 4, v1.0.7).
+     */
+    val takeover: Boolean = false,
   ) : ControlMessage
 
   @Serializable
@@ -101,6 +107,14 @@ sealed interface ControlMessage {
   @Serializable
   @SerialName("stop")
   data class Stop(val reason: String? = null) : ControlMessage
+
+  /**
+   * A→G: yansitmayi [by] adli cihaz devraldi (veya otomatik yeniden denemede: alici [by] ile mesgul).
+   * Gonderici kendiliginden yeniden baglanmaz; yalnizca kullanici yeniden baslatabilir (bolum 4, v1.0.7).
+   */
+  @Serializable
+  @SerialName("replaced")
+  data class Replaced(val by: String) : ControlMessage
 
   /** A→G, alici kod cozmeyi kaybetti, anahtar kare istiyor. */
   @Serializable

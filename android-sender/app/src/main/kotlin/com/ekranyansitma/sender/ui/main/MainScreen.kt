@@ -70,6 +70,7 @@ import com.ekranyansitma.sender.pairing.PinPairingController
 import com.ekranyansitma.sender.pairing.QrPairingClient
 import com.ekranyansitma.sender.pairing.QrPairingController
 import com.ekranyansitma.sender.security.DeviceIdentity
+import com.ekranyansitma.sender.stream.DeviceName
 import com.ekranyansitma.sender.stream.StreamSender
 import com.ekranyansitma.sender.stream.Transport
 import com.ekranyansitma.sender.ui.qr.QrScanner
@@ -110,7 +111,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
   // Kayitli olmayan TV'ye dokununca PIN eslesmesi (FAZ 4 adim 5); basarida TV kaydedilir
   val pinPairing = remember {
     PinPairingController(
-      opener = PinPairingClient({ DeviceIdentity.getOrCreate() }, Build.MODEL),
+      opener = PinPairingClient({ DeviceIdentity.getOrCreate() }, DeviceName.get(context)),
       onPaired = { receiver, fingerprint -> runBlocking { pairingStore.pair(receiver.info.name, fingerprint, receiver.info.id) } },
     )
   }
@@ -128,7 +129,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
   // QR ile eslesme (FAZ 4 adim 6): kamera izni YALNIZCA "QR tara"ya basilinca istenir; reddedilirse PIN yolu
   val qrPairing = remember {
     QrPairingController(
-      client = QrPairingClient({ DeviceIdentity.getOrCreate() }, Build.MODEL),
+      client = QrPairingClient({ DeviceIdentity.getOrCreate() }, DeviceName.get(context)),
       onPaired = { tv -> runBlocking { pairingStore.pair(tv.name, tv.fingerprint, tv.id) } },
     )
   }
@@ -211,6 +212,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
     val statusText = when (val s = state) {
       CaptureState.Idle -> stringResource(R.string.capture_state_idle)
       is CaptureState.Failed -> stringResource(R.string.capture_state_failed, s.message)
+      is CaptureState.Replaced -> stringResource(R.string.capture_state_replaced, s.by)
       is CaptureState.Running -> stringResource(
         R.string.capture_state_running,
         s.codecName, s.config.width, s.config.height, s.config.fps, s.config.bitrate / 1_000_000.0,
@@ -286,10 +288,20 @@ fun MainScreen(modifier: Modifier = Modifier) {
         }
       }
     }
-    link?.let { Text(linkText(it), style = MaterialTheme.typography.bodyLarge) }
+    // Dugme degisken uzunluktaki baglanti metninin USTUNDE: metin degisince "Durdur" yer degistirmesin
+    // (docs/test-sonuclari/2026-12-12-faz4-adim7-yeniden-baglanma.md, "Durdur" incelemesi)
     Button(onClick = { if (running) ScreenCaptureService.stop(context) else startCapture() }) {
-      Text(stringResource(if (running) R.string.capture_stop else R.string.capture_start))
+      Text(
+        stringResource(
+          when {
+            running -> R.string.capture_stop
+            state is CaptureState.Replaced -> R.string.capture_reconnect
+            else -> R.string.capture_start
+          },
+        ),
+      )
     }
+    link?.let { Text(linkText(it), style = MaterialTheme.typography.bodyLarge) }
 
     Text(
       stringResource(
@@ -544,6 +556,7 @@ private fun linkText(link: StreamSender.State): String = when (link) {
   StreamSender.State.Connecting -> stringResource(R.string.link_connecting)
   StreamSender.State.Connected -> stringResource(R.string.link_connected)
   is StreamSender.State.Failed -> stringResource(R.string.link_failed, link.reason.orEmpty())
+  is StreamSender.State.Replaced -> stringResource(R.string.capture_state_replaced, link.by)
 }
 
 private const val PIN_LENGTH = 6

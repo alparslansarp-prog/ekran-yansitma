@@ -1,7 +1,6 @@
 package com.ekranyansitma.sender.stream
 
 import android.content.Context
-import android.os.Build
 import android.util.Log
 
 /**
@@ -26,6 +25,6 @@ object Transport {
     val host = trimmed.substringBefore(':')
     val port = trimmed.substringAfter(':', "").toIntOrNull() ?: PLAIN_PORT
     Log.w(TAG, "SIFRESIZ baglanti (yalnizca debug): $host:$port")
-    return StreamClient(host, port, Build.MODEL, DebugTcpConnector, listener, WifiNetwork(context))
+    return StreamClient(host, port, DeviceName.get(context), DebugTcpConnector, listener, WifiNetwork(context))
   }
 }

@@ -26,8 +26,12 @@ interface StreamReceiver {
     /** @param reason Hata yoksa (karsi taraf duzgun kapattiysa) `null`. */
     fun onDisconnected(reason: String?)
 
-    /** Yeni kontrol baglantisi kuruldu; onceki saat olcumleri artik gecersiz. */
-    fun onControlConnected()
+    /**
+     * Yeni kontrol baglantisi kuruldu; onceki saat olcumleri artik gecersiz.
+     * [announce]: kullanici yansitmayi kendisi baslatti (`hello.takeover`); TV kisa bir "[ad] baglandi"
+     * bildirimi gosterir. Otomatik yeniden baglanmada `false`.
+     */
+    fun onControlConnected(deviceName: String, announce: Boolean)
 
     /**
      * Kontrol kanalindaki her ping/pong'un sonucu (docs/protokol.md bolum 7).

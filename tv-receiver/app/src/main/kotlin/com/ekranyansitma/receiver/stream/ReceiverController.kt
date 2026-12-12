@@ -68,6 +68,12 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener, Audio
   private var lastConfig: MediaFrame? = null
   private val rendered = AtomicLong()
 
+  /** TV'de kisa sure gosterilen "[ad] baglandi" bildirimi; [id] her yeni bildirimde artar. */
+  data class Notice(val deviceName: String, val id: Long)
+
+  private val _notice = MutableStateFlow<Notice?>(null)
+  val notice: StateFlow<Notice?> = _notice.asStateFlow()
+
   private val _state = MutableStateFlow(State())
   val state: StateFlow<State> = _state.asStateFlow()
 
@@ -206,9 +212,10 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener, Audio
     _state.update { it.copy(playbackMode = mode) }
   }
 
-  override fun onControlConnected() {
+  override fun onControlConnected(deviceName: String, announce: Boolean) {
     latency.resetClock()
     clockSamples.set(0)
+    if (announce) _notice.update { Notice(deviceName, (it?.id ?: 0) + 1) }
   }
 
   override fun onClockSample(sample: ClockSample) {
