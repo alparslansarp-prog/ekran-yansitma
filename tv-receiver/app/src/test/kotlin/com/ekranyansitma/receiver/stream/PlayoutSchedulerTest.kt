@@ -15,7 +15,8 @@ class PlayoutSchedulerTest {
    * Basit AudioTrack modeli: yazilan ses sirayla gercek zamanda calinir; hoparlore [halUs] sonra cikar.
    * Kuyruk bosalinca (yeni parca gelmeden calacak ses biterse) kesinti sayilir.
    */
-  private inner class FakeTrack(val halUs: Long) {
+  private inner class FakeTrack(val halUs: Long, val reportedHalUs: (chunk: Int) -> Long = { halUs }) {
+    var chunk = 0
     var queueEndUs = 0L
     var underruns = 0
     /** Yazmadan sonra tamponda bekleyen en fazla ses (µs); gercek AudioTrack bunu kapasiteyle sinirlar. */
@@ -24,7 +25,8 @@ class PlayoutSchedulerTest {
     fun write(nowUs: Long, scheduler: PlayoutScheduler, captureUs: Long, countUnderrun: Boolean): Long {
       if (queueEndUs in 1 until nowUs && countUnderrun) underruns++
       val start = maxOf(nowUs, queueEndUs)
-      val d = scheduler.decide(captureUs, nowUs, start + halUs, maxOf(0, queueEndUs - nowUs), chunkFrames)
+      // Zamanlayiciya bildirilen cikis ani (AudioTrack zaman damgasi) gercekten sapabilir
+      val d = scheduler.decide(captureUs, nowUs, start + reportedHalUs(chunk++), maxOf(0, queueEndUs - nowUs), chunkFrames)
       val silenceUs = d.silenceFrames * 1_000_000L / rate
       val keptUs = (chunkFrames - d.trimFrames) * 1_000_000L / rate
       queueEndUs = start + silenceUs + keptUs
@@ -67,6 +69,18 @@ class PlayoutSchedulerTest {
     run(FakeTrack(halUs = 100_000), scheduler, delays)
     // 50 ag + 100 donanim + 20 parca + 15 pay
     assertEquals(185_000.0, scheduler.targetUs.toDouble(), 2_000.0)
+  }
+
+  @Test
+  fun `AudioTrack baslarken tek bir yanlis zaman damgasi hedefi dusurmez`() {
+    // 12 Aralik 2026, Grundig TV: calma baslarken bir parcada cikis yolu 36 ms okundu (gercek ~100 ms).
+    // En kucuk degeri kullanan zamanlayici bunu 250 parca (5 sn) tuttu: hedef ~140 ms, ~90 kesinti.
+    val random = Random(7)
+    val delays = List(600) { 57_000L + random.nextLong(-8_000, 12_000) }
+    val track = FakeTrack(halUs = 100_000) { chunk -> if (chunk == 11) 36_000 else if (chunk == 10) 53_000 else 100_000 }
+    val scheduler = PlayoutScheduler(rate)
+    run(track, scheduler, delays, skipUnderrunChunks = 50)
+    assertEquals(0, track.underruns)
   }
 
   /** [start]'tan baslayan [lengthUs]'lik takilma: o araliktaki parcalar takilma bitince hep birden gelir. */

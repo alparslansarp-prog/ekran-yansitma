@@ -17,6 +17,12 @@ package com.ekranyansitma.receiver.stream
  * takilmadan sonra gelen yigin kirpilmaz, tamponu doldurur. Pay son takilmadan [STALL_HOLD_US]
  * boyunca korunur, sonra [STALL_DECAY_PER_CHUNK_US] adimlarla erir. Iyi agda pay 0'dir.
  *
+ * Cikis yolu: AudioTrack calmaya baslarken zaman damgasi birkac parca boyunca kararsiz (12 Aralik 2026,
+ * Grundig TV: bir parcada 36 ms, gercek ~100 ms). Bu yuzden ilk [OUTPUT_PATH_SETTLE_SAMPLES] gecerli olcum
+ * atilir ve en kucuk deger yerine gecerli olcumlerin [OUTPUT_PATH_PERCENTILE]. yuzdeligi kullanilir; tek
+ * bir dusuk olcum hedefi pencere boyunca (5 sn) dusurup her parcayi kirptirmasin. Gecerli olcum yokken
+ * karar verilmez (cikis yolu 0 sanilirsa hedef ~100 ms eksik kalir).
+ *
  * Tum zamanlar alicinin System.nanoTime saatinde µs. Is parcacigi guvenli degildir; tek bir
  * is parcacigindan (ses cikti dongusu) cagrilir, [targetUs] baska is parcacigindan okunabilir.
  */
@@ -36,6 +42,11 @@ class PlayoutScheduler(private val sampleRate: Int, private val windowSize: Int 
   private var next = 0
   private var stallReserveUs = 0L
   private var lastStallUs = 0L
+  private var validOutputSamples = 0
+  private val pathScratch = LongArray(windowSize)
+
+  /** Son hesaplanan cikis yolu (µs); baska is parcacigindan okunabilir. */
+  @Volatile private var publishedPathUs: Long? = null
 
   /**
    * AudioTrack tamponunun kapasitesi (µs); 0 = sinirsiz. Hedef, tampona sigmayacak kadar
@@ -65,12 +76,13 @@ class PlayoutScheduler(private val sampleRate: Int, private val windowSize: Int 
     // eskimis) gecersiz sayilir.
     val outputPath = predictedPlayUs - nowUs - bufferedUs
     val arrivalDelay = nowUs - captureUs
-    record(arrivalDelay, if (outputPath >= 0) outputPath else INVALID)
+    val usablePath = outputPath >= 0 && ++validOutputSamples > OUTPUT_PATH_SETTLE_SAMPLES
+    record(arrivalDelay, if (usablePath) outputPath else INVALID)
     if (count < WARMUP_CHUNKS) return Decision.WRITE
+    val path = computeOutputPath().also { publishedPathUs = it } ?: return Decision.WRITE
 
     val median = percentile(arrivalDelays, 50)
     updateStallReserve(arrivalDelay - median, nowUs)
-    val path = minimum(outputPaths).let { if (it == INVALID) 0L else it }
     // Kuyruk bosken eski zaman damgasi gecmisi gosterir; parca en erken simdi + cikis yolunda calar.
     val predicted = maxOf(predictedPlayUs, nowUs + bufferedUs + path)
     val network = maxOf(percentile(arrivalDelays, 95), median + stallReserveUs)
@@ -95,6 +107,8 @@ class PlayoutScheduler(private val sampleRate: Int, private val windowSize: Int 
     stallReserveUs = 0L
     lastStallUs = 0L
     stallReserveMs = 0
+    validOutputSamples = 0
+    publishedPathUs = null
   }
 
   /** Takilmada payi buyutur; [STALL_HOLD_US] boyunca takilma yoksa her parcada biraz eritir. */
@@ -121,20 +135,28 @@ class PlayoutScheduler(private val sampleRate: Int, private val windowSize: Int 
     return sorted[((count - 1) * p + 50) / 100]
   }
 
-  private fun minimum(values: LongArray): Long {
-    var m = Long.MAX_VALUE
-    for (i in 0 until count) if (values[i] < m) m = values[i]
-    return m
-  }
 
   private fun framesOf(us: Long): Int = (us * sampleRate / 1_000_000L).toInt()
 
-  /** Gecerli cikis yolu ornekleri arasindaki en kucuk deger (µs); yoksa null. Teshis icin. */
-  fun outputPathUs(): Long? = if (count == 0) null else minimum(outputPaths).takeIf { it != INVALID }
+  /** Gecerli cikis yolu olcumlerinin [OUTPUT_PATH_PERCENTILE]. yuzdeligi (µs); gecerli olcum yoksa null. */
+  private fun computeOutputPath(): Long? {
+    var n = 0
+    for (i in 0 until count) if (outputPaths[i] != INVALID) pathScratch[n++] = outputPaths[i]
+    if (n == 0) return null
+    pathScratch.sort(0, n)
+    return pathScratch[((n - 1) * OUTPUT_PATH_PERCENTILE + 50) / 100]
+  }
+
+  /** Zamanlayicinin kullandigi cikis yolu (µs), henuz yoksa null. Teshis icin; her is parcacigindan okunur. */
+  fun outputPathUs(): Long? = publishedPathUs
 
   companion object {
     private const val INVALID = Long.MAX_VALUE
     const val WARMUP_CHUNKS = 10
+    /** Calma baslarken atilan gecerli cikis yolu olcumu sayisi (5 parca = 100 ms). */
+    const val OUTPUT_PATH_SETTLE_SAMPLES = 5
+    /** Cikis yolu icin dusuk yuzdelik: tekil dusuk olcumlere dayanikli, takilmadaki sismeleri disarida birakir. */
+    const val OUTPUT_PATH_PERCENTILE = 10
     const val MARGIN_US = 15_000L
     const val EARLY_TOLERANCE_US = 10_000L
     const val LATE_TOLERANCE_US = 30_000L
