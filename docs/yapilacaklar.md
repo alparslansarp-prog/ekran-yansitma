@@ -6,6 +6,8 @@ ilgili test sonucu belgesine bağlantı verilir.
 ## Ofiste Grundig TV ile
 Proje sahibinin 12 Aralık 2026 listesi. TV'ye erişim olunca yapılacak; FAZ 4 kapısının TV gerektiren maddeleri buradadır.
 
+- [ ] **Önce:** TV'ye R8'li alıcı kurulsun, telefon TV ile **yeniden eşleşsin** (telefondaki TV kaydı adım 10 testinde silindi).
+- [ ] **QR'ı kamerayla okuma, R8'li sürümde** (proje sahibi elle tarar; evde tabletle de yapılabilir).
 - [ ] **Wi-Fi kapı testi:** ofiste **ikinci bir telefonun hotspot ağında**, A37 → Grundig TV, telefonda Wi-Fi 10 sn
   kapat-aç, 3 tekrar (ofis modemi telefonla uyumsuz sanıldığı için; asıl neden TDLS çıktı). Evde tablet alıcıyla geçti.
 - [ ] **TDLS düzeltmesinin TV'de doğrulanması:** kaydırılan içerikle Wi-Fi kapat-aç; aynı test **ofis modeminde** de
@@ -108,7 +110,10 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
 - [ ] **Release imzası geçici:** release APK'lar şimdilik yerel *debug* anahtarıyla imzalanıyor (cihazda
   denemek için, FAZ 4 adım 2). Play yayınından önce gerçek yükleme anahtarı oluşturulacak ve
   depo dışında saklanacak (anahtar dosyası asla commit edilmez).
-- [ ] **R8 (küçültme) release'te açılacak:** Bouncy Castle release APK'yı ~5,9 MB büyüttü.
+- [ ] **Her yayınlanan sürümün `mapping.txt` dosyası saklanacak** (R8; yoksa çökme kayıtları okunamaz). FAZ 4 sonundaki kapalı test sürümüyle başlar.
+- [ ] **"Unut" o TV'ye süren yansıtmayı durdurmuyor** (telefon, Ayarlar); yalnız kaydı siliyor. Durdurması beklenir (adım 10 raporu).
+- [ ] **Android 15+ alıcıda arka plan:** uygulama arka plana geçince sistem ağını ~6 sn'de kesiyor (tablette ölçüldü), öne gelince
+  yansıtma devam ediyor. 60 sn'lik `BackgroundShutdown` yalnız daha eski sürümlerde etkili olur. FAZ 5'te gözden geçirilecek (adım 10 raporu).
 - [ ] **Ses pts'si ile bip ölçümü arasında ~35–50 ms fark:** yakalama hattının zaman damgası.
   Kamera/mikrofonla "ekrandan ekrana" ölçümle doğrulanmalı (panel gecikmesi dahil).
 - [ ] **Bağlantı başında ses kırpılması:** gönderici açılırken biriken ~200–500 ms ses atılıyor

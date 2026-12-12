@@ -23,7 +23,10 @@ android {
       // GECICI: cihazda denemek icin yerel debug anahtariyla imzalanir. Play yayinindan once gercek
       // yukleme anahtariyla degistirilecek (docs/yapilacaklar.md); anahtar dosyasi depoya girmez.
       signingConfig = signingConfigs.getByName("debug")
-      isMinifyEnabled = false
+      // R8: kullanilmayan kodu ve kaynaklari atar, adlari kisaltir. Cokme kayitlarini okumak icin
+      // app/build/outputs/mapping/release/mapping.txt gerekir (yayinlanan her surumunki saklanmali)
+      isMinifyEnabled = true
+      isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }
   }

@@ -291,7 +291,7 @@ kamera ile "ekrandan ekrana" ölçümle doğrulanır.
    kaba kuvvetle bulunur).
    Doğrulama: JVM'de 9 test — aynı PIN, yanlış PIN, araya giren TLS ucu, yansıtılan/bozuk/eksik mesaj.
    **Kalan:** uygulamalara entegrasyon ve cihazda süre ölçümü (FAZ 4); 3 deneme sınırı alıcının eşleşme
-   durumunda uygulanacak; release'te R8 açılınca kütüphane boyutu küçülecek (şu an +5,9 MB).
+   durumunda uygulanacak; kütüphane release'te R8 ile küçültülür (adım 10).
 2. TLS 1.3 + kendinden imzalı sertifika + parmak izi doğrulaması için Android'de özel
    `TrustManager` gerekecek; FAZ 3'te prototiplenecek.
    **Karar (9 Aralık, prototiple doğrulandı):** TLS 1.3 yalnız; Android Keystore'da ECDSA P-256 anahtar

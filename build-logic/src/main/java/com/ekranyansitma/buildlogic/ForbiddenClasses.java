@@ -29,6 +29,8 @@ public final class ForbiddenClasses {
           + "(?:(?:data|sealed|abstract|open|enum|annotation|value|fun)\\s+)*"
           + "(?:class|object|interface)\\s+(\\w+)");
 
+  private static final Pattern QUALIFIED_NAME = Pattern.compile("[\\w$]+(?:\\.[\\w$]+)+");
+
   private final Set<String> classes;
 
   private ForbiddenClasses(Set<String> classes) {
@@ -56,6 +58,31 @@ public final class ForbiddenClasses {
       if (className.equals(forbidden) || className.startsWith(forbidden + "$")) return true;
     }
     return false;
+  }
+
+  /**
+   * R8 eslemesindeki ({@code mapping.txt}) yasak siniflar. Yalnizca sinif satirlari degil uye satirlari da
+   * taranir: R8 bir sinifi baska sinifin icine gomerse (inline) sinif satiri kalmaz, kodun nereden geldigi
+   * yalnizca uye satirinda yazar ({@code 1:3:void ozgun.Sinif.metot(int):10:12 -> a}).
+   */
+  public Set<String> inMapping(Collection<String> lines) {
+    Set<String> found = new TreeSet<>();
+    for (String line : lines) {
+      if (line.stripLeading().startsWith("#")) continue;
+      int arrow = line.lastIndexOf(" -> ");
+      if (arrow < 0) continue;
+      Matcher names = QUALIFIED_NAME.matcher(line.substring(0, arrow));
+      while (names.find()) {
+        String name = names.group();
+        if (isForbidden(name)) {
+          found.add(name);
+        } else if (Character.isWhitespace(line.charAt(0))) {
+          String owner = name.substring(0, name.lastIndexOf('.')); // "Sinif.metot" -> "Sinif"
+          if (isForbidden(owner)) found.add(owner);
+        }
+      }
+    }
+    return found;
   }
 
   static Set<String> declared(Collection<File> sources) throws IOException {

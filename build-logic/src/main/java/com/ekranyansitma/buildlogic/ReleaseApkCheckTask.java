@@ -40,7 +40,7 @@ public abstract class ReleaseApkCheckTask extends DefaultTask {
   @PathSensitive(PathSensitivity.RELATIVE)
   public abstract ConfigurableFileCollection getReleaseSources();
 
-  /** R8 eslemesi (varsa): sinif adlari degistirildiginde ozgun adlar buradan okunur. */
+  /** R8 eslemesi: kisaltilan sinif adlarinin ozgunleri buradan okunur. Verildiyse dosya bulunmak zorunda. */
   @InputFiles
   @PathSensitive(PathSensitivity.NAME_ONLY)
   public abstract ConfigurableFileCollection getMappingFiles();
@@ -69,14 +69,12 @@ public abstract class ReleaseApkCheckTask extends DefaultTask {
       }
     }
     for (File mapping : getMappingFiles().getFiles()) {
-      if (!mapping.isFile()) continue;
-      for (String line : Files.readAllLines(mapping.toPath(), StandardCharsets.UTF_8)) {
-        // "ozgun.Sinif -> a.b:" satirlari; uye satirlari bosluk ile baslar
-        if (line.isEmpty() || Character.isWhitespace(line.charAt(0)) || line.startsWith("#")) continue;
-        int arrow = line.indexOf(" -> ");
-        if (arrow > 0 && forbidden.isForbidden(line.substring(0, arrow))) {
-          found.add(mapping.getName() + ": " + line.substring(0, arrow));
-        }
+      if (!mapping.isFile()) {
+        // Sinif adlari kisaltildigi icin eslemesiz kontrol hicbir sey bulamaz ve yanlislikla gecer
+        throw new GradleException("R8 eslemesi yok, release APK denetlenemez: " + mapping);
+      }
+      for (String name : forbidden.inMapping(Files.readAllLines(mapping.toPath(), StandardCharsets.UTF_8))) {
+        found.add(mapping.getName() + ": " + name);
       }
     }
 

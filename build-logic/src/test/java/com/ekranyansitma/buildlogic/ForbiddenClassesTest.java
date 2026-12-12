@@ -58,6 +58,24 @@ public class ForbiddenClassesTest {
   }
 
   @Test
+  public void r8EslemesindeAdiDegisenVeGomulenSinifBulunur() throws Exception {
+    ForbiddenClasses f = sample();
+    // Adi degistirilmis sinif
+    assertEquals(Set.of("com.x.stream.Gonderici"), f.inMapping(List.of("com.x.stream.Gonderici -> a.b:")));
+    // Baska sinifin icine gomulmus metot: sinif satiri yok
+    assertEquals(Set.of("com.x.stream.Gonderici"), f.inMapping(List.of(
+        "com.x.MainActivity -> a.a:",
+        "    1:3:void com.x.stream.Gonderici.baglan(java.lang.String):10:12 -> onCreate")));
+    assertEquals(Set.of("com.x.DebugTcpConnector"), f.inMapping(List.of(
+        "    4:4:java.net.Socket com.x.DebugTcpConnector.connect(java.lang.String,int):7 -> a")));
+    // Temiz esleme
+    assertEquals(Set.of(), f.inMapping(List.of(
+        "# {\"id\":\"sourceFile\",\"fileName\":\"Gonderici.kt\"}",
+        "com.x.stream.GondericiFabrikasi -> a.c:",
+        "    1:1:void com.x.stream.Transport.ac():3:3 -> a")));
+  }
+
+  @Test
   public void eklenenDebugSinifiSahteApkdaYakalanir() throws Exception {
     // Kapi kriteri 1'in birim duzeyindeki karsiligi: release'e bilerek debug sinifi konursa bulunur
     File apk = DexTypesTest.apk(tmp.getRoot(), "release.apk",
