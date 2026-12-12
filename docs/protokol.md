@@ -4,9 +4,9 @@ Durum: **v1.0 YAYIMLANDI** (9 Aralık 2026, proje sahibinin FAZ 3 kapı onayıyl
 sorunun hepsi karara bağlandı. Bundan sonraki değişiklikler sürüm notuyla yapılır (bölüm 9).
 Kodlanan ve gerçek cihazda denenen: bölüm 4 (hello ile rol bildiren iki bağlantı), 5 (kontrol mesajları),
 6 (medya çerçevesi, Opus ses), 7 (gecikme ölçümü), TLS 1.3 + parmak izi, iki oynatma modu — telefon →
-Grundig Google TV (docs/test-sonuclari/2026-12-09-faz3-google-tv.md). J-PAKE yalnızca `protocol-spec`'te
-birim testli. Henüz uygulamalarda olmayan (FAZ 4): keşif (bölüm 2), QR/PIN eşleşmesi ve eşleşmiş cihaz
-listesi (bölüm 3), tek port + oturum belirteci (prototipte iki sabit port, `session` boş gider).
+Grundig Google TV (docs/test-sonuclari/2026-12-09-faz3-google-tv.md). FAZ 4'te eklenen ve cihazda denenen:
+keşif (bölüm 2), tek port + oturum belirteci, eşleşmiş cihaz listesi (3.5), PIN eşleşmesi (3.3,
+docs/test-sonuclari/2026-12-12-faz4-adim5-pin-eslesmesi.md). Henüz olmayan: QR eşleşmesi (3.2).
 Bu belge gönderici (`android-sender`) ile alıcının (`tv-receiver`) nasıl konuştuğunu tanımlar.
 Değişiklikler önce burada yapılır, sonra koda yansıtılır.
 

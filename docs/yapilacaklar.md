@@ -27,6 +27,15 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
   da olabilir. Adım 9'da (hata mesajları): "TV listede ama bağlanılamıyor" durumu için anlaşılır mesaj,
   örneğin "TV ve telefon aynı Wi-Fi bandında olmayabilir". FAZ 8'deki 2,4 GHz testinde bu durum ayrıca
   denenecek.
+- [ ] **Adım 9: TV eşleşmeyi silmişse telefon yeniden PIN akışı önermeli.** Şu an telefonda kayıt durduğu
+  için TV "kayıtlı" görünüyor; bağlantı "Alıcı bu cihazla eşleşmemiş" hatasıyla bitiyor. Öneri: bu hatada
+  kaydı "eşleşme gerekli" diye işaretleyip PIN penceresini açmak. Eşleşmeyi silme arayüzü de adım 9
+  (telefon) ve FAZ 5'te (TV) yapılacak (docs/test-sonuclari/2026-12-12-faz4-adim5-pin-eslesmesi.md).
+- [ ] **FAZ 8 güvenlik: PIN denemelerinde geri çekilme.** Şu an PIN başına 3 deneme var, sonra yeni PIN.
+  Arka arkaya yenilenen PIN'lerle uzun süreli deneme yine de mümkün. Öneri: yenilemeden sonra artan bekleme
+  süresi (ör. 30 sn, 1 dk, 5 dk) ve TV'de "çok fazla yanlış deneme" uyarısı.
+- [ ] **Adım 6: kamera izni reddedilince PIN yolu.** Uygulama şu an kamera izni istemiyor; reddedilmiş izinle
+  deneme, QR CAMERA iznini ekleyince yapılacak.
 - [ ] **Adım 9: eşleşmemiş cihaz mesajı tutarsız.** Telefon logu "kalıcı hata" diyor, ekran ise "2 sn sonra
   yeniden denenecek" gösteriyor; yakalama da gereksiz yere sürüyor (12 Aralık 2026, adım 4 cihaz testi).
 - [ ] **FAZ 8 (UDP değerlendirmesi) için ipucu.** Akıştaki takılmaların çoğu 200–230 ms; bu, TCP'nin
