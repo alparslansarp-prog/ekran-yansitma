@@ -62,6 +62,8 @@ import com.ekranyansitma.sender.capture.ScreenCaptureService
 import com.ekranyansitma.sender.discovery.FoundReceiver
 import com.ekranyansitma.sender.discovery.ReceiverBrowser
 import com.ekranyansitma.sender.discovery.ReceiverList
+import com.ekranyansitma.protocol.pairing.QrPayload
+import com.ekranyansitma.sender.pairing.PairingLinks
 import com.ekranyansitma.sender.pairing.PairingStore
 import com.ekranyansitma.sender.pairing.PinPairingClient
 import com.ekranyansitma.sender.pairing.PinPairingController
@@ -144,6 +146,18 @@ fun MainScreen(modifier: Modifier = Modifier) {
       cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
     }
   }
+  // Telefonun kendi kamerasiyla okunan QR (ekranyansit://pair baglantisi): once onay, sonra eslesme
+  val pendingLink by PairingLinks.pending.collectAsStateWithLifecycle()
+  val linkPayload = remember(pendingLink) { pendingLink?.let(QrPayload::parse) }
+  LaunchedEffect(pendingLink) {
+    val text = pendingLink ?: return@LaunchedEffect
+    // Bicimi bozuk baglanti hic baglanmadan hata olarak gosterilir (QrPairingController agla konusmaz)
+    if (linkPayload == null) {
+      PairingLinks.consume()
+      qrPairing.start(text)
+    }
+  }
+
   LaunchedEffect(qrState) {
     val done = qrState as? QrPairingController.State.Done ?: return@LaunchedEffect
     val tv = done.paired
@@ -299,6 +313,17 @@ fun MainScreen(modifier: Modifier = Modifier) {
       onDismiss = { scanning = false },
     )
   }
+  val confirmLink = pendingLink
+  if (confirmLink != null && linkPayload != null) {
+    LinkConfirmDialog(
+      payload = linkPayload,
+      onConfirm = {
+        PairingLinks.consume()
+        qrPairing.start(confirmLink)
+      },
+      onDismiss = { PairingLinks.consume() },
+    )
+  }
   cameraProblem?.let { problem -> CameraProblemDialog(problem, onDismiss = { cameraProblem = null }) }
   QrResultDialog(
     state = qrState,
@@ -339,6 +364,22 @@ private fun CameraProblemDialog(problem: CameraProblem, onDismiss: () -> Unit) {
       }
     },
     confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.pin_ok)) } },
+  )
+}
+
+/**
+ * Baglantiyla gelen eslesme icin onay. Ad ve adres baglantidan gelir (guvenilmez): kontrol karakterleri
+ * atilir, kisaltilir. Onaydan sonra yalnizca eslesilir; yansitma kendiliginden baslamaz.
+ */
+@Composable
+private fun LinkConfirmDialog(payload: QrPayload, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+  val name = payload.name?.filterNot { it.isISOControl() }?.trim()?.take(MAX_LINK_NAME_CHARS)?.ifEmpty { null } ?: payload.host
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(stringResource(R.string.link_confirm_title, name)) },
+    text = { Text(stringResource(R.string.link_confirm_text, payload.host)) },
+    confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.pin_submit)) } },
+    dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.pin_cancel)) } },
   )
 }
 
@@ -506,6 +547,7 @@ private fun linkText(link: StreamSender.State): String = when (link) {
 }
 
 private const val PIN_LENGTH = 6
+private const val MAX_LINK_NAME_CHARS = 40
 private const val PREFS_NAME = "sender"
 private const val PREF_TARGET = "target"
 private const val PREF_MODE = "playback_mode"

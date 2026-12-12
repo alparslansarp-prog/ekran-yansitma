@@ -31,6 +31,15 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
   için TV "kayıtlı" görünüyor; bağlantı "Alıcı bu cihazla eşleşmemiş" hatasıyla bitiyor. Öneri: bu hatada
   kaydı "eşleşme gerekli" diye işaretleyip PIN penceresini açmak. Eşleşmeyi silme arayüzü de adım 9
   (telefon) ve FAZ 5'te (TV) yapılacak (docs/test-sonuclari/2026-12-12-faz4-adim5-pin-eslesmesi.md).
+- [ ] **LANSMAN ÖNCESİ ŞART — eşleşme bağlantısını doğrulanmış https App Link'e taşı** (proje sahibinin
+  12 Aralık 2026 kararı). Şu an TV'deki QR `ekranyansit://pair?...` taşıyor. Bu özel şemayı başka bir uygulama
+  da kaydedebilir ve bağlantıyı (tek kullanımlık anahtarla birlikte) o uygulama alabilir. Yapılacaklar:
+  - Kendi alan adımızda `https://<alan-adı>/pair#...` biçimi; anahtar parça (`#`) kısmında, böylece sunucuya
+    gitmez.
+  - `assetlinks.json` ile Android App Link doğrulaması (`android:autoVerify="true"`).
+  - Uygulama kurulu değilse bağlantı web sitesine veya Play Store'a gider.
+  - Protokol bölüm 3.2 ve `QrPayload` güncellenir; eski `ekranyansit://` desteği kaldırılır.
+  Ön koşul: alan adı (ürün kararı, proje sahibinde).
 - [ ] **LANSMAN ÖNCESİ ŞART — PIN denemelerinde artan bekleme süresi** (FAZ 8; proje sahibinin 12 Aralık
   2026 kararı: bu yapılmadan mağazaya çıkılmaz). Şu an PIN başına 3 deneme var, sonra yeni PIN.
   Arka arkaya yenilenen PIN'lerle uzun süreli deneme yine de mümkün. Öneri: yenilemeden sonra artan bekleme

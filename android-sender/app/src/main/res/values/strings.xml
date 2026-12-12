@@ -35,6 +35,8 @@
     <string name="pin_cancel">İptal</string>
     <string name="pin_ok">Tamam</string>
     <string name="qr_scan">QR tara</string>
+    <string name="link_confirm_title">%1$s ile eşleşilsin mi?</string>
+    <string name="link_confirm_text">Telefon, TV\'nin ekranındaki QR kodunda yazan adrese (%1$s) bağlanıp eşleşecek. Yansıtma kendiliğinden başlamaz. Bu bağlantıyı siz açmadıysanız İptal\'e basın.</string>
     <string name="qr_scan_instruction">TV ekranındaki QR kodunu kameraya gösterin</string>
     <string name="qr_rescan">Yeniden tara</string>
     <string name="qr_failed_title">QR ile eşleşilemedi</string>

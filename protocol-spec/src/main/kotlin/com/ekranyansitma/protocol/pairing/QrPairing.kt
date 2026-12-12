@@ -34,8 +34,12 @@ object QrPairing {
 /**
  * Alicinin QR anahtari. Yalnizca bellekte tutulur, diske yazilmaz.
  *
- * - Anahtar ilk istendiginde uretilir, [lifetimeMs] boyunca gecerlidir; suresi dolunca yenisi uretilir.
- * - Tek kullanimlik: dogru kanitla kullanilinca silinir, ekrana yeni QR gelir.
+ * - Anahtar ilk istendiginde uretilir, [lifetimeMs] boyunca gecerlidir.
+ * - Ekrandaki QR, suresi dolmadan [renewBeforeMs] once yenilenir; eski anahtar kendi suresi dolana kadar
+ *   gecerli kalir. Boylece kullanici tararken QR'in suresi dolmaz (12 Aralik 2026: telefon QR'i suresinin
+ *   doldugu saniyede okudu ve reddedildi, ekran yenilenene kadar gecen ~1 sn icinde).
+ * - Tek kullanimlik: dogru kanitla kullanilan anahtar (ekrandaki veya bir onceki) silinir; ekrandakiyse
+ *   ekrana yeni QR gelir.
  * - Yanlis kanit anahtari gecersiz kilmaz: 256 bitlik anahtar tahminle bulunamaz, ve eski bir QR'i
  *   okutan biri ekrandaki gecerli QR'i bozmamalidir.
  *
@@ -45,7 +49,12 @@ class QrGate(
   private val nowMs: () -> Long = System::currentTimeMillis,
   private val random: SecureRandom = SecureRandom(),
   private val lifetimeMs: Long = LIFETIME_MS,
+  private val renewBeforeMs: Long = RENEW_BEFORE_MS,
 ) {
+  init {
+    require(renewBeforeMs in 0 until lifetimeMs) { "Erken yenileme suresi omurden kisa olmali" }
+  }
+
   /** Ekrandaki QR'in anahtari. Ayni anahtar icin ayni nesne doner (arayuz degisikligi kimlikle anlar). */
   class Ticket internal constructor(internal val secret: ByteArray, val expiresAtMs: Long) {
     /** QR'a yazilacak anahtarin kopyasi. */
@@ -54,36 +63,47 @@ class QrGate(
     override fun toString(): String = "Ticket(expiresAtMs=$expiresAtMs)"
   }
 
+  /** Ekranda gosterilen anahtar. */
   private var ticket: Ticket? = null
 
-  /** Gecerli anahtar (gerekirse yenisini uretir). */
+  /** Ekrandan yeni kalkmis, suresi henuz dolmamis anahtar. */
+  private var previous: Ticket? = null
+
+  /** Ekranda gosterilecek anahtar (gerekirse yenisini uretir). */
   @Synchronized
   fun current(): Ticket {
+    val now = nowMs()
     val existing = ticket
-    if (existing != null && nowMs() < existing.expiresAtMs) return existing
+    if (existing != null && now < existing.expiresAtMs - renewBeforeMs) return existing
+    previous = existing?.takeIf { now < it.expiresAtMs }
     val key = ByteArray(QrPayload.KEY_BYTES).also(random::nextBytes)
-    return Ticket(key, nowMs() + lifetimeMs).also { ticket = it }
+    return Ticket(key, now + lifetimeMs).also { ticket = it }
   }
 
   /**
-   * Kanit gecerli anahtarla uyusuyorsa anahtari kullanilmis sayar (siler) ve `true` doner.
-   * Suresi dolmus, kullanilmis veya yanlis anahtarla uretilmis kanit `false`.
+   * Kanit gecerli bir anahtarla (ekrandaki veya bir onceki) uyusuyorsa o anahtari kullanilmis sayar (siler)
+   * ve `true` doner. Suresi dolmus, kullanilmis veya yanlis anahtarla uretilmis kanit `false`.
    */
   @Synchronized
   fun redeem(proof: ByteArray, senderFingerprint: String, ownFingerprint: String): Boolean {
-    val t = ticket ?: return false
-    if (nowMs() >= t.expiresAtMs) {
-      ticket = null
-      return false
+    val now = nowMs()
+    if (ticket?.let { now >= it.expiresAtMs } == true) ticket = null
+    if (previous?.let { now >= it.expiresAtMs } == true) previous = null
+    for (candidate in listOfNotNull(ticket, previous)) {
+      val expected = QrPairing.proof(candidate.secret, senderFingerprint, ownFingerprint)
+      if (MessageDigest.isEqual(expected, proof)) {
+        if (candidate === ticket) ticket = null else previous = null
+        return true
+      }
     }
-    val expected = QrPairing.proof(t.secret, senderFingerprint, ownFingerprint)
-    if (!MessageDigest.isEqual(expected, proof)) return false
-    ticket = null
-    return true
+    return false
   }
 
   companion object {
     const val LIFETIME_MS = 5 * 60 * 1000L
+
+    /** Ekrandaki QR suresi dolmadan bu kadar once yenilenir. */
+    const val RENEW_BEFORE_MS = 15_000L
   }
 }
 

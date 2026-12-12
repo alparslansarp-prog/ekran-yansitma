@@ -123,13 +123,40 @@ class QrExchangeTest {
   }
 
   @Test
-  fun `anahtar 5 dk boyunca ayni kalir, sonra yenilenir`() {
+  fun `ekrandaki QR suresi dolmadan 15 sn once yenilenir`() {
     val first = gate.current()
-    now += QrGate.LIFETIME_MS - 1
+    now += QrGate.LIFETIME_MS - QrGate.RENEW_BEFORE_MS - 1
     assertSame(first, gate.current())
     now += 1
-    assertNotSame(first, gate.current())
-    assertFalse(first.key().contentEquals(gate.current().key()))
+    val second = gate.current()
+    assertNotSame(first, second)
+    assertFalse(first.key().contentEquals(second.key()))
+    assertSame(second, gate.current())
+  }
+
+  @Test
+  fun `tararken ekrandan kalkan QR kendi suresi dolana kadar gecer`() {
+    // Kullanici QR'i 4:50'de okudu; ekran 4:45'te yenilenmisti, eslesme 4:55'te TV'ye ulasti
+    val scanned = shownQr()
+    now += QrGate.LIFETIME_MS - QrGate.RENEW_BEFORE_MS
+    gate.current() // ekran yenilendi
+    now += 10_000
+    assertEquals(QrExchange.SenderOutcome.Paired, attempt(scanned))
+    // Tek kullanimlik: ayni QR ikinci kez gecmez, ekrandaki yeni QR ise hala gecer
+    storedOnTv = null
+    assertEquals(QrExchange.SenderOutcome.Rejected(ControlMessage.PairReason.QR_INVALID), attempt(scanned))
+    assertNull(storedOnTv)
+    assertEquals(QrExchange.SenderOutcome.Paired, attempt(shownQr()))
+  }
+
+  @Test
+  fun `ekrandan kalkan QR 5 dakikasi dolunca reddedilir`() {
+    val scanned = shownQr()
+    now += QrGate.LIFETIME_MS - QrGate.RENEW_BEFORE_MS
+    gate.current()
+    now += QrGate.RENEW_BEFORE_MS
+    assertEquals(QrExchange.SenderOutcome.Rejected(ControlMessage.PairReason.QR_INVALID), attempt(scanned))
+    assertNull(storedOnTv)
   }
 
   @Test

@@ -1,4 +1,4 @@
-# Ekran Yansıtma Protokolü — v1.0.4
+# Ekran Yansıtma Protokolü — v1.0.5
 
 Durum: **v1.0 YAYIMLANDI** (9 Aralık 2026, proje sahibinin FAZ 3 kapı onayıyla). Bölüm 8'deki 4 açık
 sorunun hepsi karara bağlandı. Bundan sonraki değişiklikler sürüm notuyla yapılır (bölüm 9).
@@ -71,6 +71,13 @@ ekranyansit://pair?v=1&id=<alıcı-id>&h=<ipv4>&p=<port>&fp=<alıcı-parmak-izi>
   veya başka QR) `pair_result(ok=false, reason=qr_invalid)`; `proof` eksik/bozuksa `reason=invalid`.
 - Başarılı olursa alıcı göndericiyi kaydeder, ardından `pair_result(ok=true)` gönderir; gönderici de alıcıyı
   kaydeder (bölüm 3.5). Alıcı bağlantıyı kapatır, gönderici bölüm 3.4'teki gibi yeniden bağlanır.
+- QR telefonun kendi kamera uygulamasıyla da okunabilir (v1.0.5). Bu durumda sistem göndericiyi
+  `ekranyansit://pair?...` bağlantısıyla açar. Gönderici eşleşmeyi **kendiliğinden başlatmaz**: önce
+  "[TV adı] ile eşleşilsin mi?" diye sorar; onaydan sonra eşleşir, yansıtmayı kendiliğinden başlatmaz.
+  Bağlantı metni anahtar içerir, loglanmaz. Lansmandan önce doğrulanmış https bağlantısına (Android App Link)
+  taşınacak (docs/yapilacaklar.md).
+- Ekrandaki QR, süresi dolmadan 15 sn önce yenilenir; eski anahtar kendi 5 dakikası dolana kadar geçerli ve
+  tek kullanımlık kalır (v1.0.5). Böylece kullanıcı tararken QR'ın süresi dolmaz.
 - QR'daki içerik kameradan gelir ve güvenilmez: bizim biçimimize uymayan, alanı eksik veya bozuk QR reddedilir.
   Kod: `protocol-spec/.../pairing/QrPayload.kt` (biçim) ve `QrPairing.kt` (anahtar, kanıt, mesaj sırası).
 - Kamera izni yalnızca kullanıcı göndericide "QR tara"ya bastığında istenir. İzin reddedilirse veya
@@ -301,6 +308,12 @@ kamera ile "ekrandan ekrana" ölçümle doğrulanır.
    eklenir (docs/yapilacaklar.md).
 
 ## 9. Sürüm notları
+
+- **v1.0.5 (12 Aralık 2026):** bölüm 3.2'ye iki ekleme:
+  - QR telefonun kendi kamerasıyla okunabilir (bağlantı + onay);
+  - ekrandaki QR süresi dolmadan 15 sn önce yenilenir, eski anahtar süresi dolana kadar geçerli kalır.
+
+  Ağdaki mesajlar değişmedi; v1.0 ile uyumlu.
 
 - **v1.0.4 (12 Aralık 2026):** QR eşleşmesi ayrıntılandırıldı (bölüm 3.2):
   - QR'a isteğe bağlı `n` (görünen ad);
