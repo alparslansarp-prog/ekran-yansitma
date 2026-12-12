@@ -1,4 +1,4 @@
-# Ekran Yansıtma Protokolü — v1.0.2
+# Ekran Yansıtma Protokolü — v1.0.3
 
 Durum: **v1.0 YAYIMLANDI** (9 Aralık 2026, proje sahibinin FAZ 3 kapı onayıyla). Bölüm 8'deki 4 açık
 sorunun hepsi karara bağlandı. Bundan sonraki değişiklikler sürüm notuyla yapılır (bölüm 9).
@@ -73,13 +73,29 @@ Alıcı 6 haneli PIN gösterir, kullanıcı göndericiye yazar.
 > Bu yüzden PIN yolu bir **PAKE** (parola ile doğrulanmış anahtar değişimi) ile yapılır.
 > Ek olarak: PIN başına en fazla 3 deneme, sonra yeni PIN.
 
-Akış (kontrol bağlantısının TLS'i içinde; o anda karşı tarafın parmak izi henüz "eşleşmiş" değildir):
+Akış (kontrol bağlantısının TLS'i içinde; o anda karşı tarafın parmak izi henüz "eşleşmiş" değildir).
+Eşleşme bağlantısında gönderici alıcının sertifikasını henüz bilmez, TLS'te her sertifikayı kabul eder.
+Güven 4. adımdaki onaydan gelir: iki taraf da TLS'te gördüğü parmak izlerini onaya katar.
 
-1. G→A ve A→G: `pake` (`round`=1) — J-PAKE 1. tur
-2. G→A ve A→G: `pake` (`round`=2) — J-PAKE 2. tur
-3. G→A: `pake_confirm` — gönderici onayı. Alıcı doğrular; yanlışsa `pair_result(ok=false)` ve deneme sayacı artar.
-4. A→G: `pake_confirm` — alıcı onayı; gönderici doğrular. İkisi de doğruysa `pair_result(ok=true)`
-   ve iki taraf karşının parmak izini kaydeder.
+0. G→A `hello`, A→G `hello_ack(paired=false)`. Gönderici eşleşmek istiyorsa G→A `pair_request(method=pin)`
+   gönderir, `proof` yoktur. Alıcı başka bir eşleşme sürüyorsa `pair_result(ok=false, reason=busy)`
+   gönderir. Değilse PIN'i ekranda gösterir ve kullanıcının PIN'i yazmasını bekler (en fazla 2 dk).
+1. G→A `pake(round=1)`, A→G `pake(round=1)`: J-PAKE 1. tur.
+2. G→A `pake(round=2)`, A→G `pake(round=2)`: J-PAKE 2. tur.
+3. G→A `pake_confirm`: gönderici onayı. Alıcı doğrular. Yanlışsa deneme sayacı artar ve alıcı
+   `pair_result(ok=false, reason=wrong_pin, attemptsLeft=n)` ya da 3. yanlışta `reason=pin_renewed` gönderir.
+4. A→G `pake_confirm`: alıcı onayı. Alıcı göndericiyi kaydeder, ardından `pair_result(ok=true)` gönderir.
+   Gönderici alıcının onayını doğrularsa alıcının parmak izini kaydeder.
+5. Alıcı bağlantıyı kapatır. Gönderici yeni (artık sabitlenmiş parmak izli) bir bağlantıyla bölüm 3.4'teki
+   gibi bağlanır.
+
+Bozuk J-PAKE verisi `reason=invalid` ile reddedilir ve deneme sayılmaz, çünkü PIN tahmini içermez.
+Her bağlantıda tek deneme yapılır. Kod: `protocol-spec/.../pairing/PinExchange.kt` (mesaj sırası) ve
+`PinGate.kt` (PIN, deneme sayacı).
+
+- **PIN:** Alıcıda yalnızca bellekte tutulur. İlk istendiğinde üretilir ve 5 dakika geçerlidir.
+  3 yanlış denemeden sonra yeni PIN üretilir; doğru denemeden sonra silinir. Ekranda yalnızca bir
+  gönderici PIN beklerken görünür.
 
 - **PAKE:** J-PAKE (RFC 8236), NIST 3072 bit asal mertebeli grup, SHA-256; Bouncy Castle
   (`org.bouncycastle:bcprov-jdk18on`). Kod: `protocol-spec/.../pairing/PinPairing.kt`.
@@ -134,10 +150,10 @@ En fazla 64 KiB. Her mesajda `"t"` (tip) alanı bulunur.
 |---|---|---|---|
 | `hello` | G→A | `v`, `role`, `deviceName`, `session` (medya için) | İlk mesaj |
 | `hello_ack` | A→G | `v`, `paired` (bool) | Eşleşmiş mi? |
-| `pair_request` | G→A | `method` (`qr`/`pin`), `proof` | `proof` = HMAC-SHA256(k, gönderici parmak izi) (QR yolu) |
+| `pair_request` | G→A | `method` (`qr`/`pin`), `proof` (yalnız QR) | `proof` = HMAC-SHA256(k, gönderici parmak izi) (QR yolu); PIN yolunda yok (bölüm 3.3) |
 | `pake` | iki yön | `round` (1/2), `data` (base64) | PIN eşleşmesi J-PAKE turu (bölüm 3.3) |
 | `pake_confirm` | iki yön | `tag` (base64, 32 bayt) | PIN eşleşmesi anahtar onayı; önce gönderici |
-| `pair_result` | A→G | `ok`, `reason` | |
+| `pair_result` | A→G | `ok`, `reason`, `attemptsLeft` | `reason`: `wrong_pin`, `pin_renewed`, `busy`, `invalid`; `attemptsLeft` yalnız `wrong_pin`'de. Ardından alıcı bağlantıyı kapatır |
 | `start` | G→A | `width`, `height`, `fps`, `bitrate`, `audio` (bool) | Oturum başlat; A yanıtında `session` token döner |
 | `start_ack` | A→G | `session` | Medya bağlantısı bu token ile açılır |
 | `stop` | iki yön | `reason` | Oturumu kapat |
@@ -274,6 +290,14 @@ kamera ile "ekrandan ekrana" ölçümle doğrulanır.
    eklenir (docs/yapilacaklar.md).
 
 ## 9. Sürüm notları
+
+- **v1.0.3 (12 Aralık 2026):** PIN eşleşmesinin akışı ayrıntılandırıldı (bölüm 3.3):
+  - `pair_request`'in `proof` alanı PIN yolunda yok;
+  - `pair_result`'a `attemptsLeft` alanı ve `reason` değerleri eklendi;
+  - PIN 5 dk geçerli;
+  - eşleşmeden sonra yeniden bağlanılır.
+
+  Yeni alanlar isteğe bağlı; v1.0 ile uyumlu.
 
 - **v1.0.2 (10 Aralık 2026):** keşifte TXT `n` (görünen ad) eklendi; servis adı `<ad> (<id'nin ilk 4
   karakteri>)` biçiminde benzersiz yapıldı (bölüm 2). Bağlantı mesajları değişmedi; v1.0 ile uyumlu

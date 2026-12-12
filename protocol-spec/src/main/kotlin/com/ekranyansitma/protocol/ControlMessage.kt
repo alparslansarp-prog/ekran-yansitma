@@ -36,10 +36,13 @@ sealed interface ControlMessage {
   @SerialName("hello_ack")
   data class HelloAck(val v: Int, val paired: Boolean) : ControlMessage
 
-  /** G→A. QR yolunda [proof] = HMAC-SHA256(k, gonderici parmak izi). */
+  /**
+   * G→A, `hello_ack(paired=false)` sonrasi. QR yolunda [proof] = HMAC-SHA256(k, gonderici parmak izi).
+   * PIN yolunda [proof] yoktur: alici PIN'i ekranda gosterir, ardindan `pake` turlari gelir (bolum 3.3).
+   */
   @Serializable
   @SerialName("pair_request")
-  data class PairRequest(val method: PairMethod, val proof: String) : ControlMessage
+  data class PairRequest(val method: PairMethod, val proof: String? = null) : ControlMessage
 
   /**
    * PIN eslesmesinin J-PAKE turu (iki yon). [round] 1 veya 2; [data] PinPairing ciktisi, base64.
@@ -54,9 +57,28 @@ sealed interface ControlMessage {
   @SerialName("pake_confirm")
   data class PakeConfirm(val tag: String) : ControlMessage
 
+  /**
+   * A→G, eslesme denemesinin sonucu; ardindan alici baglantiyi kapatir. [reason] basarisizlikta
+   * `wrong_pin`, `pin_renewed`, `busy` veya `invalid` ([PairReason]); [attemptsLeft] yalnizca `wrong_pin`'de.
+   */
   @Serializable
   @SerialName("pair_result")
-  data class PairResult(val ok: Boolean, val reason: String? = null) : ControlMessage
+  data class PairResult(val ok: Boolean, val reason: String? = null, val attemptsLeft: Int? = null) : ControlMessage
+
+  /** [PairResult.reason] degerleri. */
+  object PairReason {
+    /** PIN yanlis; ayni PIN ile `attemptsLeft` deneme kaldi. */
+    const val WRONG_PIN = "wrong_pin"
+
+    /** Deneme hakki bitti; alici yeni PIN gosteriyor. */
+    const val PIN_RENEWED = "pin_renewed"
+
+    /** Baska bir cihaz su an eslesiyor. */
+    const val BUSY = "busy"
+
+    /** Mesaj bozuk, sira yanlis veya desteklenmeyen yontem. */
+    const val INVALID = "invalid"
+  }
 
   /** G→A, oturum baslat. [bitrate] bit/sn. */
   @Serializable
