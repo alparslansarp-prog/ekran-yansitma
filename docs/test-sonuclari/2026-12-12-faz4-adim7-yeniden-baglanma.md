@@ -99,7 +99,28 @@ Kapı ölçütü ≤ 5 sn.
 - Telefon kapatılıp açıldı, Wi-Fi 30 sn kapalı tutuldu, 10 dk beklendi: düzelmedi.
 - **TV Wi-Fi'yi kapatıp açınca** telefon ↔ TV hemen düzeldi. Tablet Wi-Fi'yi kapatıp açınca telefon ↔ tablet düzeldi.
 - Sonuç: bu ofis modemi, **telefon** yeniden bağlandığında telefonla zaten bağlı kablosuz istemciler arasındaki iletimi, o istemciler de yeniden bağlanana kadar kurmuyor. Tablet yeniden bağlandığında bu olmuyor.
-- Olası etken (kanıtlanmadı): telefonun bu ağdaki MAC ayarı "otomatik rastgele" (`macRandomizationSetting=3`), tabletinki "kalıcı rastgele" (`1`).
+- İlk tahmin: telefonun bu ağdaki MAC ayarı "otomatik rastgele" (`macRandomizationSetting=3`), tabletinki "kalıcı rastgele" (`1`). Bu tahmin aşağıda **çürütüldü**.
+
+#### Telefon MAC'iyle tekrar (proje sahibi MAC türünü "Telefon MAC'i" yaptı)
+
+Telefon gerçek MAC'iyle (`b4:d5:e5:41:29:63`, `macRandomizationSetting=0`, IP .171) bağlandı. MAC 3 koşu boyunca değişmedi.
+
+| Cihaz | Koşu | Sonuç | Koşu sonunda telefon → TV ping |
+|---|---|---|---|
+| Telefon | 1–3 | **3/3 oturum açılmadı**; Wi-Fi gelince ~2,2 sn'de ilk deneme, sonra her ~2,3 sn'de "No route to host" | YOK |
+| Tablet | 1–3 | 3/3 geçti: 0,37 / 0,38 / 0,22 sn | OK |
+
+- Ek gözlem: MAC değişikliğiyle yeniden bağlandıktan hemen sonra telefon TV'ye ulaşıyor, tablete ulaşamıyordu. İlk kapat-açtan sonra tersine döndü (TV'ye ulaşamıyor, tablete ulaşıyor). Hangi cihazın etkileneceği sabit değil.
+- TV'nin Wi-Fi'si yeniden bağlanınca telefon ↔ TV yine düzeldi.
+
+**Nedenin kanıtlanma durumu:**
+- Kanıtlananlar:
+  - Uygulama kaynaklı değil: telefonun kabuğundan atılan `ping` de aynı anda başarısız, ARP çözülemiyor.
+  - Rastgele MAC kaynaklı değil: telefonun gerçek MAC'iyle de 3/3 tekrarlandı.
+  - Telefona özgü: tabletle 5/5 geçti.
+  - Karşı cihazın Wi-Fi'ye yeniden bağlanması sorunu gideriyor.
+- Kanıtlanmayan: **asıl neden**. En olası açıklama, bu modemin, A37 yeniden bağlandığında kablosuz istemciler arası iletim tablosunu bazı istemciler için güncellememesi. Telefonun Wi-Fi yongası veya Android 17 davranışı da etken olabilir. Bunu ayırmak için modemin kayıtları ya da başka bir modemde aynı test gerekir.
+- Ev ağındaki telefon testi (proje sahibiyle) modemi ayıracak: orada geçerse sorun bu ofis modemine özgüdür.
 
 Bu durumda uygulama yapabileceğini yapıyor: kopmayı hemen görüyor, Wi-Fi gelince hemen deniyor, ~1–2 sn arayla denemeyi sürdürüyor ve ağ düzelir düzelmez bağlanır. Ama ağ katmanında paket geçmediği için kapı ölçütü bu ağda telefonla karşılanamadı.
 
@@ -115,11 +136,47 @@ Modem iki bandı ayrı BSSID'lerle yayınlıyor (2,4 GHz `…:21:81`, 5 GHz `…
 
 Kullanıcıya bunun anlaşılır biçimde söylenmesi adım 9'a bırakıldı: "TV'ye ulaşılamıyor, telefon ve TV aynı Wi-Fi'de mi?" gibi bir mesaj.
 
+## TV arka plana geçince sunucunun kapanması (proje sahibinin 10 Aralık 2026 önerisi)
+
+### Önce ölçülen davranış (tablet → TV, TV'de HOME, 20 sn sonra geri)
+
+- Sunucu, mDNS yayını ve yansıtma oturumu arka planda açık kaldı.
+- **Ses arka planda çalmaya devam etti** (bu sürede ~1200 ses parçası). Kullanıcı TV'de başka uygulamaya geçse de telefonun sesi duyuluyor.
+- Geri dönünce görüntü ~3 sn sonra geldi: yeni kod çözücü anahtar kare bekledi.
+
+### Değişiklik
+
+- `tv-receiver/.../stream/BackgroundShutdown.kt` (yeni): arka planda 60 sn kalınca sunucu + yayın kapanır. Süre dolmadan dönülürse hiçbir şey kapanmaz; kapandıktan sonra dönülünce yeniden açılır. 5 birim testi var.
+- `ui/main/MainScreen.kt`: ekranın yaşam döngüsüne (ON_START / ON_STOP) bağlandı. Wi-Fi düşük gecikme kilidi de sunucuyla birlikte bırakılıp alınıyor.
+
+**Süre: 60 sn.** Gerekçe:
+- TV yeniden açılınca gönderici ~1,2–1,5 sn'de devam ediyor (yukarıda ölçüldü); kapanmanın bedeli dönüşte 1–2 sn.
+- Arka planda ses sürdüğü için uzun beklemek zararlı.
+- 60 sn, ayarlara kısa bir uğrama gibi işleri kapsıyor.
+
+### Cihaz testi (release, tablet → TV)
+
+| Senaryo | Sonuç |
+|---|---|
+| HOME, 20 sn sonra geri | Port açık kaldı, oturum kopmadı |
+| HOME, 75 sn sonra geri | Arka plana geçişten tam 60 sn sonra "Sunucu ve yayin kapatiliyor": yayın durdu, oturum kapandı, port PC'den KAPALI. Tablet ~1 sn arayla denemeyi sürdürdü. Geri dönünce sunucu açıldı; 1,09 sn sonra oturum, 1,3 sn sonra görüntü (TV saatiyle). |
+
+## Testte bulunan sorun: iki gönderici birbirini düşürüyor
+
+Önceki Wi-Fi testinin sonunda telefondaki "Durdur" dokunuşu tutmamış; telefon arka planda yansıtmayı sürdürüyordu. TV'nin Wi-Fi'si düzelince telefon bağlandı, ardından tablet de bağlandı. Sonuç:
+
+- TV kuralı "yeni kontrol bağlantısı eskisini kapatır" (protokol bölüm 4), gönderici kuralı "kopunca hemen yeniden dene".
+- Bu iki kural birlikte iki eşleşmiş cihazı sonsuz döngüye soktu: her biri ~1,3 sn'de diğerini düşürdü (20 sn'de 22 el değiştirme).
+- Ekranda görüntü sürekli iki cihaz arasında gidip geliyor.
+- Yeniden deneme 2 sn'yken de olurdu; bu adımda değil, adım 4'ten beri var.
+
+Çözüm bir ürün davranışı kararı; proje sahibine soruldu. Kod değişmedi.
+
 ## Birim testleri
 
 | Proje | Sonuç |
 |---|---|
-| tv-receiver | 42/42 geçti (3 yeni) |
+| tv-receiver | 47/47 geçti (8 yeni: 3 belirteç, 5 `BackgroundShutdown`) |
 | android-sender | 58/58 geçti (3 yeni) |
 
 Gönderici yeni testler:
@@ -131,5 +188,6 @@ Gönderici yeni testler:
 
 ## Açık kalanlar
 
-- Kapı maddesi "telefonda Wi-Fi 10 sn kapatıp açınca ≤ 5 sn" henüz **geçmedi**. Bu ofis ağında telefonla geçmesi için ya modemin bu davranışı düzelmeli ya da test başka bir ağda yapılmalı (proje sahibine soruldu).
+- Kapı maddesi "telefonda Wi-Fi 10 sn kapatıp açınca ≤ 5 sn" henüz **geçmedi**. Proje sahibinin kararı: kapı için telefon testi ev ağında yapılacak.
+- Adım 9'a eklendi: yeniden bağlanma belirli bir süre içinde olmazsa kullanıcıya ne yapacağını söyleyen mesaj (ör. "TV'nin Wi-Fi'ını kapatıp açın").
 - 5 → 2,4 GHz geçişi gözlenmedi (yukarıda).

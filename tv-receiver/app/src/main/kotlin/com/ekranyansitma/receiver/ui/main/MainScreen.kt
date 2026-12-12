@@ -1,6 +1,9 @@
 package com.ekranyansitma.receiver.ui.main
 
 import com.ekranyansitma.protocol.ControlMessage.PlaybackMode
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import androidx.compose.foundation.background
@@ -30,11 +33,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ekranyansitma.protocol.pairing.PinGate
 import com.ekranyansitma.receiver.R
 import com.ekranyansitma.receiver.discovery.DiscoveryAdvertiser
+import com.ekranyansitma.receiver.stream.BackgroundShutdown
 import com.ekranyansitma.receiver.stream.ReceiverController
+import com.ekranyansitma.receiver.stream.StreamReceiver
 import com.ekranyansitma.receiver.stream.SecureReceiver
 import com.ekranyansitma.receiver.stream.Transport
 import com.ekranyansitma.receiver.stream.WifiLatencyLock
@@ -54,18 +62,51 @@ fun MainScreen(modifier: Modifier = Modifier) {
   val wifiLock = remember { WifiLatencyLock(context) }
   val pinPrompt by SecureReceiver.pinPrompt.collectAsStateWithLifecycle()
 
-  DisposableEffect(controller) {
-    wifiLock.acquire()
-    val receiver = Transport.createReceiver(context.applicationContext, controller)
-    controller.keyframeRequester = { receiver?.requestKeyframe() }
-    receiver?.start()
-    advertiser.start()
+  // Sunucu ve yayin on plandayken acik; arka planda 60 sn kalinca kapanir, one donunce yeniden acilir
+  val lifecycleOwner = LocalLifecycleOwner.current
+  DisposableEffect(controller, lifecycleOwner) {
+    var receiver: StreamReceiver? = null
+    val main = Handler(Looper.getMainLooper())
+    val services = BackgroundShutdown(
+      BackgroundShutdown.DELAY_MS,
+      scheduler = { delayMs, action ->
+        val r = Runnable(action)
+        main.postDelayed(r, delayMs)
+        ({ main.removeCallbacks(r) })
+      },
+      start = {
+        Log.i(TAG, "Sunucu ve yayin aciliyor")
+        wifiLock.acquire()
+        val r = Transport.createReceiver(context.applicationContext, controller)
+        receiver = r
+        controller.keyframeRequester = { r?.requestKeyframe() }
+        r?.start()
+        advertiser.start()
+      },
+      stop = {
+        Log.i(TAG, "Sunucu ve yayin kapatiliyor")
+        advertiser.stop()
+        controller.keyframeRequester = {}
+        receiver?.stop()
+        receiver = null
+        wifiLock.release()
+      },
+    )
+    val observer = LifecycleEventObserver { _, event ->
+      when (event) {
+        Lifecycle.Event.ON_START -> services.onForeground()
+        Lifecycle.Event.ON_STOP -> {
+          Log.i(TAG, "Arka plana gecildi; ${BackgroundShutdown.DELAY_MS / 1000} sn sonra sunucu kapanacak")
+          services.onBackground()
+        }
+        else -> Unit
+      }
+    }
+    lifecycleOwner.lifecycle.addObserver(observer)
     onDispose {
-      advertiser.stop()
-      controller.keyframeRequester = {}
-      receiver?.stop()
+      lifecycleOwner.lifecycle.removeObserver(observer)
+      services.dispose()
       controller.release()
-      wifiLock.release()
     }
   }
 
@@ -203,3 +244,4 @@ private fun discoveryText(state: DiscoveryAdvertiser.State): String? = when (sta
 }
 
 private const val DEFAULT_ASPECT = 9f / 16f
+private const val TAG = "MainScreen"

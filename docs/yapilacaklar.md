@@ -30,9 +30,14 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
   **Ek bulgu (12 Aralık 2026, adım 7):** aynı 5 GHz erişim noktasında bile, A37 telefon Wi-Fi'ye yeniden
   bağlanınca modem telefon ↔ TV ve telefon ↔ tablet iletimini, karşı cihaz da yeniden bağlanana kadar kurmuyor
   (kabuktan ping de geçmiyor; telefon ağ geçidine ve PC'ye ulaşıyor). Tablet yeniden bağlanınca olmuyor.
-  Telefonun MAC ayarı "otomatik rastgele", tabletinki "kalıcı" (olası etken, kanıtlanmadı). Telefonla
-  "Wi-Fi 10 sn kapat-aç" kapı testi bu yüzden bu ağda geçemiyor
-  (docs/test-sonuclari/2026-12-12-faz4-adim7-yeniden-baglanma.md). Adım 9'daki mesaj bu durumu da kapsamalı.
+  Rastgele MAC neden değil (telefon MAC'iyle de 3/3 tekrarlandı); asıl neden kanıtlanmadı. TV'nin Wi-Fi'si
+  yeniden bağlanınca düzeliyor. Telefonla "Wi-Fi 10 sn kapat-aç" kapı testi bu ağda geçemiyor; ev ağında
+  yapılacak (docs/test-sonuclari/2026-12-12-faz4-adim7-yeniden-baglanma.md).
+- [ ] **Adım 9: yeniden bağlanma uzun sürerse kullanıcıya ne yapacağını söyleyen mesaj** (proje sahibinin
+  12 Aralık 2026 talimatı). Yeniden bağlanma belirli bir süre içinde (ör. 15 sn) olmazsa telefonda:
+  "TV'ye ulaşılamıyor. Telefon ve TV aynı Wi-Fi ağında mı? Sorun sürerse TV'nin Wi-Fi'ını kapatıp açın."
+  Neden: yukarıdaki modem davranışı kullanıcı modemlerinde de çıkabilir. Mesaj, 2,4/5 GHz bandı farkını da
+  kapsamalı. Süre ve metin adım 9'da kararlaştırılır.
 - [ ] **Adım 9: TV eşleşmeyi silmişse telefon yeniden PIN akışı önermeli.** Şu an telefonda kayıt durduğu
   için TV "kayıtlı" görünüyor; bağlantı "Alıcı bu cihazla eşleşmemiş" hatasıyla bitiyor. Öneri: bu hatada
   kaydı "eşleşme gerekli" diye işaretleyip PIN penceresini açmak. Eşleşmeyi silme arayüzü de adım 9
@@ -55,11 +60,13 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
 - [ ] **FAZ 8 (UDP değerlendirmesi) için ipucu.** Akıştaki takılmaların çoğu 200–230 ms; bu, TCP'nin
   en düşük yeniden gönderme bekleyişine (200 ms) denk. Takılmalar seyrek paket kaybından geliyorsa UDP
   yardım edebilir (kanıtlanmadı). Proje sahibinin kararı: UDP FAZ 8'de kalıyor.
-- [ ] **Adım 7: TV arka plana geçince sunucu kapansın (proje sahibinin önerisi, 10 Aralık 2026).** Şu an
-  TV'de HOME'a basınca TLS sunucusu ve mDNS yayını açık kalıyor (docs/test-sonuclari/2026-12-10-faz4-adim3b-tv-yayini.md).
-  Öneri: uygulama arka plana geçince belirli bir süre (ör. birkaç dakika; süre adım 7'de ölçülerek
-  seçilecek) sonra sunucu ve yayın kapansın; süre dolmadan ön plana dönülürse açık kalsın. Yeniden bağlanma
-  kapısıyla ("TV uygulaması yeniden açılınca kendiliğinden devam") birlikte test edilmeli.
+- [ ] **İki eşleşmiş gönderici birbirini sonsuza dek düşürüyor (12 Aralık 2026, adım 7 testi).** TV "yeni
+  bağlanan eskisini kapatır", gönderici "kopunca hemen yeniden dene" diyor; iki cihaz ~1,3 sn'de bir el
+  değiştiriyor. Ürün kararı bekliyor (proje sahibine soruldu); çözüm adım 9 öncesi yapılmalı.
+- [ ] **TV'de arka plandan dönünce görüntü ~3 sn gecikiyor** (oturum sürüyorsa yeni kod çözücü anahtar kare
+  bekliyor). Yüzey yeniden oluşunca hemen anahtar kare istenmeli. FAZ 5 (TV) veya adım 9.
+- [ ] **TV arka plandayken ses 60 sn boyunca çalmaya devam ediyor** (sonra sunucu kapanınca durur). İstenirse
+  arka plana geçer geçmez ses kısılabilir; ürün kararı, FAZ 5.
 - [ ] **Android 17 yerel ağ izni (`ACCESS_LOCAL_NETWORK`) — hedef API 37'ye çıkınca.** Kaynaklara göre
   (10 Aralık 2026 web araştırması, cihazda henüz doğrulanmadı): API 37'yi hedefleyen uygulama, yerel ağdaki
   her TCP/UDP bağlantısı ve mDNS (`NsdManager`) için bu çalışma zamanı iznine ihtiyaç duyar (izin grubu
