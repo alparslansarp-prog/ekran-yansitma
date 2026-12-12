@@ -35,27 +35,27 @@ import kotlin.concurrent.thread
  * Ayni anda tek gonderici: yeni bir kontrol baglantisi eskisini (ve medyasini) kapatir.
  *
  * [isAuthorized]: karsi tarafin parmak izi (sifresizde `null`) eslesmis mi. Eslesmemisse `hello_ack`
- * `paired=false` doner. [pairing] verildiyse ve baglanti TLS ise gonderici ardindan `pair_request(pin)`
- * ile PIN eslesmesi baslatabilir (bolum 3.3); sonuc ne olursa olsun baglanti kapatilir, gonderici
+ * `paired=false` doner. [pairing] verildiyse ve baglanti TLS ise gonderici ardindan `pair_request`
+ * ile PIN (bolum 3.3) veya QR (3.2) eslesmesi baslatabilir; sonuc ne olursa olsun baglanti kapatilir, gonderici
  * eslestiyse yeniden baglanir. Sifresiz (debug) baglantida eslesme hic onerilmez.
  */
 class StreamServer(
   private val port: Int,
   private val listener: StreamReceiver.Listener,
   private val serverSockets: ServerSocketProvider,
-  private val pairing: PinPairingHandler? = null,
+  private val pairing: PairingHandler? = null,
   private val isAuthorized: (fingerprint: String?) -> Boolean,
 ) : StreamReceiver {
 
-  /** Eslesmemis gondericinin PIN eslesmesi (SecureReceiver). */
-  fun interface PinPairingHandler {
+  /** Eslesmemis gondericinin PIN veya QR eslesmesi (SecureReceiver). */
+  fun interface PairingHandler {
     /**
-     * `pair_request(pin)` alindiktan sonra cagrilir; [input]/[out] kontrol baglantisi, okuma zaman asimi
-     * PIN girisine yetecek kadar ayarli. Sonuc mesajini (`pair_result`) kendisi yazar.
+     * [request] (`pair_request`) alindiktan sonra cagrilir; [input]/[out] kontrol baglantisi. PIN yolunda
+     * okuma zaman asimi PIN girisine yetecek kadar ayarli. Sonuc mesajini (`pair_result`) kendisi yazar.
      *
      * @return gonderici eslesmis olarak kaydedildiyse `true`.
      */
-    fun pair(input: InputStream, out: OutputStream, senderFingerprint: String, deviceName: String): Boolean
+    fun pair(request: ControlMessage.PairRequest, input: InputStream, out: OutputStream, senderFingerprint: String, deviceName: String): Boolean
   }
 
   /** Dinleme soketini uretir; turu (TLS veya sifresiz) loglarda [label] ile gorunur. */
@@ -269,31 +269,31 @@ class StreamServer(
   }
 
   /**
-   * Eslesmemis gonderici [PAIR_REQUEST_TIMEOUT_MS] icinde `pair_request(pin)` gonderirse PIN eslesmesi.
+   * Eslesmemis gonderici [PAIR_REQUEST_TIMEOUT_MS] icinde `pair_request` gonderirse PIN veya QR eslesmesi.
    * Eski gonderici `hello_ack(paired=false)` sonrasi kendisi kapatir; burada akis sonu okunur.
    */
   private fun offerPairing(
     socket: Socket,
     input: InputStream,
     out: OutputStream,
-    handler: PinPairingHandler,
+    handler: PairingHandler,
     fingerprint: String,
     deviceName: String,
   ) {
     try {
       socket.soTimeout = PAIR_REQUEST_TIMEOUT_MS
       val request = ControlCodec.read(input) ?: return
-      if (request !is ControlMessage.PairRequest || request.method != ControlMessage.PairMethod.PIN) {
+      if (request !is ControlMessage.PairRequest) {
         writeControl(out, ControlMessage.PairResult(ok = false, reason = ControlMessage.PairReason.INVALID))
-        Log.w(TAG, "Desteklenmeyen eslesme istegi: $request")
+        Log.w(TAG, "Eslesme istegi beklenirken: ${request::class.simpleName}")
         return
       }
-      socket.soTimeout = PIN_ENTRY_TIMEOUT_MS
+      if (request.method == ControlMessage.PairMethod.PIN) socket.soTimeout = PIN_ENTRY_TIMEOUT_MS
       val started = System.nanoTime()
-      val paired = handler.pair(input, out, fingerprint, deviceName)
-      Log.i(TAG, "PIN eslesmesi ${if (paired) "basarili" else "basarisiz"} ($deviceName, ${(System.nanoTime() - started) / 1_000_000} ms)")
+      val paired = handler.pair(request, input, out, fingerprint, deviceName)
+      Log.i(TAG, "${request.method} eslesmesi ${if (paired) "basarili" else "basarisiz"} ($deviceName, ${(System.nanoTime() - started) / 1_000_000} ms)")
     } catch (e: Exception) {
-      Log.w(TAG, "PIN eslesmesi yarida kaldi: ${e.message}")
+      Log.w(TAG, "Eslesme yarida kaldi: ${e.message}")
     } finally {
       // JDK TLS 1.3 kapatirken karsinin close_notify'ini okuma zaman asimina kadar bekleyebilir
       runCatching { socket.soTimeout = CLOSE_TIMEOUT_MS }

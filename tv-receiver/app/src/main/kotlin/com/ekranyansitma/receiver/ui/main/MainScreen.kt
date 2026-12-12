@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +19,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -24,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -62,6 +66,15 @@ fun MainScreen(modifier: Modifier = Modifier) {
       receiver?.stop()
       controller.release()
       wifiLock.release()
+    }
+  }
+
+  // QR yalnizca bekleme ekraninda; anahtar kullanilinca veya 5 dk dolunca metin degisir, saniyede bir bakilir
+  var qrText by remember { mutableStateOf<String?>(null) }
+  LaunchedEffect(state.peer) {
+    while (state.peer == null) {
+      qrText = SecureReceiver.qrText(context)
+      delay(1_000)
     }
   }
 
@@ -134,7 +147,28 @@ fun MainScreen(modifier: Modifier = Modifier) {
         )
       }
     }
+    val qr = qrText
+    if (peer == null && qr != null) QrPanel(qr, Modifier.align(Alignment.BottomEnd).safeDrawingPadding().padding(32.dp))
     pinPrompt?.let { PinPanel(it, Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(32.dp)) }
+  }
+}
+
+/** Eslesme QR'i (bolum 3.2): telefonda "QR tara" ile okunur; tek kullanimlik, 5 dk gecerli. */
+@Composable
+private fun QrPanel(text: String, modifier: Modifier = Modifier) {
+  Column(
+    modifier.background(Color(0xE0202020)).padding(20.dp).widthIn(max = 300.dp),
+    horizontalAlignment = Alignment.CenterHorizontally,
+  ) {
+    Text(stringResource(R.string.receiver_qr_title), color = Color.White, style = MaterialTheme.typography.titleLarge)
+    QrCode(text, stringResource(R.string.receiver_qr_description), Modifier.padding(vertical = 12.dp).size(200.dp))
+    Text(stringResource(R.string.receiver_qr_instruction), color = Color.White, textAlign = TextAlign.Center)
+    Text(
+      stringResource(R.string.receiver_qr_pin_hint),
+      color = Color(0xFFB0B0B0),
+      textAlign = TextAlign.Center,
+      modifier = Modifier.padding(top = 4.dp),
+    )
   }
 }
 

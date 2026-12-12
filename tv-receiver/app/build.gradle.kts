@@ -66,6 +66,9 @@ dependencies {
   // Eslesmis cihazlar ve baglanti gecmisi (docs/protokol.md 3.5); yalnizca gizli olmayan bilgiler
   implementation(libs.androidx.datastore)
 
+  // Eslesme QR'ini cizmek icin (docs/protokol.md 3.2); yalnizca kodlayici kullanilir, kamera yok
+  implementation(libs.zxing.core)
+
   // Arch Components
   implementation(libs.androidx.lifecycle.runtime.compose)
   implementation(libs.androidx.lifecycle.viewmodel.compose)

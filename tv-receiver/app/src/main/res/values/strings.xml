@@ -19,4 +19,8 @@
     <string name="receiver_pin_request">%1$s eşleşmek istiyor</string>
     <string name="receiver_pin_instruction">Telefonda bu PIN\'i girin</string>
     <string name="receiver_pin_attempts">Kalan deneme: %1$d</string>
+    <string name="receiver_qr_title">Telefonla eşleşin</string>
+    <string name="receiver_qr_description">Eşleşme QR kodu</string>
+    <string name="receiver_qr_instruction">Telefondaki uygulamada \"QR tara\"ya basın</string>
+    <string name="receiver_qr_pin_hint">Kamerasız: listeden bu TV\'yi seçip PIN girin</string>
 </resources>

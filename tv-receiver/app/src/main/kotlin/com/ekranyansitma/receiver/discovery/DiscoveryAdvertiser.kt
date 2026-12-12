@@ -55,7 +55,7 @@ class DiscoveryAdvertiser(private val context: Context, private val port: Int) {
   fun start() {
     if (listener != null) return
     val id = ReceiverId.getOrCreate(context)
-    val displayName = Discovery.serviceName(deviceName(), Build.MODEL)
+    val displayName = displayName(context)
     val info = NsdServiceInfo().apply {
       serviceName = Discovery.instanceName(displayName, id)
       serviceType = Protocol.SERVICE_TYPE
@@ -101,12 +101,17 @@ class DiscoveryAdvertiser(private val context: Context, private val port: Int) {
     _state.value = State.Off
   }
 
-  /** Kullanicinin Ayarlar'da verdigi cihaz adi (orn. "Salon TV"); yoksa `null`. */
-  private fun deviceName(): String? = Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME)
+  companion object {
+    private const val TAG = "DiscoveryAdvertiser"
 
-  private companion object {
-    const val TAG = "DiscoveryAdvertiser"
+    /**
+     * Yayinda (TXT `n`) ve QR'da (`n`) gorunen ad: kullanicinin Ayarlar'da verdigi cihaz adi
+     * (orn. "Salon TV"), yoksa model adi.
+     */
+    fun displayName(context: Context): String =
+      Discovery.serviceName(Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME), Build.MODEL)
+
     /** Probing normalde ~1 sn surer (TV logu); 10 sn yanitsizlik askida kalmis kayit demektir. */
-    const val REGISTRATION_TIMEOUT_MS = 10_000L
+    private const val REGISTRATION_TIMEOUT_MS = 10_000L
   }
 }

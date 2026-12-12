@@ -7,8 +7,13 @@ import com.ekranyansitma.protocol.ControlCodec
 import com.ekranyansitma.protocol.ControlMessage
 import com.ekranyansitma.protocol.pairing.PinExchange
 import com.ekranyansitma.protocol.pairing.PinGate
+import com.ekranyansitma.protocol.pairing.QrExchange
+import com.ekranyansitma.protocol.pairing.QrGate
+import com.ekranyansitma.protocol.pairing.QrPayload
 import com.ekranyansitma.protocol.tls.PinnedTrustManager
 import com.ekranyansitma.protocol.tls.Tls
+import com.ekranyansitma.receiver.discovery.DiscoveryAdvertiser
+import com.ekranyansitma.receiver.discovery.ReceiverId
 import com.ekranyansitma.receiver.pairing.PairingStore
 import com.ekranyansitma.receiver.security.DeviceIdentity
 import java.io.InputStream
@@ -29,7 +34,8 @@ import kotlinx.coroutines.runBlocking
  *
  * Yetki: TLS el sikismasi her istemci sertifikasini kabul eder; kontrol baglantisinda gondericinin
  * parmak izi [PairingStore]'daki eslesmis listede yoksa oturum acilmaz. Eslesmemis gonderici PIN ile
- * eslesebilir (FAZ 4 adim 5, bolum 3.3): PIN ekranda gosterilir ([pinPrompt]), yalnizca bellekte tutulur.
+ * PIN (FAZ 4 adim 5, bolum 3.3) veya QR (adim 6, bolum 3.2) ile eslesebilir: PIN istek gelince ekranda
+ * gosterilir ([pinPrompt]); QR bekleme ekraninda hep durur ([qrText]). Ikisi de yalnizca bellekte tutulur.
  * Debug derlemesinde adb ile eslestirme (DebugPairingReceiver) test icin durur.
  */
 object SecureReceiver {
@@ -42,6 +48,9 @@ object SecureReceiver {
 
   /** PIN ve deneme sayaci; uygulama sureci boyunca bellekte. */
   private val pinGate = PinGate()
+
+  /** QR'in tek kullanimlik anahtari; uygulama sureci boyunca bellekte. */
+  private val qrGate = QrGate()
 
   /** Ekranda gosterilecek PIN istegi: bir gonderici su an PIN bekliyor. */
   data class PinPrompt(val pin: String, val deviceName: String, val attemptsLeft: Int)
@@ -58,7 +67,12 @@ object SecureReceiver {
       PORT,
       listener,
       StreamServer.tls(tls),
-      pairing = { input, out, fingerprint, name -> pairWithPin(store, identity.fingerprint, input, out, fingerprint, name) },
+      pairing = { request, input, out, fingerprint, name ->
+        when (request.method) {
+          ControlMessage.PairMethod.PIN -> pairWithPin(store, identity.fingerprint, input, out, fingerprint, name)
+          ControlMessage.PairMethod.QR -> pairWithQr(store, identity.fingerprint, request, out, fingerprint, name)
+        }
+      },
     ) { fingerprint -> authorize(store, fingerprint) }
   }
 
@@ -101,16 +115,52 @@ object SecureReceiver {
     }
   }
 
+  /** Ag is parcacigindan cagrilir. QR anahtari ve kanit loglanmaz. */
+  private fun pairWithQr(
+    store: PairingStore,
+    ownFingerprint: String,
+    request: ControlMessage.PairRequest,
+    out: OutputStream,
+    senderFingerprint: String,
+    deviceName: String,
+  ): Boolean =
+    QrExchange.serveReceiver(request, out, qrGate, senderFingerprint, ownFingerprint) {
+      runBlocking { store.pair(deviceName, senderFingerprint) }
+      Log.i(TAG, "QR ile eslesti: $deviceName ${Tls.shortFingerprint(senderFingerprint)}")
+    }.also { ok -> if (!ok) Log.w(TAG, "QR eslesmesi reddedildi (suresi dolmus, kullanilmis veya baska QR)") }
+
+  /**
+   * Bekleme ekranindaki QR'in metni (bolum 3.2): gecerli anahtar, bu cihazin IPv4 adresi, portu ve parmak
+   * izi. Anahtar kullanilinca veya 5 dk dolunca metin degisir; arayuz bunu periyodik cagirarak gorur.
+   * Ag adresi yoksa `null`. Metin anahtari icerir: loglanmaz.
+   */
+  fun qrText(context: Context): String? {
+    val ip = localIpv4(context) ?: return null
+    return QrPayload(
+      id = ReceiverId.getOrCreate(context),
+      host = ip,
+      port = PORT,
+      fingerprint = DeviceIdentity.getOrCreate().fingerprint,
+      key = qrGate.current().key(),
+      name = DiscoveryAdvertiser.displayName(context),
+    ).encode()
+  }
+
   /** Agdan gelen adi ekranda guvenle gostermek icin: kontrol karakterleri atilir, kisaltilir. */
   private fun shownName(name: String): String =
     name.filterNot { it.isISOControl() }.trim().take(MAX_SHOWN_NAME_CHARS).ifEmpty { "?" }
 
   /** Gondericiye elle girilecek adres ve parmak izinin kisa bicimi. */
   fun connectionHint(context: Context): String? {
+    val ip = localIpv4(context) ?: return null
+    val fp = Tls.shortFingerprint(DeviceIdentity.getOrCreate().fingerprint)
+    return "$ip  •  TLS parmak izi: $fp…"
+  }
+
+  /** Etkin agdaki IPv4 adresi (orn. "192.168.16.130"); yoksa `null`. */
+  private fun localIpv4(context: Context): String? {
     val cm = context.getSystemService(ConnectivityManager::class.java)
     val addresses = cm.getLinkProperties(cm.activeNetwork)?.linkAddresses ?: return null
-    val ip = addresses.map { it.address }.firstOrNull { it is Inet4Address && !it.isLoopbackAddress } ?: return null
-    val fp = Tls.shortFingerprint(DeviceIdentity.getOrCreate().fingerprint)
-    return "${ip.hostAddress}  •  TLS parmak izi: $fp…"
+    return addresses.map { it.address }.firstOrNull { it is Inet4Address && !it.isLoopbackAddress }?.hostAddress
   }
 }

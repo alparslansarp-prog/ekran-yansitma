@@ -64,7 +64,7 @@ class StreamServerTest {
     server?.stop()
   }
 
-  private fun startServer(authorized: Boolean = true, pairing: StreamServer.PinPairingHandler? = null): StreamServer {
+  private fun startServer(authorized: Boolean = true, pairing: StreamServer.PairingHandler? = null): StreamServer {
     val s = StreamServer(0, events, Plain, pairing) { authorized }
     server = s
     s.start()
@@ -172,7 +172,7 @@ class StreamServerTest {
   fun `sifresiz baglantida PIN eslesmesi hic baslamaz`() {
     // Sifresiz (debug) baglantida parmak izi yok: eslesme kaydedilecek bir kimlik olmadan PIN istenmemeli
     val called = CountDownLatch(1)
-    val s = startServer(authorized = false, pairing = { _, _, _, _ -> called.countDown(); true })
+    val s = startServer(authorized = false, pairing = { _, _, _, _, _ -> called.countDown(); true })
     val (control, input) = connect(s)
     ControlCodec.write(hello(ControlMessage.Role.CONTROL), control.getOutputStream())
     assertEquals(ControlMessage.HelloAck(Protocol.VERSION, paired = false), ControlCodec.read(input))
