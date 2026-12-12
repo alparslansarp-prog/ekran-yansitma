@@ -59,7 +59,7 @@ sealed interface ControlMessage {
 
   /**
    * A→G, eslesme denemesinin sonucu; ardindan alici baglantiyi kapatir. [reason] basarisizlikta
-   * `wrong_pin`, `pin_renewed`, `busy` veya `invalid` ([PairReason]); [attemptsLeft] yalnizca `wrong_pin`'de.
+   * `wrong_pin`, `pin_renewed`, `busy`, `invalid` veya `qr_invalid` ([PairReason]); [attemptsLeft] yalnizca `wrong_pin`'de.
    */
   @Serializable
   @SerialName("pair_result")
@@ -78,6 +78,9 @@ sealed interface ControlMessage {
 
     /** Mesaj bozuk, sira yanlis veya desteklenmeyen yontem. */
     const val INVALID = "invalid"
+
+    /** QR kaniti tutmadi: QR'in suresi dolmus, kullanilmis veya baska bir QR (v1.0.4). */
+    const val QR_INVALID = "qr_invalid"
   }
 
   /** G→A, oturum baslat. [bitrate] bit/sn. */

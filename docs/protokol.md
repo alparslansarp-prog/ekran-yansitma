@@ -1,4 +1,4 @@
-# Ekran Yansıtma Protokolü — v1.0.3
+# Ekran Yansıtma Protokolü — v1.0.4
 
 Durum: **v1.0 YAYIMLANDI** (9 Aralık 2026, proje sahibinin FAZ 3 kapı onayıyla). Bölüm 8'deki 4 açık
 sorunun hepsi karara bağlandı. Bundan sonraki değişiklikler sürüm notuyla yapılır (bölüm 9).
@@ -6,7 +6,7 @@ Kodlanan ve gerçek cihazda denenen: bölüm 4 (hello ile rol bildiren iki bağl
 6 (medya çerçevesi, Opus ses), 7 (gecikme ölçümü), TLS 1.3 + parmak izi, iki oynatma modu — telefon →
 Grundig Google TV (docs/test-sonuclari/2026-12-09-faz3-google-tv.md). FAZ 4'te eklenen ve cihazda denenen:
 keşif (bölüm 2), tek port + oturum belirteci, eşleşmiş cihaz listesi (3.5), PIN eşleşmesi (3.3,
-docs/test-sonuclari/2026-12-12-faz4-adim5-pin-eslesmesi.md). Henüz olmayan: QR eşleşmesi (3.2).
+docs/test-sonuclari/2026-12-12-faz4-adim5-pin-eslesmesi.md). QR eşleşmesi (3.2) yalnız `protocol-spec`te birim testli; uygulamalarda henüz yok.
 Bu belge gönderici (`android-sender`) ile alıcının (`tv-receiver`) nasıl konuştuğunu tanımlar.
 Değişiklikler önce burada yapılır, sonra koda yansıtılır.
 
@@ -54,14 +54,25 @@ Her cihaz ilk açılışta bir **ECDSA P-256 anahtar çifti** ve kendinden imzal
 Alıcı ekranında bir QR gösterilir. İçeriği:
 
 ```
-ekranyansit://pair?v=1&id=<alıcı-id>&h=<ip>&p=<port>&fp=<alıcı-parmak-izi>&k=<tek-kullanımlık-anahtar>
+ekranyansit://pair?v=1&id=<alıcı-id>&h=<ipv4>&p=<port>&fp=<alıcı-parmak-izi>&k=<tek-kullanımlık-anahtar>&n=<ad>
 ```
 
-- `k`: 32 baytlık rastgele değer (base64url). **Tek kullanımlık**, 5 dakika geçerli.
-- Gönderici QR'ı okur, alıcıya bağlanır ve TLS sertifikasının parmak izinin `fp` ile aynı olduğunu
-  doğrular (sahte alıcıya karşı koruma).
-- Gönderici `pair_request` içinde `k` değerinden türetilen kanıtı gönderir (bkz. 5.2).
-- Başarılı olursa iki taraf da birbirinin parmak izini "eşleşmiş cihazlar" listesine kaydeder (bölüm 3.5).
+- `v`: protokol sürümü; farklıysa gönderici "uygulamayı güncelleyin" der. `id`: alıcı kimliği (bölüm 2).
+  `h`: alıcının ondalık IPv4 adresi (DNS adı kabul edilmez). `p`: TLS portu. `fp`: alıcının parmak izi
+  (64 küçük onaltılık). `n` (v1.0.4, isteğe bağlı): görünen ad, URL kodlu; gönderici eşleşmeyi bu adla kaydeder.
+- `k`: 32 baytlık rastgele değer (base64url, dolgusuz). **Tek kullanımlık**, 5 dakika geçerli. Alıcıda yalnızca
+  bellekte tutulur. Kullanılınca veya süresi dolunca alıcı ekrana yeni QR koyar. Yanlış kanıt anahtarı
+  geçersiz kılmaz (256 bit tahminle bulunamaz; eski bir QR'ı okutan biri ekrandaki geçerli QR'ı bozmamalı).
+- Gönderici QR'ı okur, `h:p`'ye bağlanır ve TLS'te **yalnızca** `fp` parmak izli sertifikayı kabul eder
+  (sahte alıcıya karşı koruma; `k` yalnızca gerçek alıcıya gider).
+- Akış: `hello`, `hello_ack(paired=false)`, G→A `pair_request(method=qr, proof)`, A→G `pair_result`.
+  `proof` = HMAC-SHA256(`k`, "EkranYansitma QR eslesme v1|" ‖ gönderici parmak izi ‖ "|" ‖ alıcı parmak izi),
+  base64. Parmak izleri her tarafın TLS'te gördüğü değerlerdir. Kanıt tutmazsa (süresi dolmuş, kullanılmış
+  veya başka QR) `pair_result(ok=false, reason=qr_invalid)`; `proof` eksik/bozuksa `reason=invalid`.
+- Başarılı olursa alıcı göndericiyi kaydeder, ardından `pair_result(ok=true)` gönderir; gönderici de alıcıyı
+  kaydeder (bölüm 3.5). Alıcı bağlantıyı kapatır, gönderici bölüm 3.4'teki gibi yeniden bağlanır.
+- QR'daki içerik kameradan gelir ve güvenilmez: bizim biçimimize uymayan, alanı eksik veya bozuk QR reddedilir.
+  Kod: `protocol-spec/.../pairing/QrPayload.kt` (biçim) ve `QrPairing.kt` (anahtar, kanıt, mesaj sırası).
 - Kamera izni yalnızca kullanıcı göndericide "QR tara"ya bastığında istenir. İzin reddedilirse veya
   kamera yoksa PIN yolu (3.3) kullanılır; PIN yolu kamera izninden bağımsız çalışmak zorundadır.
 
@@ -150,10 +161,10 @@ En fazla 64 KiB. Her mesajda `"t"` (tip) alanı bulunur.
 |---|---|---|---|
 | `hello` | G→A | `v`, `role`, `deviceName`, `session` (medya için) | İlk mesaj |
 | `hello_ack` | A→G | `v`, `paired` (bool) | Eşleşmiş mi? |
-| `pair_request` | G→A | `method` (`qr`/`pin`), `proof` (yalnız QR) | `proof` = HMAC-SHA256(k, gönderici parmak izi) (QR yolu); PIN yolunda yok (bölüm 3.3) |
+| `pair_request` | G→A | `method` (`qr`/`pin`), `proof` (yalnız QR) | QR yolunda `proof` (bölüm 3.2); PIN yolunda yok (bölüm 3.3) |
 | `pake` | iki yön | `round` (1/2), `data` (base64) | PIN eşleşmesi J-PAKE turu (bölüm 3.3) |
 | `pake_confirm` | iki yön | `tag` (base64, 32 bayt) | PIN eşleşmesi anahtar onayı; önce gönderici |
-| `pair_result` | A→G | `ok`, `reason`, `attemptsLeft` | `reason`: `wrong_pin`, `pin_renewed`, `busy`, `invalid`; `attemptsLeft` yalnız `wrong_pin`'de. Ardından alıcı bağlantıyı kapatır |
+| `pair_result` | A→G | `ok`, `reason`, `attemptsLeft` | `reason`: `wrong_pin`, `pin_renewed`, `busy`, `invalid`, `qr_invalid`; `attemptsLeft` yalnız `wrong_pin`'de. Ardından alıcı bağlantıyı kapatır |
 | `start` | G→A | `width`, `height`, `fps`, `bitrate`, `audio` (bool) | Oturum başlat; A yanıtında `session` token döner |
 | `start_ack` | A→G | `session` | Medya bağlantısı bu token ile açılır |
 | `stop` | iki yön | `reason` | Oturumu kapat |
@@ -290,6 +301,15 @@ kamera ile "ekrandan ekrana" ölçümle doğrulanır.
    eklenir (docs/yapilacaklar.md).
 
 ## 9. Sürüm notları
+
+- **v1.0.4 (12 Aralık 2026):** QR eşleşmesi ayrıntılandırıldı (bölüm 3.2):
+  - QR'a isteğe bağlı `n` (görünen ad);
+  - `h` yalnız IPv4;
+  - kanıta etiket ve alıcı parmak izi eklendi;
+  - `pair_result` için `qr_invalid` nedeni;
+  - yanlış kanıt QR'ı geçersiz kılmaz.
+
+  QR yolu daha önce hiçbir uygulamada yoktu; v1.0 ile uyumlu.
 
 - **v1.0.3 (12 Aralık 2026):** PIN eşleşmesinin akışı ayrıntılandırıldı (bölüm 3.3):
   - `pair_request`'in `proof` alanı PIN yolunda yok;
