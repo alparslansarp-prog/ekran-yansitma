@@ -248,6 +248,8 @@ En fazla 64 KiB. Her mesajda `"t"` (tip) alanı bulunur.
 - Gönderici 150 ms'den eski ses paketini sessizce atar. Alıcı çalma tamponunda 80 ms'den fazla ses
   birikirse yeni paketi atar (ağ takılmasından sonra gecikme kalıcı olarak büyümesin).
 - Gönderici tarafında yakalanan parça ATILMAZ (kodlayıcının örnek sayacı kayar).
+- **Alıcı, kod çözücünün çıkış pts'sini de kullanmaz.** `c2.android.opus.decoder` zamanı örnek sayarak üretiyor; atılan
+  her paket 20 ms kaymaya yol açar. Alıcı, giren paketlerin pts'sini sırayla saklayıp çıkışa eşler.
 
 ## 7. Gecikme ölçümü (FAZ 3 kapısı için)
 

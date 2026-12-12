@@ -2,10 +2,12 @@
 
 Durum: **kod tamam.** Telefonla Wi-Fi testi ofis ağında geçmedi (0/6), ev ağında **tablet alıcıyla** geçti (3/3). Grundig TV ile başka bir ağda denenmedi; kapı maddesinin bununla kapanıp kapanmadığı proje sahibinin kararı. Tablette Wi-Fi testi, iki cihazda da TV'nin yeniden açılması testi geçti.
 
+> **Düzeltme (aynı gün, sonradan):** bu raporun telefon kopukluğu için verdiği neden ("ofis modemi" ve "ofis modemi + A37 birlikteliği") **yanlış çıktı**. Aynı sorun ev ağında da yoğun trafikle oluştu. Neden, iki cihaz arasında kurulan ve bayat kalan TDLS doğrudan bağlantısı; alıcıda giderildi. Film gecikmesinin nedeni de bulundu. Güncel rapor: [2026-12-12-film-gecikmesi-ve-tdls.md](2026-12-12-film-gecikmesi-ve-tdls.md). Aşağıdaki ölçümler geçerli, nedenle ilgili yorumlar değil.
+
 Cihazlar:
 - Alıcı: Grundig Google TV (Android 14), release.
 - Gönderici: Galaxy Tab S10+ (SM-X820, Android 16) ve Galaxy A37 (SM-A376B, Android 17), release.
-- Ağ: ofis modemi "N CENTER OFIS", hepsi 5 GHz (5320 MHz, BSSID `…:21:83`).
+- Ağ: ofis modemi, hepsi 5 GHz (5320 MHz).
 - Gönderici cihazlar adb'ye USB ile bağlıydı; Wi-Fi kapatılınca adb kopmadı.
 
 ## Yapılan değişiklikler
@@ -103,7 +105,7 @@ Kapı ölçütü ≤ 5 sn.
 
 #### Telefon MAC'iyle tekrar (proje sahibi MAC türünü "Telefon MAC'i" yaptı)
 
-Telefon gerçek MAC'iyle (`b4:d5:e5:41:29:63`, `macRandomizationSetting=0`, IP .171) bağlandı. MAC 3 koşu boyunca değişmedi.
+Telefon gerçek MAC'iyle (`macRandomizationSetting=0`) bağlandı. MAC 3 koşu boyunca değişmedi.
 
 | Cihaz | Koşu | Sonuç | Koşu sonunda telefon → TV ping |
 |---|---|---|---|
@@ -158,6 +160,8 @@ Bu durumda uygulama yapabileceğini yapıyor: kopmayı hemen görüyor, Wi-Fi ge
 - Telefon aynı IP'yi yeniden aldı; uygulama 4,7 sn sonra kendiliğinden bağlandı. Kullanıcı bunu ~5 sn'lik bir kesinti olarak görür.
 
 #### Neden yargısı: sorun ofis modeminde mi, telefonda mı?
+
+> **Bu yargı geçersiz** (raporun başındaki düzeltme). Evdeki 8/8 koşu durağan ekranla yapılmıştı; kaydırılan içerikle evde de koptu.
 
 **Ofisteki kalıcı kopukluk, ofis modemi ile bu telefonun birlikte ürettiği bir sorun. Tek başına telefon da tek başına modem de yetmiyor.**
 
@@ -326,6 +330,6 @@ Gönderici yeni testler:
 ## Açık kalanlar
 
 - Kapı maddesi "telefonda Wi-Fi 10 sn kapatıp açınca ≤ 5 sn": ev ağında tablet alıcıyla 3/3 geçti. Kapı metni Grundig TV istiyor; TV ile yalnız ofis ağında denendi ve geçmedi. Yeterli olup olmadığı **proje sahibinin kararını bekliyor**.
-- Tablet alıcıda Film gecikmesinin tırmanması araştırılacak (yukarıda, yan bulgu).
+- ~~Tablet alıcıda Film gecikmesinin tırmanması~~: giderildi ([rapor](2026-12-12-film-gecikmesi-ve-tdls.md)).
 - Adım 9'a eklendi: yeniden bağlanma belirli bir süre içinde olmazsa kullanıcıya ne yapacağını söyleyen mesaj (ör. "TV'nin Wi-Fi'ını kapatıp açın").
 - 5 → 2,4 GHz geçişi gözlenmedi (yukarıda).

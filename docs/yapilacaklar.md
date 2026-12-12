@@ -7,7 +7,9 @@ ilgili test sonucu belgesine bağlantı verilir.
 Proje sahibinin 12 Aralık 2026 listesi. TV'ye erişim olunca yapılacak; FAZ 4 kapısının TV gerektiren maddeleri buradadır.
 
 - [ ] **Wi-Fi kapı testi:** ofiste **ikinci bir telefonun hotspot ağında**, A37 → Grundig TV, telefonda Wi-Fi 10 sn
-  kapat-aç, 3 tekrar (ofis modemi telefonla uyumsuz olduğu için). Evde tablet alıcıyla 3/3 geçti.
+  kapat-aç, 3 tekrar (ofis modemi telefonla uyumsuz sanıldığı için; asıl neden TDLS çıktı). Evde tablet alıcıyla geçti.
+- [ ] **TDLS düzeltmesinin TV'de doğrulanması:** kaydırılan içerikle Wi-Fi kapat-aç; aynı test **ofis modeminde** de
+  yinelensin (önceden 0/6). TV logunda `TDLS` satırlarına bakılsın (docs/test-sonuclari/2026-12-12-film-gecikmesi-ve-tdls.md).
 - [ ] **Ekran döndürme TV'de** (10 kez) ve **tablet → TV** testi (eşleşme + yansıtma + ses).
 - [ ] **Film gecikmesi düzeltmesinin TV'de doğrulanması:** 10 dk Film + yeniden bağlanma sonrası; gecikme tırmanmamalı.
 - [ ] **R8 sonrası TV'de gecikme ölçümü** (FAZ 4 gecikme kapısı: Oyun / sunum medyan ≤ ~72 ms, p95 ≤ 100 ms).
@@ -52,19 +54,10 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
   da olabilir. Adım 9'da (hata mesajları): "TV listede ama bağlanılamıyor" durumu için anlaşılır mesaj,
   örneğin "TV ve telefon aynı Wi-Fi bandında olmayabilir". FAZ 8'deki 2,4 GHz testinde bu durum ayrıca
   denenecek.
-  **Ek bulgu (12 Aralık 2026, adım 7):** aynı 5 GHz erişim noktasında bile, A37 telefon Wi-Fi'ye yeniden
-  bağlanınca modem telefon ↔ TV ve telefon ↔ tablet iletimini, karşı cihaz da yeniden bağlanana kadar kurmuyor
-  (kabuktan ping de geçmiyor; telefon ağ geçidine ve PC'ye ulaşıyor). Tablet yeniden bağlanınca olmuyor.
-  Rastgele MAC neden değil (telefon MAC'iyle de 3/3 tekrarlandı); asıl neden kanıtlanmadı. TV'nin Wi-Fi'si
-  yeniden bağlanınca düzeliyor. Telefonla "Wi-Fi 10 sn kapat-aç" kapı testi bu ağda geçemiyor.
-  **Ev ağı sonucu (12 Aralık 2026, alıcı tablet):** aynı telefon 8/8 yeniden bağlandı. Sorun ofis modemi ile A37'nin
-  birlikte ürettiği bir sorun; modemin içindeki neden kanıtlanmadı. Evde ayrıca bir kez, Wi-Fi geldikten sonra telefonun
-  ping/ARP yanıtları ~40 sn kayboldu, Android ağı düşürdü ve yansıtma ~5 sn kesilip kendiliğinden döndü
-  (docs/test-sonuclari/2026-12-12-faz4-adim7-yeniden-baglanma.md).
-- [ ] **Film modunda gecikme oturum boyunca tırmanıyor (12 Aralık 2026, alıcı tablet, ev ağı).** 75 sn'de ~155 ms'den
-  ~450–565 ms'ye; ağ gecikmesi sabit, takılma payı sabit, ama `PlayoutScheduler` hedefi ve eklenen sessizlik artıyor.
-  Neden bilinmiyor. Önce TV'de de olup olmadığına bakılacak (Wi-Fi kapat-aç sonrası uzun oturum), sonra düzeltilecek.
-  FAZ 4 ses kapısından önce kapanmalı (adım 7 raporu, "Yan bulgu").
+  Telefonun Wi-Fi'ye dönünce alıcıya ulaşamaması bu konudan ayrıdır: nedeni TDLS, alıcıda giderildi
+  (docs/test-sonuclari/2026-12-12-film-gecikmesi-ve-tdls.md).
+- [ ] **Evde bir kez görülen ~40 sn'lik ping/ARP kaybı** (telefon, Wi-Fi'ye döndükten sonra; yansıtma ~5 sn kesildi ve
+  kendiliğinden döndü). Nedeni bilinmiyor, yeniden görülürse incelenecek (adım 7 raporu).
 - [ ] **Adım 9: yeniden bağlanma uzun sürerse kullanıcıya ne yapacağını söyleyen mesaj** (proje sahibinin
   12 Aralık 2026 talimatı). Yeniden bağlanma belirli bir süre içinde (ör. 15 sn) olmazsa telefonda:
   "TV'ye ulaşılamıyor. Telefon ve TV aynı Wi-Fi ağında mı? Sorun sürerse TV'nin Wi-Fi'ını kapatıp açın."
