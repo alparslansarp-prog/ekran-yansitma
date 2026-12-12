@@ -7,8 +7,9 @@ import com.ekranyansitma.protocol.tls.Tls
 import com.ekranyansitma.sender.security.DeviceIdentity
 
 /**
- * GECICI (FAZ 4 adim 3–4'e kadar): alici "IP#<parmak izi>" olarak elle girilir, parmak izi sabitlenir.
- * Kesif (mDNS) ve eslesme kaydi gelince hedef listeden secilecek, parmak izi kayittan okunacak.
+ * Hedef "IP:port#<parmak izi>": TV kesif listesinden secilir; parmak izi daha once dogrulanmis bir
+ * baglantiyla kaydedildiyse kayittan gelir, degilse (adim 5'e kadar) ilk seferde elle girilir.
+ * Parmak izi sabitlenir: TLS'te baska sertifika gosteren alici reddedilir.
  */
 internal object SecureTarget {
   private const val TAG = "SecureTarget"

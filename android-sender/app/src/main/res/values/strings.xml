@@ -14,6 +14,7 @@
     <string name="receivers_searching">Aranıyor… (TV\'de uygulama açık olmalı)</string>
     <string name="receivers_failed">Arama başlatılamadı (hata %1$d); adresi elle yazın</string>
     <string name="receivers_item">%1$s  •  %2$s</string>
+    <string name="receivers_item_known">%1$s  •  %2$s  (kayıtlı)</string>
     <string name="receivers_incompatible">%1$s (farklı sürüm: uygulamaları güncelleyin)</string>
     <string name="target_label">Alıcı adresi (IP)</string>
     <string name="link_connecting">Alıcıya bağlanılıyor…</string>

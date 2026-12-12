@@ -63,6 +63,9 @@ dependencies {
   implementation(libs.androidx.lifecycle.runtime.ktx)
   implementation(libs.androidx.activity.compose)
 
+  // Eslesmis TV'ler ve baglanti gecmisi (docs/protokol.md 3.5); yalnizca gizli olmayan bilgiler
+  implementation(libs.androidx.datastore)
+
   // Arch Components
   implementation(libs.androidx.lifecycle.runtime.compose)
   implementation(libs.androidx.lifecycle.viewmodel.compose)

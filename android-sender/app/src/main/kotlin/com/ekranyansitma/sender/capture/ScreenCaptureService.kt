@@ -27,10 +27,16 @@ import androidx.core.content.IntentCompat
 import com.ekranyansitma.protocol.ControlMessage
 import com.ekranyansitma.protocol.LatencyStats
 import com.ekranyansitma.protocol.MediaFrameType
+import com.ekranyansitma.protocol.pairing.PairingRecords
 import com.ekranyansitma.sender.MainActivity
 import com.ekranyansitma.sender.R
+import com.ekranyansitma.sender.pairing.PairingStore
 import com.ekranyansitma.sender.stream.StreamSender
 import com.ekranyansitma.sender.stream.Transport
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /**
  * Ekran yakalama servisi. Android 14+ kurali geregi `mediaProjection` tipinde on plan servisidir ve
@@ -40,6 +46,12 @@ import com.ekranyansitma.sender.stream.Transport
  */
 class ScreenCaptureService : Service() {
   private val mainHandler = Handler(Looper.getMainLooper())
+  private val ioScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+
+  /** Baglanilan TV (kayit icin): hedef metni ve listeden secildiyse adi/kimligi. */
+  private var target = ""
+  private var receiverName: String? = null
+  private var receiverId: String? = null
   private var projection: MediaProjection? = null
   private var virtualDisplay: VirtualDisplay? = null
   private var encoder: VideoEncoder? = null
@@ -55,7 +67,10 @@ class ScreenCaptureService : Service() {
   private var statsTicks = 0
 
   private val senderListener = object : StreamSender.Listener {
-    override fun onStateChanged(state: StreamSender.State) = CaptureSession.updateLink(state)
+    override fun onStateChanged(state: StreamSender.State) {
+      CaptureSession.updateLink(state)
+      if (state is StreamSender.State.Connected) recordVerifiedConnection()
+    }
 
     override fun onKeyframeNeeded() {
       mainHandler.post { forceKeyframe() }
@@ -93,7 +108,10 @@ class ScreenCaptureService : Service() {
           fail("Ekran yakalama izni verisi eksik")
         } else {
           startInForeground()
-          startCapture(resultCode, data, intent.getStringExtra(EXTRA_TARGET).orEmpty())
+          target = intent.getStringExtra(EXTRA_TARGET).orEmpty()
+          receiverName = intent.getStringExtra(EXTRA_RECEIVER_NAME)
+          receiverId = intent.getStringExtra(EXTRA_RECEIVER_ID)
+          startCapture(resultCode, data, target)
         }
       }
       ACTION_STOP -> stopSelf()
@@ -101,9 +119,25 @@ class ScreenCaptureService : Service() {
     return START_NOT_STICKY
   }
 
+  /**
+   * Oturum acildi: TV'nin parmak izi TLS'te dogrulandi ve TV eslesmeyi kabul etti. TV kayda eklenir
+   * (yoksa) ve baglanti gecmise yazilir. Sifresiz debug hedefinde (parmak izi yok) bir sey yazilmaz.
+   */
+  private fun recordVerifiedConnection() {
+    val fingerprint = target.substringAfter('#', "").trim().lowercase()
+    if (!PairingRecords.isValidFingerprint(fingerprint)) return
+    val name = receiverName ?: target.substringBefore('#').substringBefore(':').trim()
+    val id = receiverId
+    ioScope.launch {
+      runCatching { PairingStore.get(applicationContext).onVerifiedConnection(name, fingerprint, id) }
+        .onFailure { Log.w(TAG, "Eslesme kaydi yazilamadi", it) }
+    }
+  }
+
   override fun onDestroy() {
     stopCapture()
     if (CaptureSession.state.value is CaptureState.Running) CaptureSession.update(CaptureState.Idle)
+    // Yazma suruyorsa bitsin diye iptal edilmez: SupervisorJob'lu kapsam surec boyunca yasar
     super.onDestroy()
   }
 
@@ -271,17 +305,22 @@ class ScreenCaptureService : Service() {
     private const val EXTRA_RESULT_CODE = "resultCode"
     private const val EXTRA_DATA = "data"
     private const val EXTRA_TARGET = "target"
+    private const val EXTRA_RECEIVER_NAME = "receiverName"
+    private const val EXTRA_RECEIVER_ID = "receiverId"
 
     /**
      * [data]: MediaProjectionManager.createScreenCaptureIntent() sonucunun Intent'i. Her oturum icin yeni izin gerekir.
      * [target]: alici adresi; bossa yalnizca kodlanir, gonderilmez.
+     * [receiverName]/[receiverId]: TV kesif listesinden secildiyse adi ve mDNS kimligi (kayit icin).
      */
-    fun start(context: Context, resultCode: Int, data: Intent, target: String) {
+    fun start(context: Context, resultCode: Int, data: Intent, target: String, receiverName: String? = null, receiverId: String? = null) {
       val intent = Intent(context, ScreenCaptureService::class.java)
         .setAction(ACTION_START)
         .putExtra(EXTRA_RESULT_CODE, resultCode)
         .putExtra(EXTRA_DATA, data)
         .putExtra(EXTRA_TARGET, target)
+        .putExtra(EXTRA_RECEIVER_NAME, receiverName)
+        .putExtra(EXTRA_RECEIVER_ID, receiverId)
       ContextCompat.startForegroundService(context, intent)
     }
 

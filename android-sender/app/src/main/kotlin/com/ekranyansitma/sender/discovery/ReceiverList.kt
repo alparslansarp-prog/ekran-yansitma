@@ -1,6 +1,7 @@
 package com.ekranyansitma.sender.discovery
 
 import com.ekranyansitma.protocol.Discovery
+import com.ekranyansitma.protocol.pairing.PairingRecords
 import java.net.Inet4Address
 import java.net.InetAddress
 
@@ -33,8 +34,14 @@ object ReceiverList {
 
   /**
    * Listeden secilen alicinin hedef metni: "IP:port#<parmak izi>". Parmak izi kesifte YOK (guven kesiften
-   * gelmez, adim 5'teki eslesmeyle gelecek); simdilik alanda yazili olan parmak izi korunur.
+   * gelmez): TV daha once dogrulanmis bir baglantiyla kaydedildiyse (ayni cihaz kimligi) kayittaki parmak izi,
+   * degilse alanda yazili olan kullanilir (adim 5'e kadar ilk seferde elle girilir).
    */
-  fun targetFor(receiver: FoundReceiver, currentTarget: String): String =
-    "${receiver.host}:${receiver.port}#" + currentTarget.substringAfter('#', "").trim()
+  fun targetFor(receiver: FoundReceiver, currentTarget: String, records: PairingRecords = PairingRecords()): String {
+    val known = records.devices.lastOrNull { it.id == receiver.info.id }?.fingerprint
+    return "${receiver.host}:${receiver.port}#" + (known ?: currentTarget.substringAfter('#', "").trim())
+  }
+
+  /** Listede kayitli (daha once dogrulanmis) TV mi; arayuzde isaretlemek icin. */
+  fun isKnown(receiver: FoundReceiver, records: PairingRecords): Boolean = records.devices.any { it.id == receiver.info.id }
 }

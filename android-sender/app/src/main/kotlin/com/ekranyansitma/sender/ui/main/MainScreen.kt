@@ -43,6 +43,7 @@ import androidx.core.content.edit
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ekranyansitma.protocol.ControlMessage.PlaybackMode
+import com.ekranyansitma.protocol.pairing.PairingRecords
 import com.ekranyansitma.sender.R
 import com.ekranyansitma.sender.capture.CaptureSession
 import com.ekranyansitma.sender.capture.CaptureState
@@ -50,6 +51,7 @@ import com.ekranyansitma.sender.capture.ScreenCaptureService
 import com.ekranyansitma.sender.discovery.FoundReceiver
 import com.ekranyansitma.sender.discovery.ReceiverBrowser
 import com.ekranyansitma.sender.discovery.ReceiverList
+import com.ekranyansitma.sender.pairing.PairingStore
 import com.ekranyansitma.sender.stream.StreamSender
 import com.ekranyansitma.sender.stream.Transport
 import kotlinx.coroutines.delay
@@ -80,6 +82,10 @@ fun MainScreen(modifier: Modifier = Modifier) {
     onStopOrDispose { browser.stop() }
   }
   val found by browser.receivers.collectAsStateWithLifecycle()
+  // Daha once dogrulanmis baglantiyla kaydedilen TV'ler: secilince parmak izi buradan gelir
+  val pairingStore = remember { PairingStore.get(context.applicationContext) }
+  val records by pairingStore.records.collectAsStateWithLifecycle(initialValue = PairingRecords())
+  var selected by remember { mutableStateOf<FoundReceiver?>(null) }
   val browseState by browser.state.collectAsStateWithLifecycle()
   LaunchedEffect(Unit) {
     // Kayitli secimi geri yukle (varsayilan Film)
@@ -93,7 +99,9 @@ fun MainScreen(modifier: Modifier = Modifier) {
     val data = result.data
     if (result.resultCode == Activity.RESULT_OK && data != null) {
       prefs.edit { putString(PREF_TARGET, target.trim()) }
-      ScreenCaptureService.start(context, result.resultCode, data, target)
+      // Hedef elle baska adrese degistirildiyse secilen TV'nin adi/kimligi kullanilmaz
+      val chosen = selected?.takeIf { target.trim().startsWith("${it.host}:${it.port}#") }
+      ScreenCaptureService.start(context, result.resultCode, data, target, chosen?.info?.name, chosen?.info?.id)
     }
   }
   // Izinler reddedilse de yakalama calisir: bildirim izni yoksa "Durdur" bildirimi gorunmez,
@@ -144,11 +152,14 @@ fun MainScreen(modifier: Modifier = Modifier) {
       }
       found.forEach { receiver ->
         Text(
-          receiverLabel(receiver),
+          receiverLabel(receiver, ReceiverList.isKnown(receiver, records)),
           style = MaterialTheme.typography.bodyLarge,
           modifier = Modifier
             .fillMaxWidth()
-            .clickable(enabled = receiver.info.compatible) { target = ReceiverList.targetFor(receiver, target) }
+            .clickable(enabled = receiver.info.compatible) {
+              target = ReceiverList.targetFor(receiver, target, records)
+              selected = receiver
+            }
             .padding(vertical = 8.dp),
         )
       }
@@ -205,8 +216,10 @@ fun MainScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun receiverLabel(receiver: FoundReceiver): String =
-  if (receiver.info.compatible) {
+private fun receiverLabel(receiver: FoundReceiver, known: Boolean): String =
+  if (receiver.info.compatible && known) {
+    stringResource(R.string.receivers_item_known, receiver.info.name, receiver.host)
+  } else if (receiver.info.compatible) {
     stringResource(R.string.receivers_item, receiver.info.name, receiver.host)
   } else {
     stringResource(R.string.receivers_incompatible, receiver.info.name)
