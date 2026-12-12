@@ -1,6 +1,6 @@
 # FAZ 4 adım 7 — Yeniden bağlanma (12 Aralık 2026)
 
-Durum: **kod tamam; telefonla Wi-Fi testi ofis modemi yüzünden geçmedi.** Tablette Wi-Fi testi, iki cihazda da TV'nin yeniden açılması testi geçti.
+Durum: **kod tamam.** Telefonla Wi-Fi testi ofis ağında geçmedi (0/6), ev ağında **tablet alıcıyla** geçti (3/3). Grundig TV ile başka bir ağda denenmedi; kapı maddesinin bununla kapanıp kapanmadığı proje sahibinin kararı. Tablette Wi-Fi testi, iki cihazda da TV'nin yeniden açılması testi geçti.
 
 Cihazlar:
 - Alıcı: Grundig Google TV (Android 14), release.
@@ -120,9 +120,66 @@ Telefon gerçek MAC'iyle (`b4:d5:e5:41:29:63`, `macRandomizationSetting=0`, IP .
   - Telefona özgü: tabletle 5/5 geçti.
   - Karşı cihazın Wi-Fi'ye yeniden bağlanması sorunu gideriyor.
 - Kanıtlanmayan: **asıl neden**. En olası açıklama, bu modemin, A37 yeniden bağlandığında kablosuz istemciler arası iletim tablosunu bazı istemciler için güncellememesi. Telefonun Wi-Fi yongası veya Android 17 davranışı da etken olabilir. Bunu ayırmak için modemin kayıtları ya da başka bir modemde aynı test gerekir.
-- Ev ağındaki telefon testi (proje sahibiyle) modemi ayıracak: orada geçerse sorun bu ofis modemine özgüdür.
+- Ev ağındaki telefon testi yapıldı; güncel yargı aşağıda ("Neden yargısı").
 
 Bu durumda uygulama yapabileceğini yapıyor: kopmayı hemen görüyor, Wi-Fi gelince hemen deniyor, ~1–2 sn arayla denemeyi sürdürüyor ve ağ düzelir düzelmez bağlanır. Ama ağ katmanında paket geçmediği için kapı ölçütü bu ağda telefonla karşılanamadı.
+
+### Ev ağında telefon testi (alıcı TABLET, TV değil) — 3/3 GEÇTİ
+
+- Gönderici: Galaxy A37 (SM-A376B, Android 17), release.
+- Alıcı: Galaxy Tab S10+ (SM-X820, Android 16), tv-receiver release. Grundig TV ofiste kaldı.
+- Ağ: ev modemi; iki cihaz da aynı 5 GHz erişim noktasında (5180 MHz). Telefonun MAC'i bu ağda rastgele (varsayılan ayar).
+- Eşleşme: PIN ile bir kez, testten önce.
+
+**Kapı senaryosu (telefonda Wi-Fi 10 sn kapalı):**
+
+| Koşu | IPv4 aldıktan sonra oturum | Yeniden eşleşme | Ses ve görüntü | ~20 sn sonra ping (3'er, iki yön) |
+|---|---|---|---|---|
+| 1 | 0,27 sn | istenmedi | aktı | kayıp yok |
+| 2 | 0,21 sn | istenmedi | aktı | **hepsi kayıp** |
+| 3 | 0,17 sn | istenmedi | aktı | kayıp yok |
+
+Ölçüt ≤ 5 sn. Parmak izi her bağlantıda doğrulandı.
+
+**Ek ölçüm.** 2. koşudaki ping kaybı yüzünden yapıldı: 1 kontrol (Wi-Fi'ye dokunmadan) + 5 kapat-aç, her birinde 75 sn boyunca dört yönde sürekli ping.
+
+| Kapat-aç | Oturum | Telefonun ping'leri (tablete ve modeme) | Tablet → modem |
+|---|---|---|---|
+| kontrol | — | kayıp yok | kayıp yok |
+| 1, 3, 4 | açıldı | kayıp yok | kayıp yok |
+| 2 | açıldı, 47 sn sonra bir kez koptu | 20:10:29'da ~4 sn gecikme; 20:10:35–20:11:12 arası **hepsi kayıp** | kayıp yok |
+| 5 | açıldı | 20:15:10'da ~4 sn gecikme, kayıp yok | kayıp yok |
+
+5/5 kapat-açta oturum, Wi-Fi geldikten sonra 0,25 sn'den kısa sürede kendiliğinden açıldı.
+
+İkinci kapat-açta olanlar:
+- Ping'ler kaybolurken **yansıtma sürdü**: tablet her 5 sn'de ~51 kare ve ~250 ses parçası aldı, ağ gecikmesi medyanı ~40–47 ms'de kaldı. Yani Wi-Fi bağlantısının tamamı kopmamıştı; ping ve ARP yanıtları geçmiyor, açık TCP bağlantısı geçiyordu.
+- 20:11:07'de Android modemin ARP yanıtı vermediğine karar verdi (`IpReachabilityMonitor`: 192.168.1.1 `NUD_FAILED`, `LOST_PROVISIONING`) ve Wi-Fi ağını düşürdü. Yansıtma o anda koptu.
+- Telefon aynı IP'yi yeniden aldı; uygulama 4,7 sn sonra kendiliğinden bağlandı. Kullanıcı bunu ~5 sn'lik bir kesinti olarak görür.
+
+#### Neden yargısı: sorun ofis modeminde mi, telefonda mı?
+
+**Ofisteki kalıcı kopukluk, ofis modemi ile bu telefonun birlikte ürettiği bir sorun. Tek başına telefon da tek başına modem de yetmiyor.**
+
+| Telefon/tablet | Ofis modemi | Ev modemi |
+|---|---|---|
+| A37 Wi-Fi kapat-aç | 0/6 oturum açıldı | **8/8 oturum açıldı** |
+| Tab S10+ Wi-Fi kapat-aç | 5/5 oturum açıldı | denenmedi |
+
+- Aynı telefon, aynı uygulama başka modemde 8/8 geçti. Demek ki telefon veya uygulama tek başına neden değil; ofis ağı gerekli bir etken.
+- Aynı ofis modeminde tablet 5/5 geçti. Demek ki modem de her cihazda bunu yapmıyor.
+- Alıcının TV yerine tablet olması sonucu açıklamıyor: ofiste telefon ↔ tablet de aynı biçimde kopmuştu.
+
+Kanıtlanmayanlar:
+- **Ofis modeminin içinde ne olduğu** (iletim tablosu açıklaması hâlâ tahmin). Modem kaydı yok; tek ofis ve tek ev modemi denendi, kanalları da farklı (5320 / 5180 MHz).
+- **Evdeki ping/ARP kaybının nedeni.** Tablet aynı anda modeme sorunsuz ulaştığı için modemin genel bir arızası değil; telefon tarafı daha olası. Telefonun Wi-Fi yongası/yazılımı mı, modemle uyumu mu, bilinmiyor.
+- **İkisinin aynı kök nedenden gelip gelmediği.** İkisinde de ARP yanıtı kayboluyor. Ama belirtiler farklı: ofiste telefon modeme ulaşıyor, yalnız kablosuz cihazlara ulaşamıyordu ve kendiliğinden düzelmiyordu; evde modeme de ulaşamadı ve ~40 sn'de kendiliğinden düzeldi. Telefonun ofisteki sorunda payı olabilir.
+
+#### Yan bulgu: tablet alıcıda Film gecikmesi oturum boyunca tırmanıyor
+
+Aynı kayıtlarda, Film modunda toplam görüntü gecikmesi kapat-açlardan sonraki oturumlarda başta ~150–220 ms iken 75 sn içinde ~450–565 ms'ye çıktı (alıcı tablet, gönderici A37, ev ağı 5 GHz). Ağ gecikmesi ~45 ms'de sabitti, A/V farkı küçük kaldı. Kontrol oturumunda ~155 ms'den ~227 ms'ye çıktı.
+- Takılma payı ~145–170 ms'de dururken hedef ve eklenen sessizlik artmaya devam etti. Yani yalnız "takılma görülünce tampon büyür" tasarımıyla açıklanmıyor; ses zamanlayıcısında bir hata olabilir.
+- Neden araştırılmadı. TV'deki 12 Aralık ölçümünde bu görülmedi (Film p95 en çok 321 ms), ama o koşular Wi-Fi kapat-aç içermiyordu. `docs/yapilacaklar.md`'ye yazıldı.
 
 ### 5 GHz → 2,4 GHz geçişi — GÖZLENEMEDİ
 
@@ -268,6 +325,7 @@ Gönderici yeni testler:
 
 ## Açık kalanlar
 
-- Kapı maddesi "telefonda Wi-Fi 10 sn kapatıp açınca ≤ 5 sn" henüz **geçmedi**. Proje sahibinin kararı: kapı için telefon testi ev ağında yapılacak.
+- Kapı maddesi "telefonda Wi-Fi 10 sn kapatıp açınca ≤ 5 sn": ev ağında tablet alıcıyla 3/3 geçti. Kapı metni Grundig TV istiyor; TV ile yalnız ofis ağında denendi ve geçmedi. Yeterli olup olmadığı **proje sahibinin kararını bekliyor**.
+- Tablet alıcıda Film gecikmesinin tırmanması araştırılacak (yukarıda, yan bulgu).
 - Adım 9'a eklendi: yeniden bağlanma belirli bir süre içinde olmazsa kullanıcıya ne yapacağını söyleyen mesaj (ör. "TV'nin Wi-Fi'ını kapatıp açın").
 - 5 → 2,4 GHz geçişi gözlenmedi (yukarıda).

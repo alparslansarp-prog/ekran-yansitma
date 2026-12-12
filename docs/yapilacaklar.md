@@ -18,6 +18,13 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
 - [ ] **Test senaryosu betiği:** 4 koşul (2,4 GHz; −75…−80 dBm; ağda yük; 10 sn kopma), her biri
   10 dk, Oyun / sunum modunda; sonuç tablosu ölçütlerle karşılaştırmalı.
 
+## FAZ 8: uyumluluk testi cihazları
+- [ ] **Eski Android TV (proje sahibinin evinde; 12 Aralık 2026'da bildirildi).** Model ve Android sürümü
+  **bekleniyor** (proje sahibi bildirecek). Bilgi gelince ilk bakılacaklar:
+  - Android sürümü ≥ 11 mi? Alıcının `minSdk`'si 30; daha eskisine uygulama kurulamaz. Sürüm düşükse
+    `minSdk`'yi düşürüp düşürmemek ürün kararıdır (proje sahibine sorulur).
+  - Donanım H.264 kod çözücüsü, düşük gecikme modu (`KEY_LOW_LATENCY`) desteği ve Wi-Fi bandı (yalnız 2,4 GHz olabilir).
+
 ## Bilinen ve ertelenen konular
 - [ ] **Modem 2,4 GHz ↔ 5 GHz istemcileri arasında trafik geçirmiyor (12 Aralık 2026, ofis ağı).**
   Aynı ağ adına bağlı iki cihazdan biri 2,4 GHz'te, diğeri 5 GHz'teyken birbirlerine ulaşamıyorlar:
@@ -31,8 +38,15 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
   bağlanınca modem telefon ↔ TV ve telefon ↔ tablet iletimini, karşı cihaz da yeniden bağlanana kadar kurmuyor
   (kabuktan ping de geçmiyor; telefon ağ geçidine ve PC'ye ulaşıyor). Tablet yeniden bağlanınca olmuyor.
   Rastgele MAC neden değil (telefon MAC'iyle de 3/3 tekrarlandı); asıl neden kanıtlanmadı. TV'nin Wi-Fi'si
-  yeniden bağlanınca düzeliyor. Telefonla "Wi-Fi 10 sn kapat-aç" kapı testi bu ağda geçemiyor; ev ağında
-  yapılacak (docs/test-sonuclari/2026-12-12-faz4-adim7-yeniden-baglanma.md).
+  yeniden bağlanınca düzeliyor. Telefonla "Wi-Fi 10 sn kapat-aç" kapı testi bu ağda geçemiyor.
+  **Ev ağı sonucu (12 Aralık 2026, alıcı tablet):** aynı telefon 8/8 yeniden bağlandı. Sorun ofis modemi ile A37'nin
+  birlikte ürettiği bir sorun; modemin içindeki neden kanıtlanmadı. Evde ayrıca bir kez, Wi-Fi geldikten sonra telefonun
+  ping/ARP yanıtları ~40 sn kayboldu, Android ağı düşürdü ve yansıtma ~5 sn kesilip kendiliğinden döndü
+  (docs/test-sonuclari/2026-12-12-faz4-adim7-yeniden-baglanma.md).
+- [ ] **Film modunda gecikme oturum boyunca tırmanıyor (12 Aralık 2026, alıcı tablet, ev ağı).** 75 sn'de ~155 ms'den
+  ~450–565 ms'ye; ağ gecikmesi sabit, takılma payı sabit, ama `PlayoutScheduler` hedefi ve eklenen sessizlik artıyor.
+  Neden bilinmiyor. Önce TV'de de olup olmadığına bakılacak (Wi-Fi kapat-aç sonrası uzun oturum), sonra düzeltilecek.
+  FAZ 4 ses kapısından önce kapanmalı (adım 7 raporu, "Yan bulgu").
 - [ ] **Adım 9: yeniden bağlanma uzun sürerse kullanıcıya ne yapacağını söyleyen mesaj** (proje sahibinin
   12 Aralık 2026 talimatı). Yeniden bağlanma belirli bir süre içinde (ör. 15 sn) olmazsa telefonda:
   "TV'ye ulaşılamıyor. Telefon ve TV aynı Wi-Fi ağında mı? Sorun sürerse TV'nin Wi-Fi'ını kapatıp açın."
