@@ -64,8 +64,11 @@ class StreamServerTest {
     server?.stop()
   }
 
+  /** Sunucunun saati; belirtec suresi testlerinde ileri alinir. */
+  private val clockMs = java.util.concurrent.atomic.AtomicLong(1_000_000)
+
   private fun startServer(authorized: Boolean = true, pairing: StreamServer.PairingHandler? = null): StreamServer {
-    val s = StreamServer(0, events, Plain, pairing) { authorized }
+    val s = StreamServer(0, events, Plain, pairing, nowMs = { clockMs.get() }) { authorized }
     server = s
     s.start()
     val deadline = System.nanoTime() + 2_000_000_000L
@@ -212,5 +215,41 @@ class StreamServerTest {
     val (media, mediaIn) = connect(s)
     ControlCodec.write(hello(ControlMessage.Role.MEDIA, oldToken), media.getOutputStream())
     assertTrue(closedByServer(mediaIn))
+  }
+
+  @Test
+  fun `belirtec tek kullanimliktir`() {
+    val s = startServer()
+    val (_, token) = openSession(s)
+    val (media, _) = connect(s)
+    ControlCodec.write(hello(ControlMessage.Role.MEDIA, token), media.getOutputStream())
+    assertTrue(events.connected.await(2, TimeUnit.SECONDS))
+
+    // Ayni belirtecle ikinci medya baglantisi reddedilir; ilk baglanti acik kalir
+    val (again, againIn) = connect(s)
+    ControlCodec.write(hello(ControlMessage.Role.MEDIA, token), again.getOutputStream())
+    assertTrue(closedByServer(againIn))
+    assertFalse(events.disconnected.await(200, TimeUnit.MILLISECONDS))
+  }
+
+  @Test
+  fun `suresi dolmus belirtecle medya reddedilir`() {
+    val s = startServer()
+    val (_, token) = openSession(s)
+    clockMs.addAndGet(StreamServer.MEDIA_TOKEN_TTL_MS + 1)
+    val (media, mediaIn) = connect(s)
+    ControlCodec.write(hello(ControlMessage.Role.MEDIA, token), media.getOutputStream())
+    assertTrue(closedByServer(mediaIn))
+    assertFalse(events.connected.await(200, TimeUnit.MILLISECONDS))
+  }
+
+  @Test
+  fun `sure dolmadan kullanilan belirtec kabul edilir`() {
+    val s = startServer()
+    val (_, token) = openSession(s)
+    clockMs.addAndGet(StreamServer.MEDIA_TOKEN_TTL_MS)
+    val (media, _) = connect(s)
+    ControlCodec.write(hello(ControlMessage.Role.MEDIA, token), media.getOutputStream())
+    assertTrue(events.connected.await(2, TimeUnit.SECONDS))
   }
 }

@@ -10,6 +10,8 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Aliciya yerel agda TLS baglantisi -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Baglantiyi Wi-Fi agina baglamak ve Wi-Fi geri gelince hemen yeniden denemek icin (normal izin) -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- QR ile eslesme: yalnizca kullanici "QR tara"ya basinca istenir; reddedilirse PIN yolu calisir -->
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- Kamerasiz cihazlar da yukleyebilsin (PIN ile eslesir). CAMERA izni Play'de arka kamera ve otomatik

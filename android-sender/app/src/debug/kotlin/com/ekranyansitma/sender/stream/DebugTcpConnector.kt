@@ -7,5 +7,5 @@ package com.ekranyansitma.sender.stream
 internal object DebugTcpConnector : StreamClient.Connector {
   override val label = "sifresiz"
 
-  override fun connect(host: String, port: Int) = StreamClient.tcpSocket(host, port)
+  override fun connect(host: String, port: Int, network: LocalNetwork) = StreamClient.tcpSocket(host, port, network)
 }

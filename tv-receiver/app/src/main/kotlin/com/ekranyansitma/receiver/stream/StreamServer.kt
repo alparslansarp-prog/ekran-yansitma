@@ -30,7 +30,8 @@ import kotlin.concurrent.thread
  * - kontrol: `hello` -> `hello_ack(paired)` -> `start` -> `start_ack(session)`; sonra ping/pong,
  *   `playback_mode`, anahtar kare istegi. Alici buradan duzenli `ping` gonderir (bolum 7).
  * - medya: `hello(session)` -> bolum 6 cerceveleri. Belirtec acik oturumunkiyle ve TLS parmak izi
- *   kontrol baglantisininkiyle ayni olmali; degilse baglanti kapatilir.
+ *   kontrol baglantisininkiyle ayni olmali; belirtec tek kullanimliktir ve `start_ack`'ten sonra
+ *   [MEDIA_TOKEN_TTL_MS] icinde kullanilmalidir. Degilse baglanti kapatilir.
  *
  * Ayni anda tek gonderici: yeni bir kontrol baglantisi eskisini (ve medyasini) kapatir.
  *
@@ -44,6 +45,7 @@ class StreamServer(
   private val listener: StreamReceiver.Listener,
   private val serverSockets: ServerSocketProvider,
   private val pairing: PairingHandler? = null,
+  private val nowMs: () -> Long = { System.nanoTime() / 1_000_000 },
   private val isAuthorized: (fingerprint: String?) -> Boolean,
 ) : StreamReceiver {
 
@@ -65,8 +67,8 @@ class StreamServer(
     fun create(): ServerSocket
   }
 
-  /** Acik oturum: `start_ack` ile verilen belirtec ve kontrol baglantisinin parmak izi. */
-  private class Session(val token: String, val fingerprint: String?)
+  /** Bekleyen oturum: `start_ack` ile verilen belirtec, kontrol baglantisinin parmak izi ve verilis zamani. */
+  private class Session(val token: String, val fingerprint: String?, val issuedAtMs: Long)
 
   private val lock = Any()
   @Volatile private var server: ServerSocket? = null
@@ -163,15 +165,17 @@ class StreamServer(
   private fun mediaSession(socket: Socket, input: InputStream, peer: String, hello: ControlMessage.Hello, fingerprint: String?) {
     val accepted = synchronized(lock) {
       val s = session
-      val ok = s != null && SessionToken.matches(s.token, hello.session) && s.fingerprint == fingerprint
+      val ok = s != null && SessionToken.matches(s.token, hello.session) && s.fingerprint == fingerprint &&
+        nowMs() - s.issuedAtMs <= MEDIA_TOKEN_TTL_MS
       if (ok) {
+        session = null // tek kullanimlik: ayni belirtecle ikinci medya baglantisi kabul edilmez
         media?.close()
         media = socket
       }
       ok
     }
     if (!accepted) {
-      Log.w(TAG, "Medya baglantisi reddedildi ($peer): oturum belirteci veya parmak izi uyusmuyor")
+      Log.w(TAG, "Medya baglantisi reddedildi ($peer): oturum belirteci gecersiz, kullanilmis, suresi dolmus veya parmak izi uyusmuyor")
       socket.close()
       return
     }
@@ -229,7 +233,7 @@ class StreamServer(
         when (message) {
           is ControlMessage.Start -> {
             val token = SessionToken.generate()
-            synchronized(lock) { if (control === socket) session = Session(token, fingerprint) }
+            synchronized(lock) { if (control === socket) session = Session(token, fingerprint, nowMs()) }
             writeControl(out, ControlMessage.StartAck(token))
             Log.i(TAG, "Oturum basladi: ${message.width}x${message.height} ${message.fps} fps ses=${message.audio}")
           }
@@ -328,6 +332,8 @@ class StreamServer(
     private const val TAG = "StreamServer"
     private const val READ_BUFFER_BYTES = 256 * 1024
     private const val HELLO_TIMEOUT_MS = 5_000
+    /** `start_ack`'teki belirtecin medya baglantisinda kullanilabilecegi en uzun sure (protokol bolum 4). */
+    const val MEDIA_TOKEN_TTL_MS = 10_000L
     /** `hello_ack(paired=false)`'tan sonra `pair_request` icin beklenen en uzun sure. */
     private const val PAIR_REQUEST_TIMEOUT_MS = 10_000
     /** Kullanicinin PIN'i TV'den okuyup telefona yazmasi icin (protokol bolum 3.3: en fazla 2 dk). */

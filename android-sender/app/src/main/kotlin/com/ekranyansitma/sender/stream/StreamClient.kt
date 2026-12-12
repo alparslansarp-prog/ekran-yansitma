@@ -16,6 +16,7 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.net.InetSocketAddress
 import java.net.Socket
+import java.net.SocketTimeoutException
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLSocket
 import kotlin.concurrent.thread
@@ -28,7 +29,10 @@ import kotlin.concurrent.thread
  * 1. kontrol: `hello` -> `hello_ack(paired)`; `paired=false` veya surum hatasi kalici hatadir (yeniden denenmez)
  * 2. kontrol: `playback_mode`, `start` -> `start_ack(session)`
  * 3. medya: `hello(session)` ardindan cerceveler (bolum 6)
- * Herhangi bir baglanti koparsa ikisi de kapatilir ve [RETRY_DELAY_MS] sonra bastan denenir.
+ * Herhangi bir baglanti koparsa ikisi de kapatilir ve bastan denenir: en gec [RETRY_DELAY_MS] sonra, yerel ag
+ * (Wi-Fi) yeniden gelirse hemen ([LocalNetwork]). Her denemede TLS el sikismasi yeniden yapilir, alicinin
+ * parmak izi yeniden dogrulanir ve yeni (tek kullanimlik, sureli) oturum belirteci alinir. Alici her
+ * saniye `ping` gonderdiginden kontrol baglantisi [CONTROL_IDLE_TIMEOUT_MS] sessiz kalirsa kopmus sayilir.
  *
  * Gecikme birikmesine karsi (docs/test-sonuclari/2026-12-09-faz3-gecikme-tablet-wifi.md): TCP gonderme
  * tamponu [SEND_BUFFER_BYTES] ile kucuk tutulur, [MAX_FRAME_AGE_US]'den eski kareler atilir ve anahtar
@@ -45,13 +49,14 @@ class StreamClient(
   private val deviceName: String,
   private val connector: Connector,
   private val listener: StreamSender.Listener,
+  private val network: LocalNetwork = LocalNetwork.Default,
 ) : StreamSender {
 
-  /** Bagli (TLS'te el sikismasi bitmis) soket uretir. */
+  /** Bagli (TLS'te el sikismasi bitmis) soket uretir; soket [network]'e bagli acilir. */
   interface Connector {
     val label: String
 
-    fun connect(host: String, port: Int): Socket
+    fun connect(host: String, port: Int, network: LocalNetwork): Socket
   }
 
   /** Yeniden denenmeyecek hata: eslesme yok veya protokol surumu uyusmuyor. */
@@ -123,6 +128,7 @@ class StreamClient(
       sockets.forEach { runCatching { it.close() } }
     }
     worker.interrupt()
+    network.close()
   }
 
   private fun enqueue(frame: MediaFrame) {
@@ -162,7 +168,7 @@ class StreamClient(
       }
       if (closed) return
       try {
-        Thread.sleep(RETRY_DELAY_MS)
+        network.awaitChange(RETRY_DELAY_MS)
       } catch (e: InterruptedException) {
         return
       }
@@ -172,7 +178,7 @@ class StreamClient(
   /** Bir oturum: kontrol ve medya baglantilari acik kaldikca doner. */
   private fun runSession() {
     mediaError = null
-    val control = connector.connect(host, port)
+    val control = connector.connect(host, port, network)
     controlSocket = control
     var mediaThread: Thread? = null
     try {
@@ -194,7 +200,7 @@ class StreamClient(
       writeControl(out, ControlMessage.SetPlaybackMode(playbackMode))
       writeControl(out, checkNotNull(startMessage))
       val token = awaitStartAck(input, out)
-      control.soTimeout = 0
+      control.soTimeout = CONTROL_IDLE_TIMEOUT_MS
       controlOut = out
       Log.i(TAG, "Oturum acildi (${connector.label}): $host:$port, mod=$playbackMode")
       mediaThread = thread(name = "StreamClient-media") { mediaSession(token, control) }
@@ -229,7 +235,11 @@ class StreamClient(
    */
   private fun controlLoop(input: InputStream, out: OutputStream) {
     while (!closed) {
-      val message = ControlCodec.read(input) ?: return
+      val message = try {
+        ControlCodec.read(input) ?: return
+      } catch (e: SocketTimeoutException) {
+        throw IOException("Alıcıdan ${CONTROL_IDLE_TIMEOUT_MS / 1000} sn yanıt yok")
+      }
       val receivedUs = nowUs()
       when (message) {
         is ControlMessage.Ping -> pong(message, receivedUs, out)
@@ -248,7 +258,7 @@ class StreamClient(
 
   private fun mediaSession(token: String, control: Socket) {
     try {
-      val s = connector.connect(host, port)
+      val s = connector.connect(host, port, network)
       mediaSocket = s
       s.use {
         if (control.isClosed) return
@@ -363,8 +373,8 @@ class StreamClient(
   class TlsConnector(private val context: SSLContext) : Connector {
     override val label = "TLS"
 
-    override fun connect(host: String, port: Int): Socket {
-      val plain = tcpSocket(host, port)
+    override fun connect(host: String, port: Int, network: LocalNetwork): Socket {
+      val plain = tcpSocket(host, port, network)
       try {
         val secure = Tls.configure(context.socketFactory.createSocket(plain, host, port, true) as SSLSocket)
         val started = System.nanoTime()
@@ -393,7 +403,9 @@ class StreamClient(
     private const val CONNECT_TIMEOUT_MS = 3_000
     private const val HANDSHAKE_TIMEOUT_MS = 5_000
     private const val POLL_TIMEOUT_MS = 200L
-    private const val RETRY_DELAY_MS = 2_000L
+    private const val RETRY_DELAY_MS = 1_000L
+    /** Alici her saniye ping gonderir (protokol bolum 7); bu kadar sessizlik kopma demektir. */
+    private const val CONTROL_IDLE_TIMEOUT_MS = 4_000
     private const val JOIN_TIMEOUT_MS = 2_000L
     private const val WRITE_BUFFER_BYTES = 64 * 1024
     /**
@@ -407,8 +419,9 @@ class StreamClient(
     private const val MAX_FRAME_AGE_US = 150_000L
 
     /** Kucuk gonderme tamponlu, Nagle'siz TCP baglantisi (tampon connect'ten once ayarlanmali). */
-    fun tcpSocket(host: String, port: Int): Socket = Socket().apply {
+    fun tcpSocket(host: String, port: Int, network: LocalNetwork = LocalNetwork.Default): Socket = Socket().apply {
       try {
+        network.bind(this)
         tcpNoDelay = true
         sendBufferSize = SEND_BUFFER_BYTES
         connect(InetSocketAddress(host, port), CONNECT_TIMEOUT_MS)

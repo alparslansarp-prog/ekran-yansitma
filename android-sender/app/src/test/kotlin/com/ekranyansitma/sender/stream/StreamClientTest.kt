@@ -37,8 +37,8 @@ class StreamClientTest {
     }
 
     /** [match]'e uyan ilk durumu bekler; arada gelenleri atlar. */
-    fun await(match: (StreamSender.State) -> Boolean): StreamSender.State {
-      val deadline = System.nanoTime() + 5_000_000_000L
+    fun await(timeoutMs: Long = 5_000, match: (StreamSender.State) -> Boolean): StreamSender.State {
+      val deadline = System.nanoTime() + timeoutMs * 1_000_000
       while (true) {
         val left = deadline - System.nanoTime()
         check(left > 0) { "beklenen durum gelmedi" }
@@ -51,7 +51,7 @@ class StreamClientTest {
   private object Plain : StreamClient.Connector {
     override val label = "test"
 
-    override fun connect(host: String, port: Int) = StreamClient.tcpSocket(host, port)
+    override fun connect(host: String, port: Int, network: LocalNetwork) = StreamClient.tcpSocket(host, port, network)
   }
 
   private val receiver = ServerSocket(0).apply { soTimeout = 5_000 }
@@ -179,5 +179,61 @@ class StreamClientTest {
       if (m is ControlMessage.Stop) stop = m
     }
     assertTrue(stop is ControlMessage.Stop)
+  }
+
+  @Test
+  fun `alici sessiz kalirsa kopma algilanir ve yeniden baglanir`() {
+    client.start(start)
+    openSession("ilk")
+    listener.await { it == StreamSender.State.Connected }
+    // Alici ping gondermeyi birakti (TV kapandi, ag sessizce gitti): soket acik ama hic mesaj yok
+    val failedAt = System.nanoTime()
+    val failed = listener.await(timeoutMs = 8_000) { it is StreamSender.State.Failed } as StreamSender.State.Failed
+    val waitedMs = (System.nanoTime() - failedAt) / 1_000_000
+    assertTrue("4 sn civarinda algilanmali, $waitedMs ms surdu", waitedMs in 3_000..6_000)
+    assertTrue(failed.reason.orEmpty(), failed.reason.orEmpty().contains("yanıt yok"))
+    openSession("ikinci")
+    listener.await { it == StreamSender.State.Connected }
+  }
+
+  /** Yerel agi olmayan, sonra gelen sahte ag: bind ag yokken hata verir, awaitChange cagrilarini sayar. */
+  private class FakeNetwork : LocalNetwork {
+    @Volatile var up = false
+    val waits = java.util.concurrent.atomic.AtomicInteger()
+    val binds = java.util.concurrent.atomic.AtomicInteger()
+
+    override fun bind(socket: Socket) {
+      binds.incrementAndGet()
+      if (!up) throw java.io.IOException("Wi-Fi bağlı değil")
+    }
+
+    override fun awaitChange(timeoutMs: Long) {
+      waits.incrementAndGet()
+      Thread.sleep(minOf(timeoutMs, 50))
+    }
+
+    override fun close() = Unit
+  }
+
+  @Test
+  fun `yerel ag yokken baglanti kurulmaz, ag gelince baglanir`() {
+    val net = FakeNetwork()
+    val states = States()
+    val c = StreamClient("127.0.0.1", receiver.localPort, "test-cihaz", Plain, states, net)
+    try {
+      c.start(start)
+      val failed = states.await { it is StreamSender.State.Failed } as StreamSender.State.Failed
+      assertEquals("Wi-Fi bağlı değil", failed.reason)
+      // Ag yokken aliciya hic baglanti gelmez
+      receiver.soTimeout = 300
+      assertTrue(runCatching { receiver.accept() }.exceptionOrNull() is SocketTimeoutException)
+      assertTrue(net.waits.get() >= 1)
+      receiver.soTimeout = 5_000
+      net.up = true
+      val (control, _) = acceptControl()
+      sockets += control
+    } finally {
+      c.close()
+    }
   }
 }

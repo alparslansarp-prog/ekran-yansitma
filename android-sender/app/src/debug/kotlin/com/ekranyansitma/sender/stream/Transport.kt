@@ -1,5 +1,6 @@
 package com.ekranyansitma.sender.stream
 
+import android.content.Context
 import android.os.Build
 import android.util.Log
 
@@ -18,13 +19,13 @@ object Transport {
   private const val TAG = "Transport"
 
   /** @param target "192.168.1.20", "192.168.1.20:47800" veya "192.168.1.20#<parmak izi>" */
-  fun createSender(target: String, listener: StreamSender.Listener): StreamSender? {
+  fun createSender(context: Context, target: String, listener: StreamSender.Listener): StreamSender? {
     val trimmed = target.trim()
     if (trimmed.isEmpty()) return null
-    if ('#' in trimmed) return SecureTarget.createSender(trimmed, listener)
+    if ('#' in trimmed) return SecureTarget.createSender(context, trimmed, listener)
     val host = trimmed.substringBefore(':')
     val port = trimmed.substringAfter(':', "").toIntOrNull() ?: PLAIN_PORT
     Log.w(TAG, "SIFRESIZ baglanti (yalnizca debug): $host:$port")
-    return StreamClient(host, port, Build.MODEL, DebugTcpConnector, listener)
+    return StreamClient(host, port, Build.MODEL, DebugTcpConnector, listener, WifiNetwork(context))
   }
 }

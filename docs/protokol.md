@@ -1,4 +1,4 @@
-# Ekran Yansıtma Protokolü — v1.0.5
+# Ekran Yansıtma Protokolü — v1.0.6
 
 Durum: **v1.0 YAYIMLANDI** (9 Aralık 2026, proje sahibinin FAZ 3 kapı onayıyla). Bölüm 8'deki 4 açık
 sorunun hepsi karara bağlandı. Bundan sonraki değişiklikler sürüm notuyla yapılır (bölüm 9).
@@ -154,6 +154,25 @@ rolünü (`control` veya `media`) belirtir.
 Kontrol ve medyanın ayrı bağlantılarda olmasının nedeni: büyük bir görüntü karesi gönderilirken
 "dur" veya "anahtar kare gönder" gibi komutların beklememesi.
 
+**Oturum belirteci (v1.0.6):** `start_ack`'teki `session` medya bağlantısını kontrol bağlantısına bağlar.
+- Medya `hello`'su yalnızca açık kontrol oturumunun belirteciyle ve kontrol bağlantısıyla **aynı TLS
+  parmak iziyle** kabul edilir.
+- Belirteç **tek kullanımlıktır**: medya bağlanınca tüketilir, aynı belirteçle ikinci medya bağlantısı
+  reddedilir.
+- Belirteç **10 sn** içinde kullanılmazsa geçersiz olur; kontrol bağlantısı kapanınca veya yerine
+  yenisi gelince de geçersiz olur.
+
+**Yeniden bağlanma (v1.0.6):** bağlantılardan biri koparsa gönderici ikisini de kapatır ve baştan başlar:
+- yeni TCP + TLS el sıkışması yapılır; alıcının parmak izi her seferinde yeniden doğrulanır;
+- yeni `hello` gönderilir ve yeni belirteç alınır. Eski belirteç hiçbir zaman yeniden kullanılmaz.
+
+Zamanlama:
+- Denemeler arası en fazla 1 sn beklenir. Yerel ağ (Wi-Fi) yeniden gelirse hemen denenir.
+- Wi-Fi yokken deneme yapılmaz; bağlantı mobil veriye kaydırılmaz.
+- Alıcı saniyede bir `ping` gönderdiğinden, gönderici kontrol bağlantısında 4 sn hiçbir mesaj
+  almazsa bağlantıyı kopmuş sayar.
+- Eşleşmesi olmayan veya sürümü uyuşmayan alıcıya yeniden denenmez.
+
 ## 5. Kontrol kanalı
 
 ### 5.1 Çerçeve biçimi
@@ -308,6 +327,12 @@ kamera ile "ekrandan ekrana" ölçümle doğrulanır.
    eklenir (docs/yapilacaklar.md).
 
 ## 9. Sürüm notları
+
+- **v1.0.6 (12 Aralık 2026):** bölüm 4'e iki ekleme:
+  - oturum belirteci tek kullanımlık ve 10 sn süreli;
+  - yeniden bağlanma kuralları (parmak izi her denemede, Wi-Fi'ye bağlı, 4 sn sessizlik = kopma).
+
+  Ağdaki mesajlar değişmedi; v1.0 ile uyumlu.
 
 - **v1.0.5 (12 Aralık 2026):** bölüm 3.2'ye iki ekleme:
   - QR telefonun kendi kamerasıyla okunabilir (bağlantı + onay);

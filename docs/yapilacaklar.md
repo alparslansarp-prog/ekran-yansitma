@@ -27,6 +27,12 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
   da olabilir. Adım 9'da (hata mesajları): "TV listede ama bağlanılamıyor" durumu için anlaşılır mesaj,
   örneğin "TV ve telefon aynı Wi-Fi bandında olmayabilir". FAZ 8'deki 2,4 GHz testinde bu durum ayrıca
   denenecek.
+  **Ek bulgu (12 Aralık 2026, adım 7):** aynı 5 GHz erişim noktasında bile, A37 telefon Wi-Fi'ye yeniden
+  bağlanınca modem telefon ↔ TV ve telefon ↔ tablet iletimini, karşı cihaz da yeniden bağlanana kadar kurmuyor
+  (kabuktan ping de geçmiyor; telefon ağ geçidine ve PC'ye ulaşıyor). Tablet yeniden bağlanınca olmuyor.
+  Telefonun MAC ayarı "otomatik rastgele", tabletinki "kalıcı" (olası etken, kanıtlanmadı). Telefonla
+  "Wi-Fi 10 sn kapat-aç" kapı testi bu yüzden bu ağda geçemiyor
+  (docs/test-sonuclari/2026-12-12-faz4-adim7-yeniden-baglanma.md). Adım 9'daki mesaj bu durumu da kapsamalı.
 - [ ] **Adım 9: TV eşleşmeyi silmişse telefon yeniden PIN akışı önermeli.** Şu an telefonda kayıt durduğu
   için TV "kayıtlı" görünüyor; bağlantı "Alıcı bu cihazla eşleşmemiş" hatasıyla bitiyor. Öneri: bu hatada
   kaydı "eşleşme gerekli" diye işaretleyip PIN penceresini açmak. Eşleşmeyi silme arayüzü de adım 9

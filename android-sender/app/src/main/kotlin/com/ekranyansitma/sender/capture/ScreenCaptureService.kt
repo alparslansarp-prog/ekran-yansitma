@@ -159,7 +159,7 @@ class ScreenCaptureService : Service() {
       val config = EncoderConfig.forDisplay(width, height)
       CaptureSession.stats.reset()
       // Gonderici kodlayicidan ONCE olusturulur ki ilk SPS/PPS kacmasin
-      val snd = Transport.createSender(target, senderListener)
+      val snd = Transport.createSender(this, target, senderListener)
       sender = snd
       snd?.setPlaybackMode(CaptureSession.playbackMode.value)
       CaptureSession.activeSender = snd
