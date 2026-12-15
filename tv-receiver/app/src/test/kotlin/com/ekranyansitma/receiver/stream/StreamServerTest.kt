@@ -34,14 +34,27 @@ class StreamServerTest {
     val frameArrived = CountDownLatch(1)
     val disconnected = CountDownLatch(1)
 
-    override fun onConnected(peer: String) = connected.countDown()
+    /** Baglandi/ayrildi bildirimlerinin BITIS sirasi. */
+    val order = CopyOnWriteArrayList<String>()
+
+    /** Gercek alicida ayrilma yavastir (kod cozucu kapatilir); testte bu kadar bekletilir. */
+    @Volatile var disconnectDelayMs = 0L
+
+    override fun onConnected(peer: String) {
+      order += "baglandi"
+      connected.countDown()
+    }
 
     override fun onFrame(frame: MediaFrame) {
       frames += frame
       frameArrived.countDown()
     }
 
-    override fun onDisconnected(reason: String?) = disconnected.countDown()
+    override fun onDisconnected(reason: String?) {
+      if (disconnectDelayMs > 0) Thread.sleep(disconnectDelayMs)
+      order += "ayrildi"
+      disconnected.countDown()
+    }
 
     val controlConnections = CopyOnWriteArrayList<Pair<String, Boolean>>()
 
@@ -288,6 +301,28 @@ class StreamServerTest {
     openSession(s, device = "Tablet", takeover = true)
     assertEquals(ControlMessage.Replaced("Tablet"), awaitReplaced(oldIn))
     assertEquals(listOf("Telefon" to true, "Tablet" to true), events.controlConnections.toList())
+  }
+
+  /**
+   * Cihazda gorulen hata (15 Aralik 2026): devralmada eski oturumun yavas "ayrildi" bildirimi, yeni oturumun
+   * "baglandi" bildiriminden sonra bitip onun durumunu siliyordu (TV bekleme ekranina dusuyor, TDLS temizligi atlaniyordu).
+   */
+  @Test
+  fun `devralmada eski oturumun ayrilmasi yeni oturumun baglanmasindan once biter`() {
+    val s = startServer()
+    val (_, oldToken) = openSession(s, device = "Telefon", takeover = true)
+    val (oldMedia, _) = connect(s)
+    ControlCodec.write(hello(ControlMessage.Role.MEDIA, oldToken), oldMedia.getOutputStream())
+    assertTrue(events.connected.await(2, TimeUnit.SECONDS))
+
+    events.disconnectDelayMs = 400
+    val (_, newToken) = openSession(s, device = "Tablet", takeover = true)
+    val (newMedia, _) = connect(s)
+    ControlCodec.write(hello(ControlMessage.Role.MEDIA, newToken), newMedia.getOutputStream())
+
+    val deadline = System.nanoTime() + 3_000_000_000L
+    while (events.order.size < 3 && System.nanoTime() < deadline) Thread.sleep(10)
+    assertEquals(listOf("baglandi", "ayrildi", "baglandi"), events.order.toList())
   }
 
   @Test

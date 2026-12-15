@@ -6,15 +6,11 @@ ilgili test sonucu belgesine bağlantı verilir.
 ## Ofiste Grundig TV ile
 Proje sahibinin 12 Aralık 2026 listesi. TV'ye erişim olunca yapılacak; FAZ 4 kapısının TV gerektiren maddeleri buradadır.
 
-- [ ] **Önce:** TV'ye R8'li alıcı kurulsun, telefon TV ile **yeniden eşleşsin** (telefondaki TV kaydı adım 10 testinde silindi).
+Otomatik testler 15 Aralık 2026'da yapıldı ve geçti: docs/test-sonuclari/2026-12-15-faz4-ofis-tv-testleri.md
+(R8'li alıcı + yeniden eşleşme, Wi-Fi kapı testi ofis modeminde, TDLS, ekran döndürme telefon ve tabletle, tablet → TV,
+10 dk Film, gecikme kapısı, "Durdur", devralma). Kalanlar:
+
 - [ ] **QR'ı kamerayla okuma, R8'li sürümde** (proje sahibi elle tarar; evde tabletle de yapılabilir).
-- [ ] **Wi-Fi kapı testi:** ofiste **ikinci bir telefonun hotspot ağında**, A37 → Grundig TV, telefonda Wi-Fi 10 sn
-  kapat-aç, 3 tekrar (ofis modemi telefonla uyumsuz sanıldığı için; asıl neden TDLS çıktı). Evde tablet alıcıyla geçti.
-- [ ] **TDLS düzeltmesinin TV'de doğrulanması:** kaydırılan içerikle Wi-Fi kapat-aç; aynı test **ofis modeminde** de
-  yinelensin (önceden 0/6). TV logunda `TDLS` satırlarına bakılsın (docs/test-sonuclari/2026-12-12-film-gecikmesi-ve-tdls.md).
-- [ ] **Ekran döndürme TV'de** (10 kez) ve **tablet → TV** testi (eşleşme + yansıtma + ses).
-- [ ] **Film gecikmesi düzeltmesinin TV'de doğrulanması:** 10 dk Film + yeniden bağlanma sonrası; gecikme tırmanmamalı.
-- [ ] **R8 sonrası TV'de gecikme ölçümü** (FAZ 4 gecikme kapısı: Oyun / sunum medyan ≤ ~72 ms, p95 ≤ 100 ms).
 - [ ] **Hareketli içerikle iki modda dinleme testi** (proje sahibi yapacak).
 
 ## FAZ 10: mağaza ve lansman
@@ -81,10 +77,13 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
 - [ ] **FAZ 8 (UDP değerlendirmesi) için ipucu.** Akıştaki takılmaların çoğu 200–230 ms; bu, TCP'nin
   en düşük yeniden gönderme bekleyişine (200 ms) denk. Takılmalar seyrek paket kaybından geliyorsa UDP
   yardım edebilir (kanıtlanmadı). Proje sahibinin kararı: UDP FAZ 8'de kalıyor.
-- [ ] **Devralma sırasında TV'de kısa görsel pürüzler (FAZ 5).** El değiştirirken ~1 sn bekleme ekranı ve
-  "Son bağlantı: Bağlantı hatası: Socket closed" görünüyor (devralma hata değil); "[ad] bağlandı" bildirimi
-  bekleme ekranındaki "Bağlantı yöntemi" satırının üstüne biniyor
-  (docs/test-sonuclari/2026-12-12-faz4-adim7-yeniden-baglanma.md).
+- [ ] **Devralma sırasında TV'de kısa görsel pürüzler (FAZ 5).** "[ad] bağlandı" bildirimi bekleme ekranındaki
+  "Bağlantı yöntemi" satırının üstüne biniyor (docs/test-sonuclari/2026-12-12-faz4-adim7-yeniden-baglanma.md).
+  Bekleme ekranında kalma hatası 15 Aralık 2026'da giderildi; el değiştirirken kısa bir bekleme ekranı ve
+  "Son bağlantı: … Socket closed" yine görünebilir (devralma hata değil).
+- [ ] **TV'nin "Son bağlantı" satırı normal durdurmada yanıltıcı olabiliyor (FAZ 5).** Bildirimden durdurmada bir kez
+  "Protokol hatası: Baglanti cerceve ortasinda kesildi" yazdı; oturum doğru kapanmıştı
+  (docs/test-sonuclari/2026-12-15-faz4-ofis-tv-testleri.md).
 - [ ] **TV'de gösterilen gönderici adı kullanıcının cihaz adıdır** (Ayarlar'daki ad; kişi adı içerebilir).
   Ad, devralma mesajında diğer cihazda ve TV'de görünür. Gizlilik politikasında belirtilmeli (FAZ 10).
 - [ ] **TV'de arka plandan dönünce görüntü ~3 sn gecikiyor** (oturum sürüyorsa yeni kod çözücü anahtar kare

@@ -77,6 +77,9 @@ class StreamServer(
   private class Session(val token: String, val fingerprint: String?, val issuedAtMs: Long)
 
   private val lock = Any()
+
+  /** Medya "baglandi"/"ayrildi" bildirimlerini siraya sokar; [lock]'tan once alinir, tersi yapilmaz. */
+  private val mediaEvents = Any()
   @Volatile private var server: ServerSocket? = null
 
   /** Baglanilan port; dinleme baslamadan -1. [port] 0 ise sistemin verdigi port (testler). */
@@ -172,15 +175,21 @@ class StreamServer(
   }
 
   private fun mediaSession(socket: Socket, input: InputStream, peer: String, hello: ControlMessage.Hello, fingerprint: String?) {
-    val accepted = synchronized(lock) {
-      val s = session
-      val ok = s != null && SessionToken.matches(s.token, hello.session) && s.fingerprint == fingerprint &&
-        nowMs() - s.issuedAtMs <= MEDIA_TOKEN_TTL_MS
-      if (ok) {
-        session = null // tek kullanimlik: ayni belirtecle ikinci medya baglantisi kabul edilmez
-        media?.close()
-        media = socket
+    // Kabul + "baglandi" bildirimi, eski oturumun "ayrildi" bildirimiyle ayni kilit altinda: devralmada eski
+    // oturumun (yavas) kapanisi yeni oturumun durumunu ezmesin diye bildirimler siraya girer.
+    val accepted = synchronized(mediaEvents) {
+      val ok = synchronized(lock) {
+        val s = session
+        val ok = s != null && SessionToken.matches(s.token, hello.session) && s.fingerprint == fingerprint &&
+          nowMs() - s.issuedAtMs <= MEDIA_TOKEN_TTL_MS
+        if (ok) {
+          session = null // tek kullanimlik: ayni belirtecle ikinci medya baglantisi kabul edilmez
+          media?.close()
+          media = socket
+        }
+        ok
       }
+      if (ok) listener.onConnected(peer)
       ok
     }
     if (!accepted) {
@@ -190,7 +199,6 @@ class StreamServer(
     }
     var reason: String? = null
     try {
-      listener.onConnected(peer)
       while (true) {
         val frame = MediaFrameCodec.read(input) ?: break
         listener.onFrame(frame)
@@ -202,10 +210,12 @@ class StreamServer(
     } finally {
       socket.close()
       // Yerine yeni bir medya baglantisi geldiyse onu "ayrildi" diye bildirme
-      val current = synchronized(lock) {
-        (media === socket).also { if (it) media = null }
+      synchronized(mediaEvents) {
+        val current = synchronized(lock) {
+          (media === socket).also { if (it) media = null }
+        }
+        if (current) listener.onDisconnected(reason)
       }
-      if (current) listener.onDisconnected(reason)
     }
   }
 
