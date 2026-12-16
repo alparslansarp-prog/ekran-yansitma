@@ -79,7 +79,8 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
   Ön koşul: alan adı (ürün kararı, proje sahibinde).
 - [x] **PIN denemelerinde artan bekleme süresi** — yapıldı (16 Aralık 2026, protokol v1.0.10; 30 sn / 60 sn /
   5 dk; docs/test-sonuclari/2026-12-16-pin-artan-bekleme.md). Tablet → TV'de denendi.
-  - [ ] Telefonla (A37) denenecek; yanlış PIN elle de girilecek.
+  - [x] Telefonla (A37) denendi (16 Aralık; docs/test-sonuclari/2026-12-16-telefon-turu.md).
+  - [ ] **Yükleme öncesi:** telefonda kamerayla QR ve iki modda dinleme (16 Aralık turunda doğrulanamadı).
   - [ ] FAZ 8'de değerlendir: sayaç bellekte (TV uygulaması yeniden başlayınca sıfırlanır) ve kilit bütün
     gönderenler için ortak (aynı ağdaki bir cihaz PIN yolunu başkalarına da kapatabilir; QR açık kalır).
 - [ ] **FAZ 8 (UDP değerlendirmesi) için ipucu.** Akıştaki takılmaların çoğu 200–230 ms; bu, TCP'nin
