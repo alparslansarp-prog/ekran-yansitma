@@ -50,14 +50,45 @@ Denenmeyenler: üçüncü basamak (5 dk) ve 1 saatlik sıfırlama cihazda denenm
 
 1. **Kilit paneli QR panelinin yazılarını örtüyordu** (TV'de ekran görüntüsünde görüldü). Panel sol alta alındı ve
    daraltıldı; yeni alıcıyla (`4de7a3fd…`) yeniden bakıldı, iki panel de tam okunuyor.
-2. **Açıklanamayan bir test turu.** Turlardan birinde üçüncü "yanlış" PIN eşleşti (TV logu "PIN ile eslesti"). Aynı
-   turda test betiği bir düğmeyi bulamayıp hata vermişti. En olası neden betik: TV ekranından PIN bayat bir ekran
-   dökümünden okunmuş veya giriş alanında önceki rakamlar kalmış olabilir. Kök neden **kesin olarak bulunamadı.**
-   Yapılan denetimler: (a) geçici bir testte 200 yanlış PIN'in hiçbiri kabul edilmedi, 10 doğru PIN'in hiçbiri
-   reddedilmedi; (b) her adımda taze ekran dökümü ve "yazılan ≠ gerçek PIN" denetimiyle yapılan üç turda sonuç
-   doğru çıktı (yanlış, yanlış, yenilendi + kilit). Kapalı testten önceki telefon turunda yanlış PIN elle de
-   denenmeli.
-3. **Oynak birim testi düzeltildi.** `FrameDelayerTest` derleme yükü altında iki kez kaldı (karenin 100 ms içinde
+2. **Bir turda üçüncü denemede eşleşme: test sırasında proje sahibinin elle girişi; güvenlik hatası değil.**
+   Proje sahibi, betiğin yanlış PIN yazdığını görünce hata sanıp doğru PIN'i tablete elle girdiğini bildirdi
+   (16 Aralık 2026). TV logu (PIN loglanmaz; ikinci sürüm alıcı, pid 17583):
+
+   | TV saati | TV logu | Kimin girişi |
+   | --- | --- | --- |
+   | 13:28:41.152 | PIN eslesmesi basarisiz, kalan deneme: 2 | betik (yanlış PIN) |
+   | 13:28:50.855 | PIN eslesmesi basarisiz, kalan deneme: 1 | betik (yanlış PIN) |
+   | 13:29:00.800 | PIN ile eslesti | proje sahibi (elle, doğru PIN) |
+
+   Log kimin yazdığını göstermez; son sütun proje sahibinin açıklamasına dayanıyor. Log bununla tutarlı: betiğin
+   üçüncü denemesi "Eşleş" düğmesini bulamayıp dokunma hatası verdi (pencere o sırada kapanmıştı) ve TV'ye üçüncü
+   bir yanlış deneme gitmedi.
+
+## Temiz tur (16 Aralık, 14:21–14:22; cihazlara dokunulmadı)
+
+Tablet → TV, gönderici `90e7edb0…`, alıcı `4de7a3fd…`. 30 sn basamağından başlamak için TV uygulaması önce yeniden
+başlatıldı (sayaç bellekte).
+
+| TV saati | Deneme | Sonuç (TV logu; tablet mesajı) |
+| --- | --- | --- |
+| 14:21:26 | 1. yanlış PIN | kalan deneme 2 |
+| 14:21:38 | 2. yanlış PIN | kalan deneme 1 |
+| 14:21:51 | 3. yanlış PIN | PIN yenilendi; "Güvenlik için 30 sn bekleyin"; TV'de uyarı ve geri sayım |
+| 14:22:05 | bekleme sırasında eski doğru PIN | reddedildi: "15 sn daha kilitli"; TV PIN göstermedi |
+| 14:22:50 | bekleme bittikten sonra yeni doğru PIN | "PIN ile eslesti"; yeni PIN eskisinden farklı |
+
+Çökme kaydı yok.
+
+## "200 yanlış PIN" denemesi nasıl yapıldı
+
+**Cihaz testi değil; bilgisayarda çalışan geçici bir birim testi** (`protocol-spec`, JVM). J-PAKE sınıfı (`PinPairing`)
+gönderici ve alıcı rolünde bellekte karşı karşıya çalıştırıldı; ağ, TV uygulaması ve deneme sayacı (`PinGate`) **işin
+içinde değildi**, yani kilit ne açık ne kapalıydı, hiç devreye girmedi. 100 rastgele, 100 "PIN + 1111×k" yanlış PIN:
+0 kabul. Araya serpiştirilen 10 doğru PIN: 0 ret. Test dosyası çalıştırdıktan sonra silindi, depoda yok. Bu deneme
+yalnız şifreleme adımının yanlış PIN'i doğrulamadığını gösterir; sunucu tarafındaki sayma ve kilit kuralı ayrı birim
+testleri (`PinGateTest`, `PinExchangeTest`) ve cihaz turlarıyla denetlendi.
+
+**Ayrıca — oynak birim testi düzeltildi.** `FrameDelayerTest` derleme yükü altında iki kez kaldı (karenin 100 ms içinde
    verilmesini duvar saatiyle ölçüyordu; 325 ms sürdü). Uygulama kodu değişmedi; testteki dar süre sınırları
    kaldırıldı, sıra ve "erken verilmez" denetimleri duruyor.
 
