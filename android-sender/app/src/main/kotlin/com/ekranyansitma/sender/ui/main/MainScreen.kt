@@ -26,6 +26,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -166,18 +167,29 @@ fun MainScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
   val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
     projectionLauncher.launch(projectionManager.createScreenCaptureIntent())
   }
-  fun connect(receiver: LastReceiver) {
-    keepLast(receiver)
-    val wanted = buildList {
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
-      add(Manifest.permission.RECORD_AUDIO)
-    }
-    val missing = wanted.filter { ContextCompat.checkSelfPermission(context, it) != PackageManager.PERMISSION_GRANTED }
+  // Ses izni penceresinden once kisa aciklama gosterilir; bekleyen izinler "Devam"da istenir
+  var audioDisclosure by rememberSaveable { mutableStateOf(false) }
+  fun wantedPermissions() = buildList {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
+    add(Manifest.permission.RECORD_AUDIO)
+  }.filter { ContextCompat.checkSelfPermission(context, it) != PackageManager.PERMISSION_GRANTED }
+  fun requestOrStart() {
+    val missing = wantedPermissions()
     if (missing.isNotEmpty()) {
+      if (Manifest.permission.RECORD_AUDIO in missing) prefs.edit { putBoolean(PREF_AUDIO_ASKED, true) }
       permissionLauncher.launch(missing.toTypedArray())
     } else {
       projectionLauncher.launch(projectionManager.createScreenCaptureIntent())
     }
+  }
+  fun connect(receiver: LastReceiver) {
+    keepLast(receiver)
+    val disclose = needsAudioDisclosure(
+      granted = Manifest.permission.RECORD_AUDIO !in wantedPermissions(),
+      askedBefore = prefs.getBoolean(PREF_AUDIO_ASKED, false),
+      showRationale = (context as? Activity)?.shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO) == true,
+    )
+    if (disclose) audioDisclosure = true else requestOrStart()
   }
 
   // Son TV hala eslesmisse yeniden baglanilabilir; agda goruluyorsa guncel adresi kullanilir
@@ -254,6 +266,15 @@ fun MainScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
       onDismiss = { PairingLinks.consume() },
     )
   }
+  if (audioDisclosure) {
+    AudioDisclosureDialog(
+      onContinue = {
+        audioDisclosure = false
+        requestOrStart()
+      },
+      onDismiss = { audioDisclosure = false },
+    )
+  }
   cameraProblem?.let { problem -> CameraProblemDialog(problem, onDismiss = { cameraProblem = null }) }
   QrResultDialog(
     state = qrState,
@@ -279,3 +300,4 @@ private fun FoundReceiver.toLast(records: PairingRecords) =
 
 private const val PREFS_NAME = "sender"
 private const val PREF_MODE = "playback_mode"
+private const val PREF_AUDIO_ASKED = "audio_permission_asked"

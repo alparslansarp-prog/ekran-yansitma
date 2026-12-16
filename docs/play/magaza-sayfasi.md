@@ -93,10 +93,14 @@ Bilmeniz gerekenler
 
 Ekran görüntülerini marka adı ve simge kesinleşince cihazlardan alabilirim (TV'de PIN ve QR görünmeyecek şekilde).
 
+## Kararlar (16 Aralık 2026)
+
+- Mağaza dili uygulamanın arayüz diliyle aynı: uygulama yalnız Türkçe olduğu için **mağaza da yalnız Türkçe**.
+- Hedef yaş **18+**, kategori **Araçlar**.
+- Destek e-postası: **[destek e-posta adresi]** (henüz verilmedi).
+
 ## Açık sorular
 
 1. Marka adı ve simge (1b).
-2. Mağaza dili: yalnız Türkçe mi, İngilizce de mi? Uygulama arayüzü şu an yalnız Türkçe.
-3. Destek e-posta adresi (mağazada herkese görünür) ve gizlilik politikası adresi (4a, alan adı).
-4. Alıcının açıklamasında "tablette de çalışır" yazılsın mı? Alıcı tablette çalışıyor ama ürün kararı olarak
-   duyurulmadı; taslakta yazılmadı.
+2. Destek e-postası (mağazada herkese görünür) ve gizlilik politikası adresi (4a, alan adı).
+3. Alıcının açıklamasında "tablette de çalışır" yazılsın mı?

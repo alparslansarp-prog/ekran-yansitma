@@ -24,7 +24,7 @@ Not: yansıtılan içerik kullanıcının kendi ekranıdır; uygulamanın sundu�
 
 ## Hedef kitle ve içerik
 
-- Hedef yaş grubu: **18 ve üzeri** (öneri). Neden: 13 yaş altı seçilirse "Aileler" politikası ve ek şartlar devreye
+- Hedef yaş grubu: **18 ve üzeri** (karar, 16 Aralık 2026). Neden: 13 yaş altı seçilirse "Aileler" politikası ve ek şartlar devreye
   girer; uygulama çocuklara yönelik değil.
 - "Uygulama çocukların ilgisini çekebilir mi?": Hayır (çocuklara yönelik görsel, karakter, dil yok).
 
@@ -41,9 +41,4 @@ Not: yansıtılan içerik kullanıcının kendi ekranıdır; uygulamanın sundu�
 | Finans özellikleri | Yok |
 | Devlet uygulaması | Hayır |
 | Uygulama erişimi (giriş gerekiyor mu) | Giriş yok; ama uygulama ikinci bir cihaz ister. İncelemeci notu: `on-plan-servisi-ve-izinler.md`, "İncelemeci notu" |
-| Uygulama kategorisi | Araçlar (öneri); alıcı için de Araçlar |
-
-## Proje sahibinin kararı gerekenler
-
-1. Hedef yaş grubu (öneri: 18+).
-2. Kategori (öneri: Araçlar; seçenek: Video Oynatıcılar ve Düzenleyiciler).
+| Uygulama kategorisi | Araçlar (karar); alıcı için de Araçlar |

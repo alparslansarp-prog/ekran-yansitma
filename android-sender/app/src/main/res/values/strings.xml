@@ -99,4 +99,9 @@
     <!-- Yalnizca debug derlemesinde gorunur -->
     <string name="target_label">Alıcı adresi</string>
     <string name="debug_start">Adrese bağlan</string>
+    <!-- Ses izni penceresinden once aciklama (proje sahibinin metni, 16 Aralik 2026) -->
+    <string name="audio_disclosure_title">Ses izni</string>
+    <string name="audio_disclosure_text">Bu izin yalnızca telefonda çalan sesi TV\'ye aktarmak için gerekli; mikrofon kullanılmaz.</string>
+    <string name="audio_disclosure_continue">Devam</string>
+    <string name="audio_disclosure_cancel">İptal</string>
 </resources>

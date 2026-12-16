@@ -65,12 +65,10 @@ Wi-Fi'nin düşük gecikme modunda kalması). Kullanıcıya izin sorulmaz.
 "Reddedilirse" sütunu: kamera reddi cihazda denendi (FAZ 4). **Ses izni ve bildirim izni reddi için yazdıklarım
 koda dayanıyor; bu taslak için cihazda yeniden denemedim.** Videodan ve yüklemeden önce denenmeli.
 
-### Öneri: ses izninden önce kısa açıklama
+### Ses izninden önce açıklama (yapıldı, 16 Aralık 2026)
 
-Android'in izin penceresi "ses kaydetmesine izin verilsin mi?" diye soruyor; uygulamada bunun mikrofon olmadığını
-söyleyen bir açıklama yok. Kullanıcıyı ürkütebilir ve Play'in "belirgin açıklama" beklentisine de uygun düşer.
-Önerim: izin penceresinden hemen önce tek cümlelik açıklama ("Cihazda çalan sesi TV'ye aktarmak için. Mikrofonunuz
-dinlenmez."). Küçük bir arayüz işi; onaylarsanız kapalı testten önce yaparım.
+Android'in "ses kaydetmesine izin verilsin mi?" penceresinden önce uygulama şunu gösterir: "Bu izin yalnızca
+telefonda çalan sesi TV'ye aktarmak için gerekli; mikrofon kullanılmaz."
 
 ## 3g. İncelemeci notu (uygulama erişimi; iki uygulama için)
 

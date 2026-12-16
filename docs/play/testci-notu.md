@@ -55,16 +55,15 @@ Teşekkürler!
 Play'in kendi kanalı da var: testçiler mağaza sayfasından "geliştiriciye özel geri bildirim" yazabilir; herkese açık
 yorum olarak görünmez.
 
+## Alıcının TV'li testçilere ulaştırılması (karar, 16 Aralık 2026)
+
+Play Console açılınca **alıcının iç test kanalında Android TV'ye dağıtılıp dağıtılamayacağı doğrulanacak.** Elle APK
+kurdurma yalnızca son çare.
+
 ## Proje sahibi için notlar
 
 - Testçi listesi: Play Console'da e-posta listesi ya da Google Grubu. 12'nin altına düşmemek için 15–20 kişi davet
   edilmesi iyi olur.
 - 14 gün, 12. testçi katıldıktan sonra sayılmaya başlar; arada kanaldan çıkan olursa sayaç etkilenir.
-- Alıcı, FAZ 5'in zorunlu TV maddeleri bitene kadar Play'de olmayacak (karar 6c). Bu sürede TV'si olan testçilere
-  alıcının nasıl ulaştırılacağı açık bir soru: (a) alıcının telefon/tablet kanalında kapalı teste alınması,
-  (b) kurulum dosyasının elle gönderilmesi (TV'de "bilinmeyen kaynak" izni ister, testçi için zor), (c) göndericinin
-  kapalı testinin alıcı hazır olana kadar yalnız "kur ve aç" düzeyinde kalması. Önerim (a)'yı Play Console'da
-  hesabınız açılınca birlikte kontrol etmek: alıcının TV kalite incelemesi kapalı kanalda uygulanmıyorsa en temiz
-  yol bu.
 - Üretim erişimi başvurusunda Play, testten ne öğrenildiğini ve neyin değiştirildiğini soruyor; geri bildirimleri
   `docs/` altında tarihli bir dosyada toplarım.

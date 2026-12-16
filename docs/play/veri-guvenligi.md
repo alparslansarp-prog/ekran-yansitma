@@ -41,11 +41,7 @@ Politika adresi mağaza sayfasında zorunlu (kamera ve ses kaydı izni olduğu i
 alan adı belli olunca yazarım. İçereceği başlıklar: yukarıdaki tablo, izinler ve nedenleri, veri saklama (yerel,
 50 kayıt), silme yolu, çocuklar, iletişim adresi, değişiklik tarihi.
 
-## Kodda gördüğüm, karar gerektiren bir ayar
+## Android yedeklemesi
 
-İki uygulamanın manifestinde `android:allowBackup="true"` var. Bu, yerel kayıtların (eşleşmiş cihaz adları,
-parmak izleri, bağlantı geçmişi) kullanıcının Google hesabına **Android'in kendi yedeklemesiyle** gidebileceği
-anlamına gelir. Anahtarlar Keystore'da olduğu için yedeğe girmez; yani yeni telefona geri yüklenen eşleşme kayıtları
-anahtarsız kalır ve çalışmaz. Önerim: yedeklemeyi kapatmak (`allowBackup="false"`) veya bu dosyaları yedekten
-çıkarmak. Küçük bir değişiklik, ama gizlilikle ilgili olduğu için kararı size bırakıyorum. Cihazda yedeğin gerçekten
-alınıp alınmadığını denemedim.
+Kapalı (16 Aralık 2026 kararı): iki uygulamada `allowBackup="false"`; bulut yedeği ve cihaz aktarımı
+`dataExtractionRules` ile hariç. Yerel kayıtlar cihazdan çıkmaz.

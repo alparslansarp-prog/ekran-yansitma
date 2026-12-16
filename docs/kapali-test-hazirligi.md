@@ -49,7 +49,7 @@ Bekleyenler:
 | 4a | Gizlilik politikası URL'si | Proje sahibi (alan adı), taslak Claude | Evet | bekliyor |
 | 4b | Veri güvenliği formu | Taslak Claude | Evet | **taslak yazıldı**; bir yorum Play Console'da doğrulanacak (docs/play/veri-guvenligi.md) |
 | 4c | Ön plan servisi beyanı + video | Taslak Claude, kayıt proje sahibi | Evet | **metin ve video senaryosu yazıldı**; video çekilmedi (docs/play/on-plan-servisi-ve-izinler.md) |
-| 4d | Ses kaydı ve kamera izni gerekçeleri | Claude | Evet | **taslak yazıldı** (aynı belge); ses izni öncesi açıklama önerisi karar bekliyor |
+| 4d | Ses kaydı ve kamera izni gerekçeleri | Claude | Evet | **taslak yazıldı** (aynı belge); ses izni öncesi açıklama **eklendi** (test-sonuclari/2026-12-16-yedekleme-ve-ses-aciklamasi.md) |
 | 5a | QR için https App Link | Proje sahibi (alan adı) | — | kapalı testten sonra, üretimden önce |
 | 5b | PIN'de artan bekleme | — | — | **yapıldı** (16 Aralık 2026, tablet → TV'de denendi; telefonla denenecek; docs/test-sonuclari/2026-12-16-pin-artan-bekleme.md) |
 | 6a | 12+ testçi, Google Grubu veya e-posta listesi; 14 gün kesintisiz | Proje sahibi | Evet | bekliyor |
@@ -112,10 +112,9 @@ Anahtar ve şifresi depoya, OneDrive'a ve Claude'a girmez. Komutları Claude ça
 
 Tek şifre: PKCS12 dosyasında dosya şifresi ile anahtar şifresi aynıdır; derleme ayarı da tek şifre bekler.
 
-## Taslaklar yazılırken çıkan, karar bekleyen konular (16 Aralık 2026)
+## Taslaklardan çıkan kararlar (16 Aralık 2026)
 
-1. `android:allowBackup="true"` (iki uygulama): yerel kayıtlar Android yedeğine girebilir; kapatılsın mı?
-   (docs/play/veri-guvenligi.md)
-2. Ses izni penceresinden önce "mikrofon dinlenmez" açıklaması eklensin mi? (docs/play/on-plan-servisi-ve-izinler.md)
-3. Mağaza dili (yalnız Türkçe / İngilizce de), hedef yaş grubu (öneri 18+), kategori (öneri Araçlar), destek e-postası.
-4. Alıcı Play'de yokken TV'si olan testçilere alıcı nasıl ulaşacak? (docs/play/testci-notu.md)
+1. `allowBackup` kapalı; bulut yedeği ve cihaz aktarımı hariç. **Yapıldı.**
+2. Ses izni penceresinden önce açıklama. **Yapıldı.**
+3. Mağaza dili yalnız Türkçe, hedef yaş 18+, kategori Araçlar. Destek e-postası **henüz verilmedi**.
+4. Play Console açılınca: alıcı **iç test kanalında Android TV'ye dağıtılabiliyor mu** doğrulanacak; elle APK son çare.
