@@ -33,7 +33,7 @@ Bekleyenler:
 | 1b | Mağaza adı, cihazda görünen ad, simge | Proje sahibi | Evet | bekliyor |
 | 1c | Sürüm numaraları (0.9.0, versionCode 1) | Claude | Evet | **tamam** (2026-12-16-kapali-test-imza-ve-aab.md) |
 | 2a | Play App Signing | Proje sahibi | Açılınca kapatılamaz | **evet** |
-| 2b | Yükleme anahtarı: proje sahibi `keytool` ile kendisi oluşturur | Proje sahibi | Evet | komut verilecek |
+| 2b | Yükleme anahtarı: proje sahibi `keytool` ile kendisi oluşturur | Proje sahibi | Evet | komut verildi (aşağıda, "2b"); proje sahibi çalıştıracak |
 | 2c | Anahtarın yeri: depo ve OneDrive dışında; şifre parola yöneticisinde; yedek | Proje sahibi | Evet | bekliyor |
 | 2d | Yükleme anahtarı kaybolursa Play destekten sıfırlama | bilgi | — | — |
 | 2e | Release imzası ortam değişkeninden; debug anahtarıyla Play paketi üretilemez (`playBundle`) | Claude | Evet | **tamam** (aynı belge) |
@@ -42,18 +42,18 @@ Bekleyenler:
 | 3a | Bireysel Play geliştirici hesabı | Proje sahibi | Hesap türü değişmez | açılıyor |
 | 3b | Ücretsiz uygulama kaydı | Proje sahibi | Ücretsiz → ücretli: **hayır** | **ücretsiz** |
 | 3c | İki ayrı uygulama | Proje sahibi | Kayıttan sonra zor | **ayrı** |
-| 3e | Mağaza sayfası (taslak `docs/play/`) | Taslak Claude, onay proje sahibi | Evet | taslak |
-| 3f | İçerik derecelendirme, hedef kitle, reklam beyanı | Taslak Claude | Evet | taslak |
-| 3g | İncelemeci erişimi (TV gerektiği açıklaması + video) | Taslak Claude, video proje sahibi | Evet | taslak (4c ile) |
+| 3e | Mağaza sayfası | Taslak Claude, onay proje sahibi | Evet | **taslak yazıldı**, onay bekliyor (docs/play/magaza-sayfasi.md) |
+| 3f | İçerik derecelendirme, hedef kitle, reklam beyanı | Taslak Claude | Evet | **taslak yazıldı** (docs/play/icerik-ve-hedef-kitle.md) |
+| 3g | İncelemeci erişimi (TV gerektiği açıklaması + video) | Taslak Claude, video proje sahibi | Evet | **taslak yazıldı** (docs/play/on-plan-servisi-ve-izinler.md) |
 | 3h | **Android TV kalite incelemesi** (aşağıda) | — | Evet (düzeltip yeniden gönderilir) | FAZ 5 |
 | 4a | Gizlilik politikası URL'si | Proje sahibi (alan adı), taslak Claude | Evet | bekliyor |
-| 4b | Veri güvenliği formu | Taslak Claude | Evet | taslak |
-| 4c | Ön plan servisi beyanı + video | Taslak Claude, kayıt proje sahibi | Evet | taslak |
-| 4d | Ses kaydı ve kamera izni gerekçeleri | Claude | Evet | taslak |
+| 4b | Veri güvenliği formu | Taslak Claude | Evet | **taslak yazıldı**; bir yorum Play Console'da doğrulanacak (docs/play/veri-guvenligi.md) |
+| 4c | Ön plan servisi beyanı + video | Taslak Claude, kayıt proje sahibi | Evet | **metin ve video senaryosu yazıldı**; video çekilmedi (docs/play/on-plan-servisi-ve-izinler.md) |
+| 4d | Ses kaydı ve kamera izni gerekçeleri | Claude | Evet | **taslak yazıldı** (aynı belge); ses izni öncesi açıklama önerisi karar bekliyor |
 | 5a | QR için https App Link | Proje sahibi (alan adı) | — | kapalı testten sonra, üretimden önce |
 | 5b | PIN'de artan bekleme | — | — | **yapıldı** (16 Aralık 2026, tablet → TV'de denendi; telefonla denenecek; docs/test-sonuclari/2026-12-16-pin-artan-bekleme.md) |
 | 6a | 12+ testçi, Google Grubu veya e-posta listesi; 14 gün kesintisiz | Proje sahibi | Evet | bekliyor |
-| 6d | Testçi notu ve geri bildirim kanalı | Taslak Claude | Evet | taslak |
+| 6d | Testçi notu ve geri bildirim kanalı | Taslak Claude | Evet | **taslak yazıldı**; kanal kararı bekliyor (docs/play/testci-notu.md) |
 | 7 | Dahili test kanalından inen paketle telefon duman testi (gecikme, dinleme, PIN, "Durdur", QR) | Claude + proje sahibi | — | yükleme zamanı |
 
 ## 3h. Android TV kalite incelemesi
@@ -96,3 +96,26 @@ uygulamanın telefon ve TV sürümleri için. Bizim iki uygulamamızın işi far
 | TV-G5 | Giriş gerekiyorsa incelemeci bilgisi | giriş yok, ama **gönderici gerekir** | incelemeci notu + video (3g) |
 
 2. ve 1. kademeler (Baseline Profile, 4K görseller, sesli arama, Cast vb.) isteğe bağlı, kapsam dışı.
+
+## 2b. Yükleme anahtarını oluşturma (proje sahibi kendi terminalinde çalıştırır)
+
+Anahtar ve şifresi depoya, OneDrive'a ve Claude'a girmez. Komutları Claude çalıştırmaz.
+
+1. Klasör (OneDrive dışında): `New-Item -ItemType Directory C:\Anahtarlar\EkranYansitma`
+2. Anahtar (şifreyi ve ad bilgilerini komut kendisi sorar; şifre parola yöneticisinde saklanır):
+   `& "$env:JAVA_HOME\bin\keytool.exe" -genkeypair -v -keystore C:\Anahtarlar\EkranYansitma\yukleme.p12 -storetype PKCS12 -alias yukleme -keyalg RSA -keysize 4096 -validity 10000`
+3. Yedek: dosyanın bir kopyası bilgisayar dışında (ör. şifreli USB bellek). Yer kararı: 2c.
+4. Play paketi üretirken, yalnız o terminal penceresinde:
+   `$env:EKRANYANSITMA_ANAHTAR = 'C:\Anahtarlar\EkranYansitma\yukleme.p12'`
+   `$env:EKRANYANSITMA_ANAHTAR_SIFRESI = Read-Host 'Anahtar sifresi' -MaskInput`  (PowerShell 7; eski PowerShell'de `-MaskInput` yok)
+   `.\gradlew.bat playBundle`  (`android-sender` ve `tv-receiver` klasörlerinde ayrı ayrı)
+
+Tek şifre: PKCS12 dosyasında dosya şifresi ile anahtar şifresi aynıdır; derleme ayarı da tek şifre bekler.
+
+## Taslaklar yazılırken çıkan, karar bekleyen konular (16 Aralık 2026)
+
+1. `android:allowBackup="true"` (iki uygulama): yerel kayıtlar Android yedeğine girebilir; kapatılsın mı?
+   (docs/play/veri-guvenligi.md)
+2. Ses izni penceresinden önce "mikrofon dinlenmez" açıklaması eklensin mi? (docs/play/on-plan-servisi-ve-izinler.md)
+3. Mağaza dili (yalnız Türkçe / İngilizce de), hedef yaş grubu (öneri 18+), kategori (öneri Araçlar), destek e-postası.
+4. Alıcı Play'de yokken TV'si olan testçilere alıcı nasıl ulaşacak? (docs/play/testci-notu.md)
