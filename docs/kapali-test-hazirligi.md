@@ -77,21 +77,21 @@ uygulamanın telefon ve TV sürümleri için. Bizim iki uygulamamızın işi far
 
 | Madde | Şart | Bugün | FAZ 5 işi |
 |---|---|---|---|
-| TV-LM, TV-ML | LEANBACK_LAUNCHER etkinliği, TV ana ekranında simge | var | doğrula |
+| TV-LM, TV-ML | LEANBACK_LAUNCHER etkinliği, TV ana ekranında simge | **var** (TV'de paket kaydında görüldü, 16 Aralık) | — |
 | TV-LB, TV-BN | 320×180 banner (xhdpi) **uygulama adıyla**, ≥160×160 simge | var | ad kararı sonrası banner güncellenir |
 | TV-LS | Kurulum, açılış ve testte hata yok | — | TV'de dene |
 | TV-LO, TV-OV, TV-TR | Yatay, kenar taşması yok, tam ekran opak | bilinmiyor | TV'de dene (bekleme ekranı, PIN, QR) |
 | TV-DP | Bütün işlevler D-pad'le | kısmen (TV'de dokunma yok; arayüz az) | **evet** |
 | TV-DM | Menü tuşuna bağımlı değil | bilinmiyor | doğrula |
-| TV-DB | Geri tuşu TV ana ekranına götürür | bilinmiyor | **evet** |
+| TV-DB | Geri tuşu TV ana ekranına götürür | bekleme ekranında **geçti** (TV'de denendi, 16 Aralık); yansıtma sırasında denenmedi | yansıtma sırasında dene |
 | TV-PS | minSdk ≤ 31 | 30 | — |
 | TV-MT | Dokunmatik ekran ve benzeri donanım "gerekli değil" | var | doğrula |
 | TV-NP | Uygulamadan çıkınca ses sürüyorsa medya kartı; **video uygulamasında video ve ses duraklamalı** | **ihlal:** arka planda ses 60 sn sürüyor (yapilacaklar.md) | **evet**: arka plana geçince ses kısılır/durur |
-| TV-BU, TV-BY | Etkin yansıtmada ekran koruyucuyu engelle, boştayken engelleme | bilinmiyor | doğrula |
+| TV-BU, TV-BY | Etkin yansıtmada ekran koruyucuyu engelle, boştayken engelleme | **TV-BY ihlal:** `MainActivity` ekranı her zaman açık tutuyor (bekleme ekranında da; TV'de pencere bayrağı görüldü) | **evet**: yalnız yansıtma sürerken açık tut |
 | TV-WB, reklam, oyun, PiP maddeleri | Uygulamada yok | uygulanmaz | — |
 | TV-ME | Düşük RAM'li cihazda bellek sınırları | bilinmiyor | FAZ 8 uyumluluk testi |
 | TV-G1 | Play'e **.aab** | yalnız APK | 2f ile |
-| TV-G6 | 64-bit ve 16 KB sayfa boyutu (1 Ağustos 2026'dan beri) | doğrulanacak (yerel kütüphane yoksa sorun yok) | **evet** |
+| TV-G6 | 64-bit ve 16 KB sayfa boyutu (1 Ağustos 2026'dan beri) | **uygun görünüyor:** AndroidX'ten gelen yerel kütüphaneler var (alıcı 2, gönderici 4), arm64 sürümleri mevcut, hepsi 16 KB hizalı ve sıkıştırılmamış (APK'dan okundu). 16 KB'lik cihazda çalıştırılmadı | Play Console'un paket raporuyla doğrula |
 | TV-G3, TV-G4 | Mağazada anlatıldığı gibi çalışır; en az bir gerçek TV ekran görüntüsü | — | mağaza taslağı |
 | TV-G5 | Giriş gerekiyorsa incelemeci bilgisi | giriş yok, ama **gönderici gerekir** | incelemeci notu + video (3g) |
 
