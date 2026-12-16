@@ -14,15 +14,29 @@ android {
     // AudioPlaybackCapture icin en az Android 10 (API 29)
     minSdk = 29
     targetSdk = 36
+    // Play'e her yuklemede versionCode bir artar (ayni numara ikinci kez yuklenemez). 0.9.x: kapali test.
     versionCode = 1
-    versionName = "1.0"
+    versionName = "0.9.0"
+  }
+
+  signingConfigs {
+    // Yukleme anahtari (docs/kapali-test-hazirligi.md, 2e). Dosya yolu ve sifresi YALNIZ proje sahibinin
+    // terminalinde ortam degiskeniyle verilir; depoya, bir dosyaya veya kalici ayara yazilmaz.
+    providers.environmentVariable("EKRANYANSITMA_ANAHTAR").orNull?.let { path ->
+      create("yukleme") {
+        storeFile = file(path)
+        storePassword = providers.environmentVariable("EKRANYANSITMA_ANAHTAR_SIFRESI").orNull
+          ?: throw GradleException("EKRANYANSITMA_ANAHTAR verildi ama EKRANYANSITMA_ANAHTAR_SIFRESI yok")
+        keyAlias = "yukleme"
+        keyPassword = storePassword
+      }
+    }
   }
 
   buildTypes {
     release {
-      // GECICI: cihazda denemek icin yerel debug anahtariyla imzalanir. Play yayinindan once gercek
-      // yukleme anahtariyla degistirilecek (docs/yapilacaklar.md); anahtar dosyasi depoya girmez.
-      signingConfig = signingConfigs.getByName("debug")
+      // Anahtar verilmediyse yalniz cihaz denemesi icin debug anahtari; Play paketi ("playBundle") o zaman reddedilir
+      signingConfig = signingConfigs.findByName("yukleme") ?: signingConfigs.getByName("debug")
       // R8: kullanilmayan kodu ve kaynaklari atar, adlari kisaltir. Cokme kayitlarini okumak icin
       // app/build/outputs/mapping/release/mapping.txt gerekir (yayinlanan her surumunki saklanmali)
       isMinifyEnabled = true

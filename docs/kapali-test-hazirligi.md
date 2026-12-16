@@ -31,13 +31,13 @@ Bekleyenler:
 |---|---|---|---|---|
 | 1a | Uygulama kimliği (`com.ekranyansitma.sender` / `.receiver`) | Proje sahibi | **Hayır**, ilk yüklemeden sonra | bekliyor |
 | 1b | Mağaza adı, cihazda görünen ad, simge | Proje sahibi | Evet | bekliyor |
-| 1c | Sürüm numaraları | Claude | Evet | yapılıyor |
+| 1c | Sürüm numaraları (0.9.0, versionCode 1) | Claude | Evet | **tamam** (2026-12-16-kapali-test-imza-ve-aab.md) |
 | 2a | Play App Signing | Proje sahibi | Açılınca kapatılamaz | **evet** |
 | 2b | Yükleme anahtarı: proje sahibi `keytool` ile kendisi oluşturur | Proje sahibi | Evet | komut verilecek |
 | 2c | Anahtarın yeri: depo ve OneDrive dışında; şifre parola yöneticisinde; yedek | Proje sahibi | Evet | bekliyor |
 | 2d | Yükleme anahtarı kaybolursa Play destekten sıfırlama | bilgi | — | — |
-| 2e | Release imzası depo dışındaki ayardan; debug anahtarıyla Play paketi üretilemez | Claude | Evet | yapılıyor |
-| 2f | Release kontrolü .aab'yi de tarar | Claude | Evet | yapılıyor |
+| 2e | Release imzası ortam değişkeninden; debug anahtarıyla Play paketi üretilemez (`playBundle`) | Claude | Evet | **tamam** (aynı belge) |
+| 2f | Release kontrolü .aab'yi de tarar | Claude | Evet | **tamam** (aynı belge) |
 | 2g | `mapping.txt` her yüklemede saklanır | Claude | Evet | yükleme zamanı |
 | 3a | Bireysel Play geliştirici hesabı | Proje sahibi | Hesap türü değişmez | açılıyor |
 | 3b | Ücretsiz uygulama kaydı | Proje sahibi | Ücretsiz → ücretli: **hayır** | **ücretsiz** |

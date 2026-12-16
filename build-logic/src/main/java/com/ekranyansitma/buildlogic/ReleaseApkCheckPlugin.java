@@ -46,6 +46,15 @@ public class ReleaseApkCheckPlugin implements Plugin<Project> {
       t.getReport().set(project.getLayout().getBuildDirectory().file("reports/release-apk-check/bundle.txt"));
     });
 
+    // Play'e gidecek paket yalniz bu gorevle uretilir: yasak sinif yok ve yukleme anahtariyla imzali. check'e bagli
+    // degil, cunku yukleme anahtari yalniz proje sahibinin terminalinde verilir.
+    project.getTasks().register("playBundle", PlayBundleTask.class, t -> {
+      t.setGroup("publishing");
+      t.setDescription("Play'e yuklenecek .aab'yi uretir ve imzasini denetler (debug anahtari veya imzasiz ise reddeder).");
+      t.dependsOn("bundleRelease", bundle);
+      t.getBundles().from(project.getLayout().getBuildDirectory().dir("outputs/bundle/release").map(d -> d.getAsFileTree().matching(p -> p.include("*.aab"))));
+    });
+
     TaskProvider<ReleaseApkCheckTask> selfTest = project.getTasks().register("checkReleaseApkSelfTest", ReleaseApkCheckTask.class, t -> {
       t.setGroup("verification");
       t.setDescription("Kontrolun kendisini sinar: debug APK'da debug siniflarini bulmasi gerekir.");

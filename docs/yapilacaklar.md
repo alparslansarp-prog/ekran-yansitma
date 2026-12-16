@@ -113,9 +113,9 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
   yönlendirme (QR/PIN akışı izinsiz çalışamaz); (4) Play Console'da izin gerekçesi beyanı;
   (5) iki uygulamada reddedilmiş izinle test (keşif, bağlantı, yeniden bağlanma).
 - [ ] **Kalite/çözünürlük ayarı → FAZ 9** (proje sahibinin kararı). Şimdilik sabit: ekran boyutuna göre en fazla 1080p, 60 fps, 8 Mbit/sn.
-- [ ] **Release imzası geçici:** release APK'lar şimdilik yerel *debug* anahtarıyla imzalanıyor (cihazda
-  denemek için, FAZ 4 adım 2). Play yayınından önce gerçek yükleme anahtarı oluşturulacak ve
-  depo dışında saklanacak (anahtar dosyası asla commit edilmez).
+- [ ] **Yükleme anahtarı proje sahibinde:** imza ayarı hazır (ortam değişkeni; `playBundle` debug imzalı paketi
+  reddeder; docs/test-sonuclari/2026-12-16-kapali-test-imza-ve-aab.md). Anahtarı proje sahibi oluşturur ve depo
+  ve OneDrive dışında saklar. Anahtar verilmeyen derlemeler cihaz denemesi için debug imzalı kalır.
 - [ ] **Her yayınlanan sürümün `mapping.txt` dosyası saklanacak** (R8; yoksa çökme kayıtları okunamaz). FAZ 4 sonundaki kapalı test sürümüyle başlar.
 - [ ] **"Unut" o TV'ye süren yansıtmayı durdurmuyor** (telefon, Ayarlar); yalnız kaydı siliyor. Durdurması beklenir (adım 10 raporu).
 - [ ] **Android 15+ alıcıda arka plan:** uygulama arka plana geçince sistem ağını ~6 sn'de kesiyor (tablette ölçüldü), öne gelince
