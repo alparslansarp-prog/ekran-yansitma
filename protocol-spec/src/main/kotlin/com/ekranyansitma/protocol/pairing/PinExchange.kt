@@ -28,8 +28,8 @@ object PinExchange {
     /** Iki taraf da dogruladi; alicinin parmak izi kaydedilebilir. */
     data object Paired : SenderOutcome
 
-    /** Alici reddetti ([ControlMessage.PairReason]). */
-    data class Rejected(val reason: String?, val attemptsLeft: Int?) : SenderOutcome
+    /** Alici reddetti ([ControlMessage.PairReason]). [retryAfterSec]: PIN yolu bu kadar kilitli (v1.0.10). */
+    data class Rejected(val reason: String?, val attemptsLeft: Int?, val retryAfterSec: Int? = null) : SenderOutcome
 
     /**
      * Alici kabul ettigini soyledi ama onayi tutmadi: araya biri girmis olabilir. Kaydedilmez.
@@ -120,11 +120,27 @@ object PinExchange {
     }
     val result = when (val failure = gate.onFailure()) {
       is PinGate.Failure.WrongPin -> ControlMessage.PairResult(false, ControlMessage.PairReason.WRONG_PIN, failure.attemptsLeft)
-      PinGate.Failure.Renewed -> ControlMessage.PairResult(false, ControlMessage.PairReason.PIN_RENEWED)
+      is PinGate.Failure.Renewed ->
+        ControlMessage.PairResult(false, ControlMessage.PairReason.PIN_RENEWED, retryAfterSec = seconds(failure.lockMs))
     }
     ControlCodec.write(result, out)
     return false
   }
+
+  /**
+   * Alici: `pair_request(pin)` alininca, PIN gostermeden ONCE cagrilir. PIN yolu kilitliyse (cok fazla yanlis
+   * deneme) `pair_result(ok=false, reason=locked, retryAfterSec)` yazar ve `true` doner; cagiran PIN gostermez ve
+   * baglantiyi kapatir (v1.0.10).
+   */
+  fun refuseIfLocked(gate: PinGate, out: OutputStream): Boolean {
+    val lockMs = gate.lockedForMs()
+    if (lockMs <= 0) return false
+    ControlCodec.write(ControlMessage.PairResult(false, ControlMessage.PairReason.LOCKED, retryAfterSec = seconds(lockMs)), out)
+    return true
+  }
+
+  /** Kalan sure, yukari yuvarlanmis saniye (en az 1): gonderici erken denemesin. */
+  private fun seconds(ms: Long): Int = ((ms + 999) / 1000).coerceAtLeast(1).toInt()
 
   /** `pake` okumasinin sonucu: beklenen turun verisi veya karsinin erken `pair_result`'u. */
   private sealed interface Read {
@@ -145,7 +161,7 @@ object PinExchange {
 
   /** Alicinin onayindan ONCE gelen sonuc: `ok=true` olamaz (onaysiz kabul guvenilmez). */
   private fun ControlMessage.PairResult.toOutcome(): SenderOutcome =
-    if (ok) SenderOutcome.ReceiverNotVerified else SenderOutcome.Rejected(reason, attemptsLeft)
+    if (ok) SenderOutcome.ReceiverNotVerified else SenderOutcome.Rejected(reason, attemptsLeft, retryAfterSec)
 
   private fun read(input: InputStream): ControlMessage =
     ControlCodec.read(input) ?: throw IOException("Karşı taraf bağlantıyı kapattı")

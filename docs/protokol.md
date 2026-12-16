@@ -1,4 +1,4 @@
-# Ekran Yansıtma Protokolü — v1.0.9
+# Ekran Yansıtma Protokolü — v1.0.10
 
 Durum: **v1.0 YAYIMLANDI** (9 Aralık 2026, proje sahibinin FAZ 3 kapı onayıyla). Bölüm 8'deki 4 açık
 sorunun hepsi karara bağlandı. Bundan sonraki değişiklikler sürüm notuyla yapılır (bölüm 9).
@@ -91,19 +91,20 @@ Alıcı 6 haneli PIN gösterir, kullanıcı göndericiye yazar.
 > **Güvenlik notu:** 6 haneli PIN yalnızca 1.000.000 olasılık demektir. PIN'i doğrudan göndermek
 > veya özetini göndermek, araya giren birinin PIN'i çevrimdışı tahmin etmesine izin verir.
 > Bu yüzden PIN yolu bir **PAKE** (parola ile doğrulanmış anahtar değişimi) ile yapılır.
-> Ek olarak: PIN başına en fazla 3 deneme, sonra yeni PIN.
+> Ek olarak: PIN başına en fazla 3 deneme, sonra yeni PIN ve artan bekleme süresi (v1.0.10).
 
 Akış (kontrol bağlantısının TLS'i içinde; o anda karşı tarafın parmak izi henüz "eşleşmiş" değildir).
 Eşleşme bağlantısında gönderici alıcının sertifikasını henüz bilmez, TLS'te her sertifikayı kabul eder.
 Güven 4. adımdaki onaydan gelir: iki taraf da TLS'te gördüğü parmak izlerini onaya katar.
 
 0. G→A `hello(pairing=true)`, A→G `hello_ack(paired=false)` (alıcı bu cihazı zaten tanısa bile; v1.0.8). Gönderici eşleşmek istiyorsa G→A `pair_request(method=pin)`
-   gönderir, `proof` yoktur. Alıcı başka bir eşleşme sürüyorsa `pair_result(ok=false, reason=busy)`
+   gönderir, `proof` yoktur. PIN yolu kilitliyse (aşağıda, v1.0.10) alıcı PIN göstermeden
+   `pair_result(ok=false, reason=locked, retryAfterSec=n)` gönderir. Başka bir eşleşme sürüyorsa `pair_result(ok=false, reason=busy)`
    gönderir. Değilse PIN'i ekranda gösterir ve kullanıcının PIN'i yazmasını bekler (en fazla 2 dk).
 1. G→A `pake(round=1)`, A→G `pake(round=1)`: J-PAKE 1. tur.
 2. G→A `pake(round=2)`, A→G `pake(round=2)`: J-PAKE 2. tur.
 3. G→A `pake_confirm`: gönderici onayı. Alıcı doğrular. Yanlışsa deneme sayacı artar ve alıcı
-   `pair_result(ok=false, reason=wrong_pin, attemptsLeft=n)` ya da 3. yanlışta `reason=pin_renewed` gönderir.
+   `pair_result(ok=false, reason=wrong_pin, attemptsLeft=n)` ya da 3. yanlışta `reason=pin_renewed, retryAfterSec=n` gönderir.
 4. A→G `pake_confirm`: alıcı onayı. Alıcı göndericiyi kaydeder, ardından `pair_result(ok=true)` gönderir.
    Gönderici alıcının onayını doğrularsa alıcının parmak izini kaydeder.
 5. Alıcı bağlantıyı kapatır. Gönderici yeni (artık sabitlenmiş parmak izli) bir bağlantıyla bölüm 3.4'teki
@@ -116,6 +117,14 @@ Her bağlantıda tek deneme yapılır. Kod: `protocol-spec/.../pairing/PinExchan
 - **PIN:** Alıcıda yalnızca bellekte tutulur. İlk istendiğinde üretilir ve 5 dakika geçerlidir.
   3 yanlış denemeden sonra yeni PIN üretilir; doğru denemeden sonra silinir. Ekranda yalnızca bir
   gönderici PIN beklerken görünür.
+
+- **Artan bekleme (v1.0.10; lansman öncesi şart, proje sahibinin 12 Aralık 2026 kararı):** deneme hakkı her
+  bittiğinde PIN yolu kilitlenir: 1. kez 30 sn, 2. kez 1 dk, sonraki her seferde 5 dk. Kilitliyken PIN gösterilmez
+  ve denenemez (`reason=locked`); TV ekranında "Çok fazla yanlış PIN denemesi" ve kalan süre görünür. Doğru PIN'de
+  veya 1 saat yanlış deneme olmazsa sayaç sıfırlanır. Kilit herkes için ortaktır, böylece saldırgan kimlik
+  değiştirerek kilidi aşamaz. Bunun bedeli: saldırı sürerken gerçek kullanıcı da PIN'le bekler. QR yolu kilitten
+  etkilenmez (256 bitlik tek kullanımlık anahtar, ekranı görmek gerekir). Sonuç: kilitler dolunca 5 dakikada 3
+  tahmin; 10⁶ olasılığın yarısını denemek ~1,6 yıl sürer.
 
 - **PAKE:** J-PAKE (RFC 8236), NIST 3072 bit asal mertebeli grup, SHA-256; Bouncy Castle
   (`org.bouncycastle:bcprov-jdk18on`). Kod: `protocol-spec/.../pairing/PinPairing.kt`.
@@ -204,7 +213,7 @@ En fazla 64 KiB. Her mesajda `"t"` (tip) alanı bulunur.
 | `pair_request` | G→A | `method` (`qr`/`pin`), `proof` (yalnız QR) | QR yolunda `proof` (bölüm 3.2); PIN yolunda yok (bölüm 3.3) |
 | `pake` | iki yön | `round` (1/2), `data` (base64) | PIN eşleşmesi J-PAKE turu (bölüm 3.3) |
 | `pake_confirm` | iki yön | `tag` (base64, 32 bayt) | PIN eşleşmesi anahtar onayı; önce gönderici |
-| `pair_result` | A→G | `ok`, `reason`, `attemptsLeft` | `reason`: `wrong_pin`, `pin_renewed`, `busy`, `invalid`, `qr_invalid`; `attemptsLeft` yalnız `wrong_pin`'de. Ardından alıcı bağlantıyı kapatır |
+| `pair_result` | A→G | `ok`, `reason`, `attemptsLeft`, `retryAfterSec` | `reason`: `wrong_pin`, `pin_renewed`, `locked`, `busy`, `invalid`, `qr_invalid`; `attemptsLeft` yalnız `wrong_pin`'de; `retryAfterSec` (v1.0.10) `pin_renewed` ve `locked`'da. Ardından alıcı bağlantıyı kapatır |
 | `start` | G→A | `width`, `height`, `fps`, `bitrate`, `audio` (bool) | Oturum başlat; A yanıtında `session` token döner |
 | `start_ack` | A→G | `session` | Medya bağlantısı bu token ile açılır |
 | `stop` | iki yön | `reason` | Oturumu kapat |
@@ -344,6 +353,10 @@ kamera ile "ekrandan ekrana" ölçümle doğrulanır.
    eklenir (docs/yapilacaklar.md).
 
 ## 9. Sürüm notları
+
+- **v1.0.10 (16 Aralık 2026):** PIN'de artan bekleme (bölüm 3.3): `pair_result.retryAfterSec` alanı ve `reason=locked`.
+  Yeni alan isteğe bağlı. Eski gönderici onu yok sayar, 3. yanlıştan sonra hemen yeni PIN ister ve `locked`'u genel
+  hata olarak gösterir; bu yüzden iki uygulama birlikte güncellenir.
 
 - **v1.0.9 (16 Aralık 2026):** QR eşleşmesi de `hello(pairing=true)` gönderir (bölüm 3.2). Önceden TV'nin zaten tanıdığı
   cihaz QR yolunda doğrudan kabul ediliyordu: QR denetlenmiyor ve tüketilmiyor, kullanılmış QR'da bile "Eşleşti"

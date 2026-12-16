@@ -77,10 +77,11 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
   - Uygulama kurulu değilse bağlantı web sitesine veya Play Store'a gider.
   - Protokol bölüm 3.2 ve `QrPayload` güncellenir; eski `ekranyansit://` desteği kaldırılır.
   Ön koşul: alan adı (ürün kararı, proje sahibinde).
-- [ ] **LANSMAN ÖNCESİ ŞART — PIN denemelerinde artan bekleme süresi** (FAZ 8; proje sahibinin 12 Aralık
-  2026 kararı: bu yapılmadan mağazaya çıkılmaz). Şu an PIN başına 3 deneme var, sonra yeni PIN.
-  Arka arkaya yenilenen PIN'lerle uzun süreli deneme yine de mümkün. Öneri: yenilemeden sonra artan bekleme
-  süresi (ör. 30 sn, 1 dk, 5 dk) ve TV'de "çok fazla yanlış deneme" uyarısı.
+- [x] **PIN denemelerinde artan bekleme süresi** — yapıldı (16 Aralık 2026, protokol v1.0.10; 30 sn / 60 sn /
+  5 dk; docs/test-sonuclari/2026-12-16-pin-artan-bekleme.md). Tablet → TV'de denendi.
+  - [ ] Telefonla (A37) denenecek; yanlış PIN elle de girilecek (raporda açıklanamayan bir test turu var).
+  - [ ] FAZ 8'de değerlendir: sayaç bellekte (TV uygulaması yeniden başlayınca sıfırlanır) ve kilit bütün
+    gönderenler için ortak (aynı ağdaki bir cihaz PIN yolunu başkalarına da kapatabilir; QR açık kalır).
 - [ ] **FAZ 8 (UDP değerlendirmesi) için ipucu.** Akıştaki takılmaların çoğu 200–230 ms; bu, TCP'nin
   en düşük yeniden gönderme bekleyişine (200 ms) denk. Takılmalar seyrek paket kaybından geliyorsa UDP
   yardım edebilir (kanıtlanmadı). Proje sahibinin kararı: UDP FAZ 8'de kalıyor.

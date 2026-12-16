@@ -58,6 +58,10 @@ object SecureReceiver {
   private val _pinPrompt = MutableStateFlow<PinPrompt?>(null)
   val pinPrompt: StateFlow<PinPrompt?> = _pinPrompt.asStateFlow()
 
+  /** Cok fazla yanlis PIN: PIN yolunun kilidinin bitis ani (`System.currentTimeMillis`), kilitli degilse `null` (v1.0.10). */
+  private val _pinLockedUntil = MutableStateFlow<Long?>(null)
+  val pinLockedUntil: StateFlow<Long?> = _pinLockedUntil.asStateFlow()
+
   fun create(context: Context, listener: StreamReceiver.Listener): StreamReceiver {
     val identity = DeviceIdentity.getOrCreate()
     Log.i(TAG, "Bu cihazin parmak izi: ${identity.fingerprint}")
@@ -98,6 +102,12 @@ object SecureReceiver {
     senderFingerprint: String,
     deviceName: String,
   ): Boolean {
+    // Artan bekleme (v1.0.10): kilitliyken PIN gosterilmez, deneme yapilamaz
+    if (PinExchange.refuseIfLocked(pinGate, out)) {
+      Log.w(TAG, "PIN eslesmesi reddedildi: cok fazla yanlis deneme, ${pinGate.lockedForMs() / 1000} sn daha kilitli")
+      _pinLockedUntil.value = pinGate.lockedUntilMs()
+      return false
+    }
     if (!pinGate.tryAcquire()) {
       Log.w(TAG, "PIN eslesmesi reddedildi: baska bir cihaz eslesiyor")
       ControlCodec.write(ControlMessage.PairResult(ok = false, reason = ControlMessage.PairReason.BUSY), out)
@@ -111,6 +121,7 @@ object SecureReceiver {
       }.also { ok -> if (!ok) Log.w(TAG, "PIN eslesmesi basarisiz, kalan deneme: ${pinGate.attemptsLeft()}") }
     } finally {
       _pinPrompt.value = null
+      _pinLockedUntil.value = pinGate.lockedUntilMs()
       pinGate.release()
     }
   }

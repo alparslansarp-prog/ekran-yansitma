@@ -51,7 +51,7 @@ Bekleyenler:
 | 4c | Ön plan servisi beyanı + video | Taslak Claude, kayıt proje sahibi | Evet | taslak |
 | 4d | Ses kaydı ve kamera izni gerekçeleri | Claude | Evet | taslak |
 | 5a | QR için https App Link | Proje sahibi (alan adı) | — | kapalı testten sonra, üretimden önce |
-| 5b | PIN'de artan bekleme | — | — | **kapalı testten önce**, yapılıyor |
+| 5b | PIN'de artan bekleme | — | — | **yapıldı** (16 Aralık 2026, tablet → TV'de denendi; telefonla denenecek; docs/test-sonuclari/2026-12-16-pin-artan-bekleme.md) |
 | 6a | 12+ testçi, Google Grubu veya e-posta listesi; 14 gün kesintisiz | Proje sahibi | Evet | bekliyor |
 | 6d | Testçi notu ve geri bildirim kanalı | Taslak Claude | Evet | taslak |
 | 7 | Dahili test kanalından inen paketle telefon duman testi (gecikme, dinleme, PIN, "Durdur", QR) | Claude + proje sahibi | — | yükleme zamanı |

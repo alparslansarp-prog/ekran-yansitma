@@ -100,12 +100,12 @@ Bir faz kapısı geçilmeden sonraki faza geçme.
    Ertelenen işler: `docs/yapilacaklar.md`.
    FAZ 4 bitince (kapı geçilince) kapalı teste uygun bir release sürümü hazırlanır (proje sahibinin 12 Aralık 2026 talimatı). Yükleme anahtarı ve Play imzası güvenlik kararıdır: o noktada durulup proje sahibine sorulur.
 5. Android TV alıcı — **ŞU AN BURADAYIZ** (16 Aralık 2026). Kapı: D-pad, TV kalite listesi geçti. FAZ 5, Google'ın TV kalite listesinin zorunlu ("TV Ready") maddeleriyle başlar (docs/kapali-test-hazirligi.md, 3h); alıcı, bu maddeler bitmeden Play'in TV kanalına gönderilmez.
-   **Kapalı test hazırlığı (docs/kapali-test-hazirligi.md, proje sahibi 16 Aralık 2026'da onayladı):** iki ayrı uygulama, ücretsiz, Play App Signing; gönderici kapalı testi FAZ 5 ile paralel başlar; PIN'de artan bekleme kapalı testten önce yapılır. **Uygulama kimliği kararı verilene kadar Play'e hiçbir yükleme yapılmaz.** Yükleme anahtarını proje sahibi kendisi oluşturur; anahtar ve şifresi depoya, OneDrive'a ve Claude'a girmez.
+   **Kapalı test hazırlığı (docs/kapali-test-hazirligi.md, proje sahibi 16 Aralık 2026'da onayladı):** iki ayrı uygulama, ücretsiz, Play App Signing; gönderici kapalı testi FAZ 5 ile paralel başlar; PIN'de artan bekleme kapalı testten önce yapılır. **Uygulama kimliği kararı verilene kadar Play'e hiçbir yükleme yapılmaz.** Yükleme anahtarını proje sahibi kendisi oluşturur; anahtar ve şifresi depoya, OneDrive'a ve Claude'a girmez. Release imzası `EKRANYANSITMA_ANAHTAR` / `EKRANYANSITMA_ANAHTAR_SIFRESI` ortam değişkenlerinden okunur; Play paketi `gradlew playBundle` ile üretilir (debug imzalı paketi reddeder). **PIN'de artan bekleme yapıldı (16 Aralık 2026, protokol v1.0.10):** 3 yanlıştan sonra 30 sn / 60 sn / 5 dk PIN kilidi, QR açık kalır; tablet → TV'de denendi, telefonla denenmedi (docs/test-sonuclari/2026-12-16-pin-artan-bekleme.md). Güncel APK'lar: gönderici sha1 `90e7edb0…`, alıcı sha1 `4de7a3fd…`; FAZ 4 kapısından geçen APK'lar bunlarla değişti, yükleme öncesi telefon turu son sürümle yapılır.
 6. iOS/iPadOS — ikinci sürüm.
 7. Windows alıcı — ikinci sürüm. Kapı: Android → Windows senaryosu geçti.
 8. Performans ve güvenlik — Kapı: zayıf Wi-Fi + 2 saatlik yayın testi.
 9. Arayüz (medya aktarımı ikinci sürümde). Kalite/çözünürlük ayarı (kullanıcının çözünürlük, kare hızı, bit hızı seçmesi) bu fazda yapılır (proje sahibinin 9 Aralık 2026 kararı); o zamana kadar gönderici ekran boyutuna göre sabit ayar kullanır (en fazla 1080p, 60 fps, 8 Mbit/sn).
-10. Mağaza ve lansman. Ön şart: PIN denemelerinde artan bekleme süresi (docs/yapilacaklar.md, "lansman öncesi şart").
+10. Mağaza ve lansman. Ön şartlar: docs/yapilacaklar.md, "lansman öncesi şart" maddeleri (https App Link). PIN'de artan bekleme yapıldı (aşağıda).
 
 ## Çalışma kuralları (proje sahibinin talimatları)
 

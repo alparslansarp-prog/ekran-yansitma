@@ -71,19 +71,28 @@ sealed interface ControlMessage {
 
   /**
    * A→G, eslesme denemesinin sonucu; ardindan alici baglantiyi kapatir. [reason] basarisizlikta
-   * `wrong_pin`, `pin_renewed`, `busy`, `invalid` veya `qr_invalid` ([PairReason]); [attemptsLeft] yalnizca `wrong_pin`'de.
+   * `wrong_pin`, `pin_renewed`, `locked`, `busy`, `invalid` veya `qr_invalid` ([PairReason]); [attemptsLeft] yalnizca
+   * `wrong_pin`'de. [retryAfterSec] (v1.0.10) `pin_renewed` ve `locked`'da: PIN yolu bu kadar saniye kilitli.
    */
   @Serializable
   @SerialName("pair_result")
-  data class PairResult(val ok: Boolean, val reason: String? = null, val attemptsLeft: Int? = null) : ControlMessage
+  data class PairResult(
+    val ok: Boolean,
+    val reason: String? = null,
+    val attemptsLeft: Int? = null,
+    val retryAfterSec: Int? = null,
+  ) : ControlMessage
 
   /** [PairResult.reason] degerleri. */
   object PairReason {
     /** PIN yanlis; ayni PIN ile `attemptsLeft` deneme kaldi. */
     const val WRONG_PIN = "wrong_pin"
 
-    /** Deneme hakki bitti; alici yeni PIN gosteriyor. */
+    /** Deneme hakki bitti; alici yeni PIN uretti. v1.0.10'dan beri PIN yolu `retryAfterSec` kadar kilitli. */
     const val PIN_RENEWED = "pin_renewed"
+
+    /** Cok fazla yanlis deneme: PIN yolu `retryAfterSec` saniye daha kilitli; PIN gosterilmez (v1.0.10). */
+    const val LOCKED = "locked"
 
     /** Baska bir cihaz su an eslesiyor. */
     const val BUSY = "busy"

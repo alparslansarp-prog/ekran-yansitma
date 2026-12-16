@@ -66,6 +66,8 @@ class PinExchangeTest {
           val out = BufferedOutputStream(s.outputStream)
           val request = ControlCodec.read(input) as ControlMessage.PairRequest
           check(request.method == ControlMessage.PairMethod.PIN)
+          // Gercek alici gibi: kilitliyse PIN gostermeden reddet (v1.0.10)
+          if (PinExchange.refuseIfLocked(gate, out)) return@use false
           if (!gate.tryAcquire()) {
             ControlCodec.write(ControlMessage.PairResult(false, ControlMessage.PairReason.BUSY), out)
             return@use false
@@ -116,10 +118,15 @@ class PinExchangeTest {
     assertEquals(PinExchange.SenderOutcome.Rejected(ControlMessage.PairReason.WRONG_PIN, 2), attempt(wrong).sender)
     assertEquals(PinExchange.SenderOutcome.Rejected(ControlMessage.PairReason.WRONG_PIN, 1), attempt(wrong).sender)
     assertEquals(first, gate.currentPin())
-    assertEquals(PinExchange.SenderOutcome.Rejected(ControlMessage.PairReason.PIN_RENEWED, null), attempt(wrong).sender)
+    assertEquals(PinExchange.SenderOutcome.Rejected(ControlMessage.PairReason.PIN_RENEWED, null, 30), attempt(wrong).sender)
     assertNull(storedOnTv)
     val renewed = gate.currentPin()
     assertNotEquals(first, renewed)
+    // Bekleme suresince PIN yolu kapali: dogru PIN de denenemez, PIN gosterilmez
+    assertEquals(PinExchange.SenderOutcome.Rejected(ControlMessage.PairReason.LOCKED, null, 30), attempt({ it }).sender)
+    now += 29_000
+    assertEquals(PinExchange.SenderOutcome.Rejected(ControlMessage.PairReason.LOCKED, null, 1), attempt({ it }).sender)
+    now += 1_000
     // Eski PIN artik gecmez, yenisi gecer
     assertEquals(PinExchange.SenderOutcome.Rejected(ControlMessage.PairReason.WRONG_PIN, 2), attempt({ first }).sender)
     assertEquals(PinExchange.SenderOutcome.Paired, attempt({ it }).sender)

@@ -20,6 +20,8 @@
     <string name="receiver_pin_request">%1$s eşleşmek istiyor</string>
     <string name="receiver_pin_instruction">Telefonda bu PIN\'i girin</string>
     <string name="receiver_pin_attempts">Kalan deneme: %1$d</string>
+    <string name="receiver_pin_locked">Çok fazla yanlış PIN denemesi</string>
+    <string name="receiver_pin_locked_detail">PIN ile eşleşme %1$d sn sonra yeniden açılır. QR kod ile hemen eşleşebilirsiniz.</string>
     <string name="receiver_qr_title">Telefonla eşleşin</string>
     <string name="receiver_qr_description">Eşleşme QR kodu</string>
     <string name="receiver_qr_instruction">Telefonun kamerasıyla veya uygulamadaki \"QR tara\" ile okutun</string>

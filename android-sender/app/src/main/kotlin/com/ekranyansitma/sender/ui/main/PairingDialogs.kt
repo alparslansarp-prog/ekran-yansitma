@@ -219,6 +219,8 @@ private fun failureText(state: PinPairingController.State.Failed): String = when
   PinPairingController.Error.NOT_VERIFIED -> stringResource(R.string.pin_error_not_verified)
   PinPairingController.Error.INVALID -> stringResource(R.string.pin_error_invalid, state.detail.orEmpty())
   PinPairingController.Error.STORE -> stringResource(R.string.pin_error_store, state.detail.orEmpty())
+  PinPairingController.Error.LOCKED_AFTER_WRONG -> stringResource(R.string.pin_error_locked_after_wrong, state.retryAfterSec ?: 0)
+  PinPairingController.Error.LOCKED -> stringResource(R.string.pin_error_locked, state.retryAfterSec ?: 0)
 }
 
 private const val PIN_LENGTH = 6

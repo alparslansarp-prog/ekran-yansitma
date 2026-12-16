@@ -64,6 +64,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
   val tdls = remember { TdlsCleaner(context) }
   val wifiLock = remember { WifiLatencyLock(context) }
   val pinPrompt by SecureReceiver.pinPrompt.collectAsStateWithLifecycle()
+  val pinLockedUntil by SecureReceiver.pinLockedUntil.collectAsStateWithLifecycle()
 
   // Sunucu ve yayin on plandayken acik; arka planda 60 sn kalinca kapanir, one donunce yeniden acilir
   val lifecycleOwner = LocalLifecycleOwner.current
@@ -195,6 +196,12 @@ fun MainScreen(modifier: Modifier = Modifier) {
     val qr = qrText
     if (peer == null && qr != null) QrPanel(qr, Modifier.align(Alignment.BottomEnd).safeDrawingPadding().padding(32.dp))
     pinPrompt?.let { PinPanel(it, Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(32.dp)) }
+    if (pinPrompt == null) {
+      // Sol altta ve dar: sag alttaki QR panelinin ustune binmesin (QR yolu kilitliyken de acik)
+      pinLockedUntil?.let {
+        PinLockPanel(it, Modifier.align(Alignment.BottomStart).safeDrawingPadding().padding(32.dp).widthIn(max = 480.dp))
+      }
+    }
     ConnectedNotice(notice, Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(32.dp))
   }
 }
@@ -259,6 +266,38 @@ private fun PinPanel(prompt: SecureReceiver.PinPrompt, modifier: Modifier = Modi
     }
   }
 }
+
+/** Cok fazla yanlis PIN (v1.0.10): PIN yolu kilitliyken geri sayim; sure dolunca kaybolur. QR yolu acik. */
+@Composable
+private fun PinLockPanel(untilMs: Long, modifier: Modifier = Modifier) {
+  var secondsLeft by remember(untilMs) { mutableStateOf(secondsUntil(untilMs)) }
+  LaunchedEffect(untilMs) {
+    while (secondsLeft > 0) {
+      delay(1_000)
+      secondsLeft = secondsUntil(untilMs)
+    }
+  }
+  if (secondsLeft <= 0) return
+  Column(
+    modifier.background(Color(0xE0202020)).padding(horizontal = 48.dp, vertical = 24.dp),
+    horizontalAlignment = Alignment.CenterHorizontally,
+  ) {
+    Text(
+      stringResource(R.string.receiver_pin_locked),
+      color = Color(0xFFFFCC80),
+      style = MaterialTheme.typography.titleLarge,
+      textAlign = TextAlign.Center,
+    )
+    Text(
+      stringResource(R.string.receiver_pin_locked_detail, secondsLeft),
+      color = Color.White,
+      textAlign = TextAlign.Center,
+      modifier = Modifier.padding(top = 8.dp),
+    )
+  }
+}
+
+private fun secondsUntil(untilMs: Long): Int = ((untilMs - System.currentTimeMillis() + 999) / 1000).coerceAtLeast(0).toInt()
 
 @Composable
 private fun discoveryText(state: DiscoveryAdvertiser.State): String? = when (state) {

@@ -8,6 +8,9 @@ import java.security.SecureRandom
  * - PIN ilk istendiginde uretilir ve [lifetimeMs] boyunca gecerlidir; suresi dolunca yenisi uretilir.
  * - Her PIN icin en fazla [maxAttempts] yanlis deneme; sonuncusundan sonra yeni PIN uretilir.
  * - Dogru denemeden sonra PIN silinir: bir sonraki eslesme yeni PIN ile yapilir.
+ * - Artan bekleme (v1.0.10, lansman oncesi sart): deneme hakki her bittiginde PIN yolu [BACKOFF_MS] kadar kilitlenir
+ *   (30 sn, 1 dk, sonra hep 5 dk). Boylece yenilenen PIN'lerle hizli tahmin yapilamaz. Dogru PIN'de veya
+ *   [RESET_AFTER_MS] boyunca yanlis deneme olmazsa sayac sifirlanir. QR yolu bu kilitten etkilenmez.
  *
  * Birden fazla baglanti is parcacigindan cagrilabilir; tum islemler kilitlidir.
  */
@@ -22,14 +25,27 @@ class PinGate(
     /** Ayni PIN ile [attemptsLeft] deneme daha yapilabilir. */
     data class WrongPin(val attemptsLeft: Int) : Failure
 
-    /** Deneme hakki bitti; ekranda artik yeni bir PIN var. */
-    data object Renewed : Failure
+    /** Deneme hakki bitti; yeni PIN uretildi ve PIN yolu [lockMs] boyunca kilitli. */
+    data class Renewed(val lockMs: Long) : Failure
   }
 
   private var pin: String? = null
   private var createdAtMs = 0L
   private var failures = 0
   private var busy = false
+
+  /** Arka arkaya kac kez deneme hakki bitti (bekleme suresini belirler). */
+  private var exhausted = 0
+  private var lastFailureMs = Long.MIN_VALUE
+  private var lockedUntilMs = Long.MIN_VALUE
+
+  /** PIN yolu kilitliyse kilidin bitis ani ([nowMs] saatiyle), degilse `null`. */
+  @Synchronized
+  fun lockedUntilMs(): Long? = lockedUntilMs.takeIf { nowMs() < it }
+
+  /** Kilidin kalan suresi (ms); kilitli degilse 0. */
+  @Synchronized
+  fun lockedForMs(): Long = lockedUntilMs()?.let { it - nowMs() } ?: 0L
 
   /**
    * Ayni anda tek eslesme denemesi: `false` ise baska bir cihaz su an eslesiyor. Basarili cagri
@@ -60,22 +76,30 @@ class PinGate(
   @Synchronized
   fun attemptsLeft(): Int = if (pin != null && nowMs() - createdAtMs < lifetimeMs) maxAttempts - failures else maxAttempts
 
-  /** Yanlis deneme: sayaci artirir; hak bittiyse yeni PIN uretir. */
+  /** Yanlis deneme: sayaci artirir; hak bittiyse yeni PIN uretir ve PIN yolunu kilitler. */
   @Synchronized
   fun onFailure(): Failure {
+    val now = nowMs()
+    if (lastFailureMs == Long.MIN_VALUE || now - lastFailureMs >= RESET_AFTER_MS) exhausted = 0
+    lastFailureMs = now
     failures++
     if (failures >= maxAttempts) {
       renew()
-      return Failure.Renewed
+      val lockMs = BACKOFF_MS[exhausted.coerceAtMost(BACKOFF_MS.lastIndex)]
+      exhausted++
+      lockedUntilMs = now + lockMs
+      return Failure.Renewed(lockMs)
     }
     return Failure.WrongPin(maxAttempts - failures)
   }
 
-  /** Dogru deneme: PIN silinir. */
+  /** Dogru deneme: PIN silinir, bekleme sayaci sifirlanir. */
   @Synchronized
   fun onSuccess() {
     pin = null
     failures = 0
+    exhausted = 0
+    lockedUntilMs = Long.MIN_VALUE
   }
 
   private fun renew(): String {
@@ -89,5 +113,11 @@ class PinGate(
   companion object {
     const val MAX_ATTEMPTS = 3
     const val LIFETIME_MS = 5 * 60 * 1000L
+
+    /** Deneme hakki 1., 2., 3. ve sonraki kez bittiginde PIN yolunun kilitli kalma suresi. */
+    val BACKOFF_MS = longArrayOf(30_000L, 60_000L, 5 * 60_000L)
+
+    /** Bu kadar sure yanlis deneme olmazsa bekleme sayaci sifirlanir. */
+    const val RESET_AFTER_MS = 60 * 60 * 1000L
   }
 }

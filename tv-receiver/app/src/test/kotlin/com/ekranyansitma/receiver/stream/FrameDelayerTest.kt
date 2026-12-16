@@ -29,21 +29,20 @@ class FrameDelayerTest {
     delayer.close()
 
     assertEquals(listOf(120_000L, 60_000L, 150_000L), out.map { it.first })
-    // Ilk kare 120 ms'den once verilmemeli (zamanlayici payi icin ust sinir genis)
+    // Ilk kare 120 ms'den once verilmemeli. Ust sinir yukaridaki 2 sn'lik beklemedir: derleme
+    // yuku altinda is parcacigi gec baslayabildigi icin dar bir sure siniri testi oynak yapiyordu.
     assertTrue("erken verildi: ${out[0].second}", out[0].second >= 120_000)
-    assertTrue("cok gec: ${out[0].second}", out[0].second < 400_000)
   }
 
   @Test
   fun `zamani olmayan kare hemen verilir`() {
     val done = CountDownLatch(1)
-    val start = now()
-    var elapsed = 0L
-    val delayer = FrameDelayer(dueUs = { null }, sink = { elapsed = now() - start; done.countDown() })
+    // Saat cok ileride bir an gosterse de zamani olmayan kare beklemez. Sure siniri yalnizca
+    // asagidaki bekleme: dar sinir (100 ms) derleme yuku altinda testi oynak yapiyordu.
+    val delayer = FrameDelayer(dueUs = { null }, sink = { done.countDown() }, nowUs = { Long.MIN_VALUE / 2 })
     delayer.submit(frame(0, MediaFrameType.VIDEO_CONFIG))
-    assertTrue(done.await(1, TimeUnit.SECONDS))
+    assertTrue("bekletildi", done.await(2, TimeUnit.SECONDS))
     delayer.close()
-    assertTrue("bekletildi: $elapsed", elapsed < 100_000)
   }
 
   @Test

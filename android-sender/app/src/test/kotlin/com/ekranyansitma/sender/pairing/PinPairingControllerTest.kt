@@ -82,6 +82,36 @@ class PinPairingControllerTest {
   }
 
   @Test
+  fun `ucuncu yanlista TV PIN yolunu kilitlerse yeniden baglanmaz, bekleme suresini gosterir`() {
+    val fake = FakeTv(
+      { SenderOutcome.Rejected(PairReason.WRONG_PIN, 2) },
+      { SenderOutcome.Rejected(PairReason.WRONG_PIN, 1) },
+      { SenderOutcome.Rejected(PairReason.PIN_RENEWED, null, retryAfterSec = 30) },
+    )
+    val c = controller(fake)
+    c.start(tv)
+    c.submit(tv, "111111")
+    c.submit(tv, "222222")
+    c.submit(tv, "333333")
+    assertEquals(State.Failed("Salon TV", PinPairingController.Error.LOCKED_AFTER_WRONG, retryAfterSec = 30), c.state.value)
+    // Kilitli TV'ye hemen yeniden baglanilmaz
+    assertEquals(3, fake.opened)
+    assertEquals(3, fake.closed)
+    assertTrue(stored.isEmpty())
+  }
+
+  @Test
+  fun `PIN yolu kilitliyken kalan sure gosterilir ve kayit yok`() {
+    val fake = FakeTv({ SenderOutcome.Rejected(PairReason.LOCKED, null, retryAfterSec = 12) })
+    val c = controller(fake)
+    c.start(tv)
+    c.submit(tv, "123456")
+    assertEquals(State.Failed("Salon TV", PinPairingController.Error.LOCKED, retryAfterSec = 12), c.state.value)
+    assertEquals(1, fake.opened)
+    assertTrue(stored.isEmpty())
+  }
+
+  @Test
   fun `TV mesgulse hata ve kayit yok`() {
     val c = controller(FakeTv({ SenderOutcome.Rejected(PairReason.BUSY, null) }))
     c.start(tv)

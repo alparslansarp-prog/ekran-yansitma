@@ -26,7 +26,7 @@ class PinGateTest {
     assertEquals(pin, gate.currentPin())
     assertEquals(PinGate.Failure.WrongPin(1), gate.onFailure())
     assertEquals(pin, gate.currentPin())
-    assertEquals(PinGate.Failure.Renewed, gate.onFailure())
+    assertEquals(PinGate.Failure.Renewed(30_000L), gate.onFailure())
     // Yeni PIN tam hakla baslar (rastgele ayni gelme olasiligi 1/1.000.000; sabit tohumla test edilmez)
     assertEquals(3, gate.attemptsLeft())
     assertEquals(PinGate.Failure.WrongPin(2), gate.onFailure())
@@ -68,5 +68,49 @@ class PinGateTest {
     assertFalse(gate.tryAcquire())
     gate.release()
     assertTrue(gate.tryAcquire())
+  }
+
+  private fun exhaust(): PinGate.Failure {
+    gate.currentPin()
+    repeat(2) { gate.onFailure() }
+    return gate.onFailure()
+  }
+
+  @Test
+  fun `deneme hakki her bittiginde PIN yolu artan sure kilitlenir`() {
+    assertEquals(0L, gate.lockedForMs())
+    assertEquals(PinGate.Failure.Renewed(30_000L), exhaust())
+    assertEquals(30_000L, gate.lockedForMs())
+    now += 29_999
+    assertEquals(1L, gate.lockedForMs())
+    now += 1
+    assertEquals(0L, gate.lockedForMs())
+    assertEquals(null, gate.lockedUntilMs())
+    assertEquals(PinGate.Failure.Renewed(60_000L), exhaust())
+    now += 60_000
+    assertEquals(PinGate.Failure.Renewed(300_000L), exhaust())
+    now += 300_000
+    // Ust sinir: 5 dk'da kalir
+    assertEquals(PinGate.Failure.Renewed(300_000L), exhaust())
+    assertEquals(now + 300_000L, gate.lockedUntilMs())
+  }
+
+  @Test
+  fun `dogru PIN kilidi ve bekleme sayacini sifirlar`() {
+    exhaust()
+    now += 30_000
+    exhaust()
+    gate.onSuccess()
+    assertEquals(0L, gate.lockedForMs())
+    assertEquals(PinGate.Failure.Renewed(30_000L), exhaust())
+  }
+
+  @Test
+  fun `bir saat yanlis deneme olmazsa bekleme sayaci sifirlanir`() {
+    exhaust()
+    now += 30_000
+    exhaust() // 60 sn
+    now += PinGate.RESET_AFTER_MS
+    assertEquals(PinGate.Failure.Renewed(30_000L), exhaust())
   }
 }

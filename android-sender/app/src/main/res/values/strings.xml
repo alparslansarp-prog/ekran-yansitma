@@ -22,6 +22,8 @@
     <string name="pin_error_not_verified">Güvenlik doğrulaması tutmadı; eşleşme kaydedilmedi. Ağda başka bir cihaz araya girmiş olabilir.</string>
     <string name="pin_error_invalid">Eşleşme tamamlanamadı (%1$s).</string>
     <string name="pin_error_store">Eşleşme kaydedilemedi (%1$s).</string>
+    <string name="pin_error_locked_after_wrong">3 kez yanlış girildi. Güvenlik için %1$d sn bekleyin, sonra yeniden deneyin. TV\'deki QR kodu tarayarak hemen eşleşebilirsiniz.</string>
+    <string name="pin_error_locked">Çok fazla yanlış PIN denemesi. %1$d sn sonra yeniden deneyin. TV\'deki QR kodu tarayarak hemen eşleşebilirsiniz.</string>
     <string name="pin_submit">Eşleş</string>
     <string name="pin_cancel">İptal</string>
     <string name="pin_ok">Tamam</string>

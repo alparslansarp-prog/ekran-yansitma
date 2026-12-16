@@ -63,7 +63,8 @@ class PinPairingController(
 
     data class Paired(val name: String) : State
 
-    data class Failed(val name: String, val error: Error, val detail: String? = null) : State
+    /** [retryAfterSec]: yalniz [Error.LOCKED_AFTER_WRONG] ve [Error.LOCKED]'da, TV'nin PIN yolunu kilitli tuttugu sure. */
+    data class Failed(val name: String, val error: Error, val detail: String? = null, val retryAfterSec: Int? = null) : State
   }
 
   /** PIN penceresinde gosterilen onceki denemenin sonucu. */
@@ -77,7 +78,11 @@ class PinPairingController(
     data object TimedOut : Notice
   }
 
-  enum class Error { NETWORK, BUSY, ALREADY_PAIRED, NOT_VERIFIED, INVALID, STORE }
+  /**
+   * [LOCKED_AFTER_WRONG]: bu denemeyle 3 yanlis oldu, TV PIN yolunu kilitledi (v1.0.10). [LOCKED]: PIN yolu
+   * zaten kilitliydi (once cok fazla yanlis deneme yapilmis).
+   */
+  enum class Error { NETWORK, BUSY, ALREADY_PAIRED, NOT_VERIFIED, INVALID, STORE, LOCKED_AFTER_WRONG, LOCKED }
 
   private val _state = MutableStateFlow<State>(State.Idle)
   val state: StateFlow<State> = _state.asStateFlow()
@@ -164,7 +169,13 @@ class PinPairingController(
       }
       is PinExchange.SenderOutcome.Rejected -> when (outcome.reason) {
         ControlMessage.PairReason.WRONG_PIN -> connect(g, receiver, Notice.WrongPin(outcome.attemptsLeft ?: 0))
-        ControlMessage.PairReason.PIN_RENEWED -> connect(g, receiver, Notice.Renewed)
+        ControlMessage.PairReason.PIN_RENEWED -> {
+          val wait = outcome.retryAfterSec
+          // v1.0.10 TV: PIN yolu kilitli, hemen yeniden baglanmak reddedilir. Eski TV: yeni PIN hemen gosterilir.
+          if (wait != null && wait > 0) fail(g, name, Error.LOCKED_AFTER_WRONG, retryAfterSec = wait)
+          else connect(g, receiver, Notice.Renewed)
+        }
+        ControlMessage.PairReason.LOCKED -> fail(g, name, Error.LOCKED, retryAfterSec = outcome.retryAfterSec)
         ControlMessage.PairReason.BUSY -> fail(g, name, Error.BUSY)
         else -> fail(g, name, Error.INVALID, outcome.reason)
       }
@@ -172,7 +183,7 @@ class PinPairingController(
     }
   }
 
-  private fun fail(g: Int, name: String, error: Error, detail: String? = null) {
-    if (g == generation) _state.value = State.Failed(name, error, detail)
+  private fun fail(g: Int, name: String, error: Error, detail: String? = null, retryAfterSec: Int? = null) {
+    if (g == generation) _state.value = State.Failed(name, error, detail, retryAfterSec)
   }
 }
