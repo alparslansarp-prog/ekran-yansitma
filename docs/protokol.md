@@ -1,4 +1,4 @@
-# Ekran Yansıtma Protokolü — v1.0.8
+# Ekran Yansıtma Protokolü — v1.0.9
 
 Durum: **v1.0 YAYIMLANDI** (9 Aralık 2026, proje sahibinin FAZ 3 kapı onayıyla). Bölüm 8'deki 4 açık
 sorunun hepsi karara bağlandı. Bundan sonraki değişiklikler sürüm notuyla yapılır (bölüm 9).
@@ -65,7 +65,9 @@ ekranyansit://pair?v=1&id=<alıcı-id>&h=<ipv4>&p=<port>&fp=<alıcı-parmak-izi>
   geçersiz kılmaz (256 bit tahminle bulunamaz; eski bir QR'ı okutan biri ekrandaki geçerli QR'ı bozmamalı).
 - Gönderici QR'ı okur, `h:p`'ye bağlanır ve TLS'te **yalnızca** `fp` parmak izli sertifikayı kabul eder
   (sahte alıcıya karşı koruma; `k` yalnızca gerçek alıcıya gider).
-- Akış: `hello`, `hello_ack(paired=false)`, G→A `pair_request(method=qr, proof)`, A→G `pair_result`.
+- Akış: `hello(pairing=true)`, `hello_ack(paired=false)`, G→A `pair_request(method=qr, proof)`, A→G `pair_result`.
+  Gönderici `pairing=true` gönderir (v1.0.9): alıcı bu cihazı zaten tanısa bile oturum açmaz, QR'ı denetler ve
+  tüketir; böylece kullanılmış veya süresi dolmuş QR tanınan cihazda da reddedilir (PIN yoluyla aynı).
   `proof` = HMAC-SHA256(`k`, "EkranYansitma QR eslesme v1|" ‖ gönderici parmak izi ‖ "|" ‖ alıcı parmak izi),
   base64. Parmak izleri her tarafın TLS'te gördüğü değerlerdir. Kanıt tutmazsa (süresi dolmuş, kullanılmış
   veya başka QR) `pair_result(ok=false, reason=qr_invalid)`; `proof` eksik/bozuksa `reason=invalid`.
@@ -342,6 +344,11 @@ kamera ile "ekrandan ekrana" ölçümle doğrulanır.
    eklenir (docs/yapilacaklar.md).
 
 ## 9. Sürüm notları
+
+- **v1.0.9 (16 Aralık 2026):** QR eşleşmesi de `hello(pairing=true)` gönderir (bölüm 3.2). Önceden TV'nin zaten tanıdığı
+  cihaz QR yolunda doğrudan kabul ediliyordu: QR denetlenmiyor ve tüketilmiyor, kullanılmış QR'da bile "Eşleşti"
+  görünüyordu (yetki açığı değildi; 15 Aralık ofis testi). Mesaj biçimi değişmedi; alıcıda değişiklik yok (v1.0.8 alıcısı
+  zaten doğru işliyor). Gönderici, eşleşme bağlantısında `hello_ack(paired=true)` gelirse bunu protokol hatası sayar.
 
 - **v1.0.8 (12 Aralık 2026):** `hello.pairing` alanı (bölüm 3.3). Telefonda TV unutulmuş ama TV'de kayıt
   duruyorsa yeniden PIN eşleşmesi yapılabilir. Böyle gelen bağlantı oturum açamaz; güvenlik değişmez, PIN yine

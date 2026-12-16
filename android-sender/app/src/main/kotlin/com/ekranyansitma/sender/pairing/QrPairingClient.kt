@@ -49,12 +49,13 @@ class QrPairingClient(
     socket.use {
       val input = BufferedInputStream(it.getInputStream())
       val out = BufferedOutputStream(it.getOutputStream())
-      ControlCodec.write(ControlMessage.Hello(Protocol.VERSION, ControlMessage.Role.CONTROL, deviceName), out)
+      // Eslesmek icin geldigimizi soyleriz (v1.0.9): TV bu telefonu taniyor olsa bile QR'i denetler ve tuketir
+      ControlCodec.write(ControlMessage.Hello(Protocol.VERSION, ControlMessage.Role.CONTROL, deviceName, pairing = true), out)
       when (val reply = ControlCodec.read(input)) {
         is ControlMessage.HelloAck -> {
           if (reply.v != Protocol.VERSION) throw ProtocolException("Alıcı farklı bir protokol sürümü kullanıyor (${reply.v})")
-          // TV bu telefonu zaten taniyor; TV'nin kimligi QR ile dogrulandi, kaydetmek guvenli
-          if (reply.paired) return QrPairingController.Result.Paired
+          // Eslesme baglantisinda TV oturum acmaz (v1.0.8); acarsa QR denetlenmeden "eslesti" denmez
+          if (reply.paired) throw ProtocolException("Alıcı eşleşme bağlantısında oturum açtı")
         }
         is ControlMessage.Error -> throw ProtocolException("Alıcı hatası: ${reply.message}")
         null -> throw IOException("Alıcı bağlantıyı kapattı")

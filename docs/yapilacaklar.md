@@ -33,6 +33,14 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
 - [ ] **Test senaryosu betiği:** 4 koşul (2,4 GHz; −75…−80 dBm; ağda yük; 10 sn kopma), her biri
   10 dk, Oyun / sunum modunda; sonuç tablosu ölçütlerle karşılaştırmalı.
 
+## FAZ 8: Film modunda ağ takılmasıyla gelen ses kesintileri
+- [ ] **Film modunda ağ takılmaları ses kesintisine ve geçici gecikme artışına yol açıyor** (15 Aralık 2026, ofis, A37 → Grundig
+  TV, düzeltmeli alıcı; docs/test-sonuclari/2026-12-15-faz4-ofis-tv-testleri.md). 10 dk'da iki takılma: görüntü gecikmesi
+  ~210 ms'den 452 ve 338 ms'ye çıktı, ~1 dk'da geri indi; toplam 5 ses kesintisi, hepsi takılma anlarında. Uyarlanır tampon
+  hedefi takılmada 450 ms'ye büyüyor ve yavaş küçülüyor. Proje sahibinin dinlemesinde rahatsız edici bulunmadı. FAZ 8'deki
+  zayıf Wi-Fi testlerinde ölçülecek: kesinti/dk, toparlanma süresi, tamponun daha hızlı küçülmesi ve UDP'nin etkisi
+  (yukarıdaki "takılmaların çoğu 200–230 ms" ipucuyla birlikte).
+
 ## FAZ 8: uyumluluk testi cihazları
 - [ ] **Eski Android TV (proje sahibinin evinde; 12 Aralık 2026'da bildirildi).** Model ve Android sürümü
   **bekleniyor** (proje sahibi bildirecek). Bilgi gelince ilk bakılacaklar:
@@ -41,10 +49,6 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
   - Donanım H.264 kod çözücüsü, düşük gecikme modu (`KEY_LOW_LATENCY`) desteği ve Wi-Fi bandı (yalnız 2,4 GHz olabilir).
 
 ## Proje sahibinin kararını bekleyen
-- [ ] **TV'nin tanıdığı cihaz QR yolunda QR denetimine girmiyor (15 Aralık 2026).** Zaten eşleşmiş cihaz kullanılmış bir QR
-  bağlantısını açınca "Eşleşti" görüyor; TV QR'ı denetlemiyor ve tüketmiyor (QR yolu `hello.pairing` göndermiyor, PIN yolu
-  gönderiyor). Yetki açığı değil; tanınmayan cihaz reddediliyor. Seçenekler: (a) böyle kalsın, (b) QR yolu da `hello.pairing`
-  göndersin ve TV her QR'ı denetleyip tüketsin (protokol değişikliği, küçük). Öneri: (b), FAZ 5'te TV işleriyle birlikte.
 - [ ] **Evde tablet alıcıyla yeniden eşleşme gerekir:** 15 Aralık testlerinde telefon ve tablet göndericinin uygulama verisi
   silindi (eski eşleşmeler ve cihaz adı ayarı gitti).
 - [ ] **TV'ye uzun süre ulaşılamazsa yansıtma kendiliğinden dursun mu?** Şu an kullanıcı durdurana dek yakalama sürüyor (adım 9 raporu).

@@ -105,6 +105,16 @@ Proje sahibinin talimatı: kapı yayınlanacak sürümle geçilmeli. Bu turdaki 
 
 Hiçbir cihazda çökme kaydı yok.
 
+### Güvenlik: release kontrolü düzeltmeli derlemeyle (16 Aralık 2026)
+
+| Deneme | Sonuç |
+|---|---|
+| Alıcının release kaynağına (`src/release`) bilerek şifresiz debug sınıfı `DebugTcpServerSockets` kopyalandı ve release `Transport`'tan çağrıldı (R8 silmesin diye) | **derleme reddedildi**: `checkReleaseApk FAILED`, "mapping.txt: com.ekranyansitma.receiver.stream.DebugTcpServerSockets" |
+| Deneme geri alındı (`git status` temiz), `assembleRelease check` | **geçti**; yeni APK'nın sha1'i TV'de test edilen APK ile aynı (`c3968ca2…`): kapı testleri bayt bayt bu dosyayla yapıldı |
+
+Sınıf debug klasörü dışına taşındığında da ad parçası kuralı (`DebugTcp`) yakaladı. Göndericide aynı deneme adım 10'da yapıldı
+(gönderici kodu o günden beri değişmedi).
+
 ### "Durdur": üç durum ayrı ayrı (A37 → TV, düzeltmeli alıcı)
 
 Her koşuda bakılanlar: yakalama servisi kaydı, sistemin ekran yakalama kaydı, TV logu, sonraki 15 sn'de TV'ye yeni bağlantı,
@@ -138,12 +148,12 @@ işaretleri (`PRIVATE`, `BEGIN`, `privateKey`, `secret`, `"pin"`, `"key"`, `"k"`
 izleri dışında 6 haneli sayı yok. (Telefonun derleme önbelleğinde — `base.art`, uygulama kodunun derlenmiş görüntüsü — `"k"`
 metni geçiyor: QR alan adı, anahtar değeri değil.) Parmak izi gizli değildir (sertifikanın özeti).
 
-### Bu turda bulunan: TV'nin tanıdığı cihaz QR yolunda QR denetimine girmiyor (karar bekliyor)
+### Bu turda bulunan: TV'nin tanıdığı cihaz QR yolunda QR denetimine girmiyordu — 16 Aralık'ta GİDERİLDİ
 
 TV'nin zaten eşleşmiş olduğu bir cihaz herhangi bir QR bağlantısını (kullanılmış olsa bile) açınca telefonda "Eşleşti"
 görünüyor; TV QR'ı ne denetliyor ne de tüketiyor. Neden: QR yolu `hello.pairing` göndermiyor (PIN yolu gönderiyor), TV cihazı
 tanıdığı için doğrudan kabul ediyor. **Yetki açığı değil** (cihaz zaten eşleşmiş; tanınmayan cihaz kullanılmış ve süresi dolmuş
-QR ile reddedildi), ama PIN yoluyla tutarsız. Değiştirilmedi; `docs/yapilacaklar.md`, "Proje sahibinin kararını bekleyen".
+QR ile reddedildi), ama PIN yoluyla tutarsız. Protokol v1.0.9 ile giderildi: docs/test-sonuclari/2026-12-16-faz4-qr-tanidik-cihaz.md (kapı tablosu da orada).
 
 ### Yöntem notları
 - "TV'de eşleşme silindi" testi: TV'de silme arayüzü yok (FAZ 5). Kayıt, yukarıdaki araç derlemesiyle TV'deki dosyadan
@@ -155,8 +165,6 @@ QR ile reddedildi), ama PIN yoluyla tutarsız. Değiştirilmedi; `docs/yapilacak
   ayarı gitti; ikisi de TV ile yeniden eşleşti. Evde tablet alıcıyla yeniden eşleşmek gerekir.
 
 ## Yapılmayanlar
-- **Release kontrolünün bilerek eklenen debug sınıfını yakalaması** bugün yinelenmedi (adım 10'da R8'li derlemeyle geçti;
-  bugün `assembleRelease` içindeki kontrol düzeltmeli alıcıda normal biçimde geçti).
 - "Durdur" ve ekran kilidi tablet göndericiyle TV'de denenmedi (telefonla denendi).
 - 3 yanlış PIN, kamera izni reddi, kullanılmış/süresi dolmuş QR tablet göndericiyle yinelenmedi (telefonla yapıldı).
 - TV'deki "[ad] bağlandı" yazısı bu turda ekrandan okunmadı (logdan doğrulandı; düzeltmeden hemen sonra ekrandan görülmüştü).
