@@ -6,12 +6,9 @@ ilgili test sonucu belgesine bağlantı verilir.
 ## Ofiste Grundig TV ile
 Proje sahibinin 12 Aralık 2026 listesi. TV'ye erişim olunca yapılacak; FAZ 4 kapısının TV gerektiren maddeleri buradadır.
 
-Otomatik testler 15 Aralık 2026'da yapıldı ve geçti: docs/test-sonuclari/2026-12-15-faz4-ofis-tv-testleri.md
-(R8'li alıcı + yeniden eşleşme, Wi-Fi kapı testi ofis modeminde, TDLS, ekran döndürme telefon ve tabletle, tablet → TV,
-10 dk Film, gecikme kapısı, "Durdur", devralma). Kalanlar:
-
-- [ ] **QR'ı kamerayla okuma, R8'li sürümde** (proje sahibi elle tarar; evde tabletle de yapılabilir).
-- [ ] **Hareketli içerikle iki modda dinleme testi** (proje sahibi yapacak).
+Liste 15 Aralık 2026'da bitti: docs/test-sonuclari/2026-12-15-faz4-ofis-tv-testleri.md. Bütün kapı testleri düzeltmeli
+(yayınlanacak) R8'li alıcıyla TV'de yinelendi ve geçti; proje sahibi QR'ı kamerayla okudu ve iki modda dinledi
+("tatmin edici"). **FAZ 4 kapısının kapanması proje sahibinin kararını bekliyor.**
 
 ## FAZ 10: mağaza ve lansman
 - [ ] **Mağaza açıklaması:** "Android TV / Google TV gerektirir" açıkça yazılsın; Samsung Tizen ve LG webOS gibi
@@ -44,6 +41,12 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
   - Donanım H.264 kod çözücüsü, düşük gecikme modu (`KEY_LOW_LATENCY`) desteği ve Wi-Fi bandı (yalnız 2,4 GHz olabilir).
 
 ## Proje sahibinin kararını bekleyen
+- [ ] **TV'nin tanıdığı cihaz QR yolunda QR denetimine girmiyor (15 Aralık 2026).** Zaten eşleşmiş cihaz kullanılmış bir QR
+  bağlantısını açınca "Eşleşti" görüyor; TV QR'ı denetlemiyor ve tüketmiyor (QR yolu `hello.pairing` göndermiyor, PIN yolu
+  gönderiyor). Yetki açığı değil; tanınmayan cihaz reddediliyor. Seçenekler: (a) böyle kalsın, (b) QR yolu da `hello.pairing`
+  göndersin ve TV her QR'ı denetleyip tüketsin (protokol değişikliği, küçük). Öneri: (b), FAZ 5'te TV işleriyle birlikte.
+- [ ] **Evde tablet alıcıyla yeniden eşleşme gerekir:** 15 Aralık testlerinde telefon ve tablet göndericinin uygulama verisi
+  silindi (eski eşleşmeler ve cihaz adı ayarı gitti).
 - [ ] **TV'ye uzun süre ulaşılamazsa yansıtma kendiliğinden dursun mu?** Şu an kullanıcı durdurana dek yakalama sürüyor (adım 9 raporu).
 - [ ] **Paylaşım penceresi doğrudan tüm ekranı sorsun mu?** Şu an Android'in varsayılanı "Tek bir uygulamayı paylaş" (adım 9 raporu).
 
