@@ -1,0 +1,98 @@
+# Kapalı test hazırlığı
+
+Proje sahibinin 16 Aralık 2026'da onayladığı kontrol listesi ve kararlar. Bir madde bitince durumu ve test belgesi yazılır.
+
+**Kural:** uygulama kimliği kararı verilene kadar Play'e hiçbir yükleme yapılmaz.
+
+**Kural:** kapalı test paketi, telefonla gecikme, kulakla dinleme, PIN ve "Durdur" turundan geçmeden yüklenmez
+(FAZ 4 kapanış şartı).
+
+## Verilen kararlar (16 Aralık 2026)
+
+| # | Karar |
+|---|---|
+| 2a | Play App Signing: **evet**. |
+| 3b | Uygulamalar **ücretsiz** (premium ileride uygulama içi satın almayla). |
+| 3c | **İki ayrı uygulama**: gönderici ve alıcı ayrı kimlik, ayrı mağaza sayfası. |
+| 3d | 12 testçi / 14 gün şartı **uygulama başına** (proje sahibi doğruladı). |
+| 4c | Ön plan servisi (mediaProjection) beyanında **video zorunlu**, uygulama içindeki adımları göstermeli (proje sahibi doğruladı). |
+| 5b | PIN'de artan bekleme **kapalı testten önce** yapılır. |
+| 6c | Gönderici kapalı testi FAZ 5 ile **paralel** başlar. Alıcı, FAZ 5'teki TV kalite listesinin zorunlu maddeleri bitince TV kanalına gönderilir. |
+
+Bekleyenler:
+- **1a/1b:** uygulama kimliği ve marka adı (proje sahibi bu hafta).
+- **3a:** Play geliştirici hesabı (16 Aralık'ta açılıyor).
+- **2c:** anahtar yedeğinin yeri.
+- **4a:** alan adı (gizlilik politikası ve ileride App Link).
+
+## Liste
+
+| # | Madde | Karar veren | Geri dönülebilir mi | Durum |
+|---|---|---|---|---|
+| 1a | Uygulama kimliği (`com.ekranyansitma.sender` / `.receiver`) | Proje sahibi | **Hayır**, ilk yüklemeden sonra | bekliyor |
+| 1b | Mağaza adı, cihazda görünen ad, simge | Proje sahibi | Evet | bekliyor |
+| 1c | Sürüm numaraları | Claude | Evet | yapılıyor |
+| 2a | Play App Signing | Proje sahibi | Açılınca kapatılamaz | **evet** |
+| 2b | Yükleme anahtarı: proje sahibi `keytool` ile kendisi oluşturur | Proje sahibi | Evet | komut verilecek |
+| 2c | Anahtarın yeri: depo ve OneDrive dışında; şifre parola yöneticisinde; yedek | Proje sahibi | Evet | bekliyor |
+| 2d | Yükleme anahtarı kaybolursa Play destekten sıfırlama | bilgi | — | — |
+| 2e | Release imzası depo dışındaki ayardan; debug anahtarıyla Play paketi üretilemez | Claude | Evet | yapılıyor |
+| 2f | Release kontrolü .aab'yi de tarar | Claude | Evet | yapılıyor |
+| 2g | `mapping.txt` her yüklemede saklanır | Claude | Evet | yükleme zamanı |
+| 3a | Bireysel Play geliştirici hesabı | Proje sahibi | Hesap türü değişmez | açılıyor |
+| 3b | Ücretsiz uygulama kaydı | Proje sahibi | Ücretsiz → ücretli: **hayır** | **ücretsiz** |
+| 3c | İki ayrı uygulama | Proje sahibi | Kayıttan sonra zor | **ayrı** |
+| 3e | Mağaza sayfası (taslak `docs/play/`) | Taslak Claude, onay proje sahibi | Evet | taslak |
+| 3f | İçerik derecelendirme, hedef kitle, reklam beyanı | Taslak Claude | Evet | taslak |
+| 3g | İncelemeci erişimi (TV gerektiği açıklaması + video) | Taslak Claude, video proje sahibi | Evet | taslak (4c ile) |
+| 3h | **Android TV kalite incelemesi** (aşağıda) | — | Evet (düzeltip yeniden gönderilir) | FAZ 5 |
+| 4a | Gizlilik politikası URL'si | Proje sahibi (alan adı), taslak Claude | Evet | bekliyor |
+| 4b | Veri güvenliği formu | Taslak Claude | Evet | taslak |
+| 4c | Ön plan servisi beyanı + video | Taslak Claude, kayıt proje sahibi | Evet | taslak |
+| 4d | Ses kaydı ve kamera izni gerekçeleri | Claude | Evet | taslak |
+| 5a | QR için https App Link | Proje sahibi (alan adı) | — | kapalı testten sonra, üretimden önce |
+| 5b | PIN'de artan bekleme | — | — | **kapalı testten önce**, yapılıyor |
+| 6a | 12+ testçi, Google Grubu veya e-posta listesi; 14 gün kesintisiz | Proje sahibi | Evet | bekliyor |
+| 6d | Testçi notu ve geri bildirim kanalı | Taslak Claude | Evet | taslak |
+| 7 | Dahili test kanalından inen paketle telefon duman testi (gecikme, dinleme, PIN, "Durdur", QR) | Claude + proje sahibi | — | yükleme zamanı |
+
+## 3h. Android TV kalite incelemesi
+
+Kaynak: developer.android.com/docs/quality-guidelines/tv-app-quality (16 Aralık 2026'da okundu; sayfanın son değişiklik
+notu Mayıs 2026) ve developer.android.com/training/tv/publishing/distribute.
+
+**Nasıl işliyor:** uygulama Android TV desteğiyle yüklenir. TV mağaza görselleri eklenir: en az bir TV ekran görüntüsü,
+1280×720 TV banner'ı ve açıklamada "Android TV". Sonra Play Console → Kurulum → Gelişmiş ayarlar → Form faktörleri →
+Android TV eklenir ve inceleme koşulları kabul edilir. Play, uygulamayı yayınlanınca TV kalite ölçütlerine göre inceler;
+sonuç "Beklemede / Onaylandı / Onaylanmadı" olur. Onaylanmazsa e-posta gelir, düzeltilip yeniden gönderilir.
+
+**Doğrulanacak (Play Console'da):** incelemenin kapalı test kanalında da uygulanıp uygulanmadığı. Okunan sayfalar
+"opt-in yapıp yayınlayınca" diyor, kanal ayrımını yazmıyor. Ayrı bir "TV kanalı" (dedicated TV track) var.
+
+**Tutarsızlık (bilgi):** Google, telefon ve TV uygulaması için **aynı paket adını "kesinlikle" öneriyor.** Bu öneri, aynı
+uygulamanın telefon ve TV sürümleri için. Bizim iki uygulamamızın işi farklı (gönderici / alıcı); 3c kararı bununla
+çelişmiyor, yalnız alıcının mağaza sayfası ayrı olur.
+
+### Zorunlu taban ("TV Ready", 3. kademe) ve alıcının bugünkü durumu (koda göre, cihazda TV incelemesi yapılmadı)
+
+| Madde | Şart | Bugün | FAZ 5 işi |
+|---|---|---|---|
+| TV-LM, TV-ML | LEANBACK_LAUNCHER etkinliği, TV ana ekranında simge | var | doğrula |
+| TV-LB, TV-BN | 320×180 banner (xhdpi) **uygulama adıyla**, ≥160×160 simge | var | ad kararı sonrası banner güncellenir |
+| TV-LS | Kurulum, açılış ve testte hata yok | — | TV'de dene |
+| TV-LO, TV-OV, TV-TR | Yatay, kenar taşması yok, tam ekran opak | bilinmiyor | TV'de dene (bekleme ekranı, PIN, QR) |
+| TV-DP | Bütün işlevler D-pad'le | kısmen (TV'de dokunma yok; arayüz az) | **evet** |
+| TV-DM | Menü tuşuna bağımlı değil | bilinmiyor | doğrula |
+| TV-DB | Geri tuşu TV ana ekranına götürür | bilinmiyor | **evet** |
+| TV-PS | minSdk ≤ 31 | 30 | — |
+| TV-MT | Dokunmatik ekran ve benzeri donanım "gerekli değil" | var | doğrula |
+| TV-NP | Uygulamadan çıkınca ses sürüyorsa medya kartı; **video uygulamasında video ve ses duraklamalı** | **ihlal:** arka planda ses 60 sn sürüyor (yapilacaklar.md) | **evet**: arka plana geçince ses kısılır/durur |
+| TV-BU, TV-BY | Etkin yansıtmada ekran koruyucuyu engelle, boştayken engelleme | bilinmiyor | doğrula |
+| TV-WB, reklam, oyun, PiP maddeleri | Uygulamada yok | uygulanmaz | — |
+| TV-ME | Düşük RAM'li cihazda bellek sınırları | bilinmiyor | FAZ 8 uyumluluk testi |
+| TV-G1 | Play'e **.aab** | yalnız APK | 2f ile |
+| TV-G6 | 64-bit ve 16 KB sayfa boyutu (1 Ağustos 2026'dan beri) | doğrulanacak (yerel kütüphane yoksa sorun yok) | **evet** |
+| TV-G3, TV-G4 | Mağazada anlatıldığı gibi çalışır; en az bir gerçek TV ekran görüntüsü | — | mağaza taslağı |
+| TV-G5 | Giriş gerekiyorsa incelemeci bilgisi | giriş yok, ama **gönderici gerekir** | incelemeci notu + video (3g) |
+
+2. ve 1. kademeler (Baseline Profile, 4K görseller, sesli arama, Cast vb.) isteğe bağlı, kapsam dışı.

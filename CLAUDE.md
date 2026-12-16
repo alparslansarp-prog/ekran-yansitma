@@ -99,7 +99,8 @@ Bir faz kapısı geçilmeden sonraki faza geçme.
    - Gecikme: Oyun / sunum modunda TV medyanı FAZ 3'e göre en fazla +10 ms (≤ ~72 ms), p95 ≤ 100 ms.
    Ertelenen işler: `docs/yapilacaklar.md`.
    FAZ 4 bitince (kapı geçilince) kapalı teste uygun bir release sürümü hazırlanır (proje sahibinin 12 Aralık 2026 talimatı). Yükleme anahtarı ve Play imzası güvenlik kararıdır: o noktada durulup proje sahibine sorulur.
-5. Android TV alıcı — **SIRADAKİ FAZ.** Önce kapalı test hazırlığı (kontrol listesi proje sahibinin onayında). Kapı: D-pad, TV kalite listesi geçti.
+5. Android TV alıcı — **ŞU AN BURADAYIZ** (16 Aralık 2026). Kapı: D-pad, TV kalite listesi geçti. FAZ 5, Google'ın TV kalite listesinin zorunlu ("TV Ready") maddeleriyle başlar (docs/kapali-test-hazirligi.md, 3h); alıcı, bu maddeler bitmeden Play'in TV kanalına gönderilmez.
+   **Kapalı test hazırlığı (docs/kapali-test-hazirligi.md, proje sahibi 16 Aralık 2026'da onayladı):** iki ayrı uygulama, ücretsiz, Play App Signing; gönderici kapalı testi FAZ 5 ile paralel başlar; PIN'de artan bekleme kapalı testten önce yapılır. **Uygulama kimliği kararı verilene kadar Play'e hiçbir yükleme yapılmaz.** Yükleme anahtarını proje sahibi kendisi oluşturur; anahtar ve şifresi depoya, OneDrive'a ve Claude'a girmez.
 6. iOS/iPadOS — ikinci sürüm.
 7. Windows alıcı — ikinci sürüm. Kapı: Android → Windows senaryosu geçti.
 8. Performans ve güvenlik — Kapı: zayıf Wi-Fi + 2 saatlik yayın testi.
