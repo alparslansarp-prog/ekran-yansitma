@@ -82,7 +82,7 @@ public class ForbiddenClassesTest {
         DexTypesTest.dex("Lcom/x/MainActivity;", "Lcom/x/stream/Transport;"),
         DexTypesTest.dex("Lcom/x/stream/Gonderici;"));
     ForbiddenClasses f = sample();
-    List<String> found = DexTypes.inApk(apk).stream()
+    List<String> found = DexTypes.inPackage(apk).stream()
         .map(DexTypes::className).filter(n -> n != null && f.isForbidden(n)).toList();
     assertEquals(List.of("com.x.stream.Gonderici"), found);
   }

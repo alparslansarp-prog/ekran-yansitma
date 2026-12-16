@@ -15,12 +15,13 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
- * APK icindeki dex dosyalarinin tip tablosunu okur (Android dex bicimi, "type_ids").
+ * APK veya uygulama paketi (.aab) icindeki dex dosyalarinin tip tablosunu okur (Android dex bicimi, "type_ids").
  * Tablo, uygulamanin tanimladigi ve kullandigi tum siniflari icerir; tanimlayici bicimi
  * {@code Lcom/ornek/Sinif;}.
  */
 public final class DexTypes {
-  private static final Pattern DEX_ENTRY = Pattern.compile("classes\\d*\\.dex");
+  /** APK: {@code classes*.dex} kokte. AAB: her modulun altinda {@code <modul>/dex/classes*.dex} (orn. {@code base/dex/}). */
+  private static final Pattern DEX_ENTRY = Pattern.compile("(?:[^/]+/dex/)?classes\\d*\\.dex");
   private static final int HEADER_SIZE = 0x70;
   private static final int STRING_IDS_OFF = 0x3C;
   private static final int TYPE_IDS_SIZE = 0x40;
@@ -28,10 +29,10 @@ public final class DexTypes {
 
   private DexTypes() {}
 
-  /** APK'daki tum classes*.dex dosyalarinin tip tanimlayicilari. */
-  public static List<String> inApk(File apk) throws IOException {
+  /** APK'daki veya AAB'deki tum classes*.dex dosyalarinin tip tanimlayicilari. */
+  public static List<String> inPackage(File pkg) throws IOException {
     List<String> types = new ArrayList<>();
-    try (ZipFile zip = new ZipFile(apk)) {
+    try (ZipFile zip = new ZipFile(pkg)) {
       Enumeration<? extends ZipEntry> entries = zip.entries();
       for (ZipEntry entry : Collections.list(entries)) {
         if (!DEX_ENTRY.matcher(entry.getName()).matches()) continue;

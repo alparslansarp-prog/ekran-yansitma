@@ -20,7 +20,8 @@ import org.gradle.api.tasks.PathSensitivity;
 import org.gradle.api.tasks.TaskAction;
 
 /**
- * APK'da yalnizca-debug sinif olup olmadigini denetler (bkz. {@link ForbiddenClasses}).
+ * APK'da veya uygulama paketinde (.aab, Play'e yuklenen) yalnizca-debug sinif olup olmadigini denetler
+ * (bkz. {@link ForbiddenClasses}).
  *
  * <p>{@code expectViolations=false}: gercek kontrol, yasak sinif bulunursa derleme basarisiz olur.
  * {@code expectViolations=true}: oz-sinama, debug APK'da yasak siniflarin BULUNMASI gerekir; bulunamazsa
@@ -54,16 +55,16 @@ public abstract class ReleaseApkCheckTask extends DefaultTask {
   @TaskAction
   public void check() throws IOException {
     List<File> apks = getApks().getFiles().stream()
-        .filter(f -> f.isFile() && f.getName().endsWith(".apk"))
+        .filter(f -> f.isFile() && (f.getName().endsWith(".apk") || f.getName().endsWith(".aab")))
         .sorted()
         .collect(Collectors.toList());
-    if (apks.isEmpty()) throw new GradleException("Denetlenecek APK bulunamadi: " + getApks().getFiles());
+    if (apks.isEmpty()) throw new GradleException("Denetlenecek APK/AAB bulunamadi: " + getApks().getFiles());
 
     ForbiddenClasses forbidden = ForbiddenClasses.from(
         getDebugSources().getAsFileTree().getFiles(), getReleaseSources().getAsFileTree().getFiles());
     List<String> found = new ArrayList<>();
     for (File apk : apks) {
-      for (String descriptor : DexTypes.inApk(apk)) {
+      for (String descriptor : DexTypes.inPackage(apk)) {
         String name = DexTypes.className(descriptor);
         if (name != null && forbidden.isForbidden(name)) found.add(apk.getName() + ": " + name);
       }

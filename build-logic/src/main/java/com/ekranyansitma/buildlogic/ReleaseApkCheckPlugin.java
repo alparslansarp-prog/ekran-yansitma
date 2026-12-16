@@ -12,6 +12,8 @@ import org.gradle.api.tasks.TaskProvider;
  * <ul>
  *   <li>{@code checkReleaseApk}: {@code assembleRelease}'ten sonra kendiliginden calisir; yasak sinif
  *       varsa derleme basarisiz olur. {@code check}'e de baglidir.
+ *   <li>{@code checkReleaseBundle}: ayni kontrol Play'e yuklenen uygulama paketine (.aab); {@code bundleRelease}'ten
+ *       sonra kendiliginden calisir, {@code check}'e baglidir (kapali test hazirligi 2f, 16 Aralik 2026).
  *   <li>{@code checkReleaseApkSelfTest}: ayni kontrolu debug APK'ya uygular ve debug siniflarini
  *       BULMASINI bekler (kontrolun gercekten calistiginin kaniti). {@code check}'e baglidir.
  * </ul>
@@ -31,6 +33,19 @@ public class ReleaseApkCheckPlugin implements Plugin<Project> {
       t.getReport().set(project.getLayout().getBuildDirectory().file("reports/release-apk-check/release.txt"));
     });
 
+    // Play'e yuklenen paket (.aab) ayni kurallarla; R8 eslemesi APK ile ortak
+    TaskProvider<ReleaseApkCheckTask> bundle = project.getTasks().register("checkReleaseBundle", ReleaseApkCheckTask.class, t -> {
+      t.setGroup("verification");
+      t.setDescription("Release uygulama paketinde (.aab) yalnizca-debug sinif olmadigini dogrular.");
+      t.dependsOn("bundleRelease");
+      t.getApks().from(project.getLayout().getBuildDirectory().dir("outputs/bundle/release").map(d -> d.getAsFileTree().matching(p -> p.include("*.aab"))));
+      t.getDebugSources().from(project.file("src/debug/kotlin"));
+      t.getReleaseSources().from(project.file("src/release/kotlin"));
+      t.getMappingFiles().from(project.getLayout().getBuildDirectory().file("outputs/mapping/release/mapping.txt"));
+      t.getExpectViolations().set(false);
+      t.getReport().set(project.getLayout().getBuildDirectory().file("reports/release-apk-check/bundle.txt"));
+    });
+
     TaskProvider<ReleaseApkCheckTask> selfTest = project.getTasks().register("checkReleaseApkSelfTest", ReleaseApkCheckTask.class, t -> {
       t.setGroup("verification");
       t.setDescription("Kontrolun kendisini sinar: debug APK'da debug siniflarini bulmasi gerekir.");
@@ -44,6 +59,7 @@ public class ReleaseApkCheckPlugin implements Plugin<Project> {
 
     // Release her derlendiginde kontrol kendiliginden calisir; basarisizsa derleme basarisiz olur
     project.getTasks().matching(t -> t.getName().equals("assembleRelease")).configureEach(t -> t.finalizedBy(release));
-    project.getTasks().matching(t -> t.getName().equals("check")).configureEach(t -> t.dependsOn(release, selfTest));
+    project.getTasks().matching(t -> t.getName().equals("bundleRelease")).configureEach(t -> t.finalizedBy(bundle));
+    project.getTasks().matching(t -> t.getName().equals("check")).configureEach(t -> t.dependsOn(release, bundle, selfTest));
   }
 }

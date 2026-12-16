@@ -81,7 +81,27 @@ public class DexTypesTest {
   @Test
   public void apkdakiTumDexDosyalariOkunur() throws Exception {
     File apk = apk(tmp.getRoot(), "a.apk", dex("Lcom/a/A;"), dex("Lcom/a/B;"));
-    assertEquals(List.of("Lcom/a/A;", "Lcom/a/B;"), DexTypes.inApk(apk));
+    assertEquals(List.of("Lcom/a/A;", "Lcom/a/B;"), DexTypes.inPackage(apk));
+  }
+
+  @Test
+  public void aabdekiModullerinDexDosyalariOkunur() throws Exception {
+    // Uygulama paketi (.aab): dex dosyalari kokte degil, <modul>/dex/ altinda
+    File aab = new File(tmp.getRoot(), "app-release.aab");
+    try (ZipOutputStream zip = new ZipOutputStream(new FileOutputStream(aab))) {
+      zip.putNextEntry(new ZipEntry("base/manifest/AndroidManifest.xml"));
+      zip.write(new byte[] {1, 2, 3});
+      zip.putNextEntry(new ZipEntry("base/dex/classes.dex"));
+      zip.write(dex("Lcom/a/A;"));
+      zip.putNextEntry(new ZipEntry("base/dex/classes2.dex"));
+      zip.write(dex("Lcom/a/DebugTcpSender;"));
+      zip.putNextEntry(new ZipEntry("ozellik/dex/classes.dex"));
+      zip.write(dex("Lcom/a/C;"));
+      // dex olmayan ve baska klasordeki dosyalar okunmaz
+      zip.putNextEntry(new ZipEntry("base/root/classes.dex.txt"));
+      zip.write(new byte[] {1});
+    }
+    assertEquals(List.of("Lcom/a/A;", "Lcom/a/DebugTcpSender;", "Lcom/a/C;"), DexTypes.inPackage(aab));
   }
 
   @Test
