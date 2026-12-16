@@ -71,7 +71,7 @@ Bir faz kapısı geçilmeden sonraki faza geçme.
    - **Protokol v1.0 yayımlandı:** `docs/protokol.md` bölüm 8'deki 4 açık sorunun her biri karara bağlandı ve belgeye işlendi: (1) PIN yolu için PAKE kütüphanesi, (2) TLS 1.3 + kendinden imzalı sertifika + parmak izi doğrulaması (özel TrustManager), (3) ses/görüntü senkronu yaklaşımı, (4) TCP yetersiz kalırsa UDP/RTP'ye geçiş ölçütü. Protokol v1.0 olmadan FAZ 3 kapanmaz.
    - **Ses kesintileri giderildi ve ses kulakla dinlenip proje sahibince onaylandı** (proje sahibinin 9 Aralık 2026 şartı). Ölçümde kesinti sayısının düşmesi tek başına yetmez.
    - Ses/görüntü senkron kararı (9 Aralık 2026, proje sahibi): iki mod — "Film" (ses-görüntü senkron, varsayılan) ve "Oyun / sunum" (en düşük görüntü gecikmesi).
-4. Android gönderici — **ŞU AN BURADAYIZ.** Kapsam proje sahibince onaylandı (9 Aralık 2026, ekleriyle). Amaç: release derlemesiyle, IP yazmadan, güvenli eşleşmeyle telefon/tabletten TV'ye yansıtma. Kapsam: gönderici uygulama + TV'de yalnızca eşleşmenin gerektirdiği en az iş (mDNS yayını, QR/PIN gösterimi, eşleşmiş cihaz kaydı, TLS kabulü). Kapsam dışı: TV D-pad arayüzü ve kalite listesi (FAZ 5), zayıf Wi-Fi ve UDP (FAZ 8), kalite/çözünürlük ayarı (FAZ 9), iOS.
+4. Android gönderici — **TAMAMLANDI (16 Aralık 2026, proje sahibi onayladı).** Kapı tablosu: docs/test-sonuclari/2026-12-16-faz4-qr-tanidik-cihaz.md. **Not (proje sahibinin şartı):** yeni gönderici (sha1 `1890227e…`, protokol v1.0.9) telefonda denenmedi; kapalı test APK'sı telefonla gecikme, kulakla dinleme, PIN ve "Durdur" turundan geçmeden yüklenmeyecek. Kapsam proje sahibince onaylandı (9 Aralık 2026, ekleriyle). Amaç: release derlemesiyle, IP yazmadan, güvenli eşleşmeyle telefon/tabletten TV'ye yansıtma. Kapsam: gönderici uygulama + TV'de yalnızca eşleşmenin gerektirdiği en az iş (mDNS yayını, QR/PIN gösterimi, eşleşmiş cihaz kaydı, TLS kabulü). Kapsam dışı: TV D-pad arayüzü ve kalite listesi (FAZ 5), zayıf Wi-Fi ve UDP (FAZ 8), kalite/çözünürlük ayarı (FAZ 9), iOS.
    Adımlar (her biri ayrı test, rapor, commit):
    1. Release APK otomatik kontrolü — TAMAM (docs/test-sonuclari/2026-12-09-faz4-adim1-release-kontrolu.md).
    2. Release bağlantı katmanı — TAMAM (docs/test-sonuclari/2026-12-09-faz4-adim2-release-baglanti.md): TLS 1.3 + parmak izi (mTLS), tek port + oturum belirteci; şifresiz bağlantı yalnız debug. Geçici: hedef "IP#parmakizi" elle, TV her parmak izini kabul ediyor (adım 4'e kadar); release APK debug anahtarıyla imzalı.
@@ -99,7 +99,7 @@ Bir faz kapısı geçilmeden sonraki faza geçme.
    - Gecikme: Oyun / sunum modunda TV medyanı FAZ 3'e göre en fazla +10 ms (≤ ~72 ms), p95 ≤ 100 ms.
    Ertelenen işler: `docs/yapilacaklar.md`.
    FAZ 4 bitince (kapı geçilince) kapalı teste uygun bir release sürümü hazırlanır (proje sahibinin 12 Aralık 2026 talimatı). Yükleme anahtarı ve Play imzası güvenlik kararıdır: o noktada durulup proje sahibine sorulur.
-5. Android TV alıcı — Kapı: D-pad, TV kalite listesi geçti.
+5. Android TV alıcı — **SIRADAKİ FAZ.** Önce kapalı test hazırlığı (kontrol listesi proje sahibinin onayında). Kapı: D-pad, TV kalite listesi geçti.
 6. iOS/iPadOS — ikinci sürüm.
 7. Windows alıcı — ikinci sürüm. Kapı: Android → Windows senaryosu geçti.
 8. Performans ve güvenlik — Kapı: zayıf Wi-Fi + 2 saatlik yayın testi.
