@@ -113,6 +113,7 @@ Bir faz kapısı geçilmeden sonraki faza geçme.
 - Her dosyanın hangi klasörde olduğunu ve görevini belirt.
 - Her adımın sonunda test et (derleme, birim testi veya cihazda çalıştırma) ve sonucu dürüstçe bildir.
 - Çalışan kodu bozmadan ilerle; her çalışan adımdan sonra anlamlı bir Git commit öner.
+- **Kalıcı kural (16 Aralık 2026, proje sahibi):** her commit'ten sonra `git push` yap (origin/main). Push başarısız olursa `git remote -v` çıktısıyla birlikte dur ve bildir.
 - Hata olursa önce nedenini araştır, sonra çözüm üret.
 - Çalışmayan kodu başarılı gibi gösterme. Gerçek cihazda test edilmemiş özelliği test edilmiş gibi sunma; "emülatörde çalıştı" ile "tablette çalıştı" farkını açıkça yaz.
 - Yazılım indirmeden veya kurmadan önce (JDK, Android SDK, sistem imajı, VS Code eklentisi) ne indirileceğini, nereden ve yaklaşık boyutunu söyle ve onay al.
