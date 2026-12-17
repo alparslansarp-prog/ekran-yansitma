@@ -97,10 +97,10 @@ Ekran görüntülerini marka adı ve simge kesinleşince cihazlardan alabilirim 
 
 - Mağaza dili uygulamanın arayüz diliyle aynı: uygulama yalnız Türkçe olduğu için **mağaza da yalnız Türkçe**.
 - Hedef yaş **18+**, kategori **Araçlar**.
-- Destek e-postası: **[destek e-posta adresi]** (henüz verilmedi).
+- Destek e-postası: **altayturkalparslan@gmail.com** (17 Aralık 2026; mağazada herkese görünür).
 
 ## Açık sorular
 
 1. Marka adı ve simge (1b).
-2. Destek e-postası (mağazada herkese görünür) ve gizlilik politikası adresi (4a, alan adı).
+2. Gizlilik politikası adresi (4a, alan adı).
 3. Alıcının açıklamasında "tablette de çalışır" yazılsın mı?

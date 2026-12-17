@@ -41,6 +41,13 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
   zayıf Wi-Fi testlerinde ölçülecek: kesinti/dk, toparlanma süresi, tamponun daha hızlı küçülmesi ve UDP'nin etkisi
   (yukarıdaki "takılmaların çoğu 200–230 ms" ipucuyla birlikte).
 
+- [ ] **Sürekli videoda Film gecikmesi ~560 ms (17 Aralık 2026, proje sahibinin kararı A: şimdilik böyle).**
+  YouTube ile A37 → TV: takılma payı 2,5 dk boyunca 300 ms tavanında, 6 yeni ses kesintisi; Tab S10+ → TV: ~470 ms,
+  pay ~210 ms, yeni kesinti yok. Takılmalar iki cihazda da var, telefonda o turda daha ağır. YouTube çalarken ses
+  yakalaması iki cihazda da ~64 ms yavaşlıyor. FAZ 8'de: aynı koşulu tekrarlı ölç (telefon/tablet dönüşümlü),
+  göndericide Wi-Fi kilidini dene, Oyun / sunum'daki ~0,4 sn ses gecikmesini de ele al
+  (docs/test-sonuclari/2026-12-16-telefon-turu.md).
+
 ## FAZ 8: uyumluluk testi cihazları
 - [ ] **Eski Android TV (proje sahibinin evinde; 12 Aralık 2026'da bildirildi).** Model ve Android sürümü
   **bekleniyor** (proje sahibi bildirecek). Bilgi gelince ilk bakılacaklar:
@@ -80,7 +87,7 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
 - [x] **PIN denemelerinde artan bekleme süresi** — yapıldı (16 Aralık 2026, protokol v1.0.10; 30 sn / 60 sn /
   5 dk; docs/test-sonuclari/2026-12-16-pin-artan-bekleme.md). Tablet → TV'de denendi.
   - [x] Telefonla (A37) denendi (16 Aralık; docs/test-sonuclari/2026-12-16-telefon-turu.md).
-  - [ ] **Yükleme öncesi:** telefonda kamerayla QR ve iki modda dinleme (16 Aralık turunda doğrulanamadı).
+  - [ ] **Yükleme öncesi:** telefonda Oyun / sunum modunda dinleme (QR ve Film dinlemesi 17 Aralık'ta geçti).
   - [ ] FAZ 8'de değerlendir: sayaç bellekte (TV uygulaması yeniden başlayınca sıfırlanır) ve kilit bütün
     gönderenler için ortak (aynı ağdaki bir cihaz PIN yolunu başkalarına da kapatabilir; QR açık kalır).
 - [ ] **FAZ 8 (UDP değerlendirmesi) için ipucu.** Akıştaki takılmaların çoğu 200–230 ms; bu, TCP'nin

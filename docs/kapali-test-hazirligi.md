@@ -21,7 +21,7 @@ Proje sahibinin 16 Aralık 2026'da onayladığı kontrol listesi ve kararlar. Bi
 
 Bekleyenler:
 - **1a/1b:** uygulama kimliği ve marka adı (proje sahibi bu hafta).
-- **3a:** Play geliştirici hesabı (16 Aralık'ta açılıyor).
+- **3a:** Play geliştirici hesabı açıldı ve doğrulandı (proje sahibi, 17 Aralık 2026).
 - **2c:** anahtar yedeğinin yeri.
 - **4a:** alan adı (gizlilik politikası ve ileride App Link).
 
@@ -33,13 +33,13 @@ Bekleyenler:
 | 1b | Mağaza adı, cihazda görünen ad, simge | Proje sahibi | Evet | bekliyor |
 | 1c | Sürüm numaraları (0.9.0, versionCode 1) | Claude | Evet | **tamam** (2026-12-16-kapali-test-imza-ve-aab.md) |
 | 2a | Play App Signing | Proje sahibi | Açılınca kapatılamaz | **evet** |
-| 2b | Yükleme anahtarı: proje sahibi `keytool` ile kendisi oluşturur | Proje sahibi | Evet | komut verildi (aşağıda, "2b"); proje sahibi çalıştıracak |
+| 2b | Yükleme anahtarı: proje sahibi `keytool` ile kendisi oluşturur | Proje sahibi | Evet | anahtar oluşturuldu (17 Aralık; yedeği bilgisayar dışında); imzalı paket henüz üretilmedi |
 | 2c | Anahtarın yeri: depo ve OneDrive dışında; şifre parola yöneticisinde; yedek | Proje sahibi | Evet | bekliyor |
 | 2d | Yükleme anahtarı kaybolursa Play destekten sıfırlama | bilgi | — | — |
 | 2e | Release imzası ortam değişkeninden; debug anahtarıyla Play paketi üretilemez (`playBundle`) | Claude | Evet | **tamam** (aynı belge) |
 | 2f | Release kontrolü .aab'yi de tarar | Claude | Evet | **tamam** (aynı belge) |
 | 2g | `mapping.txt` her yüklemede saklanır | Claude | Evet | yükleme zamanı |
-| 3a | Bireysel Play geliştirici hesabı | Proje sahibi | Hesap türü değişmez | açılıyor |
+| 3a | Bireysel Play geliştirici hesabı | Proje sahibi | Hesap türü değişmez | açıldı ve doğrulandı (17 Aralık) |
 | 3b | Ücretsiz uygulama kaydı | Proje sahibi | Ücretsiz → ücretli: **hayır** | **ücretsiz** |
 | 3c | İki ayrı uygulama | Proje sahibi | Kayıttan sonra zor | **ayrı** |
 | 3e | Mağaza sayfası | Taslak Claude, onay proje sahibi | Evet | **taslak yazıldı**, onay bekliyor (docs/play/magaza-sayfasi.md) |
