@@ -65,6 +65,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
   val controller = remember { ReceiverController() }
   val state by controller.state.collectAsStateWithLifecycle()
   val notice by controller.notice.collectAsStateWithLifecycle()
+  val modeNotice by controller.modeNotice.collectAsStateWithLifecycle()
   val hint = remember { Transport.connectionHint(context) }
   // Yalnizca TLS portu duyurulur (debug'daki sifresiz port kesifte gorunmez)
   val advertiser = remember { DiscoveryAdvertiser(context.applicationContext, SecureReceiver.PORT) }
@@ -261,7 +262,13 @@ fun MainScreen(modifier: Modifier = Modifier) {
         onClose = { showPaired = false },
       )
     }
-    ConnectedNotice(notice, Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(32.dp))
+    Column(
+      Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(32.dp),
+      horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+      ConnectedNotice(notice, Modifier)
+      PlaybackModeNotice(modeNotice.takeIf { peer != null }, Modifier.padding(top = 8.dp))
+    }
   }
 }
 
@@ -280,6 +287,24 @@ private fun ConnectedNotice(notice: ReceiverController.Notice?, modifier: Modifi
   val name = shown.deviceName.replace(Regex("\\s+"), " ").trim().take(MAX_NAME_CHARS)
   Text(
     stringResource(R.string.receiver_connected_notice, name),
+    color = Color.White,
+    style = MaterialTheme.typography.titleLarge,
+    modifier = modifier.background(Color(0xE0202020)).padding(horizontal = 24.dp, vertical = 12.dp),
+  )
+}
+
+/** Oynatma modu: baglaninca ve mod degisince [NOTICE_MS] boyunca. */
+@Composable
+private fun PlaybackModeNotice(notice: ReceiverController.ModeNotice?, modifier: Modifier = Modifier) {
+  var visible by remember { mutableStateOf<ReceiverController.ModeNotice?>(null) }
+  LaunchedEffect(notice?.id) {
+    visible = notice
+    delay(NOTICE_MS)
+    visible = null
+  }
+  val shown = visible ?: return
+  Text(
+    stringResource(if (shown.mode == PlaybackMode.FILM) R.string.receiver_notice_film else R.string.receiver_notice_low_latency),
     color = Color.White,
     style = MaterialTheme.typography.titleLarge,
     modifier = modifier.background(Color(0xE0202020)).padding(horizontal = 24.dp, vertical = 12.dp),

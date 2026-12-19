@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.ekranyansitma.protocol.ControlMessage.PlaybackMode
 import com.ekranyansitma.sender.R
 import com.ekranyansitma.sender.capture.AudioStatus
 import com.ekranyansitma.sender.capture.CaptureState
@@ -35,6 +36,7 @@ import com.ekranyansitma.sender.stream.LinkStatus
 internal fun StatusCard(
   state: CaptureState,
   link: LinkStatus?,
+  mode: PlaybackMode,
   onStop: () -> Unit,
   onReconnect: (() -> Unit)?,
   onRepair: (() -> Unit)?,
@@ -45,6 +47,10 @@ internal fun StatusCard(
     is CaptureState.Running -> Panel(state.receiver, warning = link?.screensaver == true || (link?.connected == false && link.problem != null)) {
       Button(onClick = onStop, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.capture_stop)) }
       link?.let { Text(StatusTexts.link(context, it), style = MaterialTheme.typography.bodyLarge) }
+      Text(
+        stringResource(if (mode == PlaybackMode.FILM) R.string.mode_current_film else R.string.mode_current_low_latency),
+        style = MaterialTheme.typography.titleMedium,
+      )
       // Baglanti yokken "ses gonderiliyor" denmez; sesin neden kapali oldugu ise her zaman gosterilir
       if (link?.connected == true || state.audio != AudioStatus.ON) {
         Text(StatusTexts.audio(context, state.audio), style = MaterialTheme.typography.bodyMedium)

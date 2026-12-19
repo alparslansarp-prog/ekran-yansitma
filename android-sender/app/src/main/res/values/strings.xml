@@ -4,6 +4,9 @@
     <string name="capture_reconnect">Yeniden bağlan</string>
     <string name="capture_state_replaced">Yansıtma %1$s tarafından devralındı.</string>
     <string name="transport_name">Bağlantı yöntemi: %1$s</string>
+    <string name="mode_current_film">Mod: Film</string>
+    <string name="mode_current_low_latency">Mod: Oyun / sunum</string>
+    <string name="mode_change_hint">Yansıtma sırasında da değiştirebilirsiniz.</string>
     <string name="mode_title">Oynatma modu</string>
     <string name="mode_film">Film: ses ve görüntü senkron (görüntü biraz gecikir)</string>
     <string name="mode_low_latency">Oyun / sunum: en düşük görüntü gecikmesi</string>

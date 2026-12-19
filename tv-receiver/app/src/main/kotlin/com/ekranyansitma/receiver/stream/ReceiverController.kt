@@ -18,7 +18,10 @@ import java.util.concurrent.atomic.AtomicLong
  * Baglantidan gelen kareleri, ekran yuzeyi hazir oldugunda kod cozucuye iletir.
  * Yuzey sonradan hazir olursa son yapilandirma (SPS/PPS) saklandigi icin yeniden baslatilabilir.
  */
-class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener, AudioPlayer.Listener {
+class ReceiverController(
+  /** Ag, ping ve kod cozucu zamanlari ayni monotonik saatte (CLOCK_MONOTONIC). */
+  private val nowUs: () -> Long = { System.nanoTime() / 1_000 },
+) : StreamReceiver.Listener, VideoDecoder.Listener, AudioPlayer.Listener {
 
   data class State(
     val peer: String? = null,
@@ -77,6 +80,15 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener, Audio
 
   private val _notice = MutableStateFlow<Notice?>(null)
   val notice: StateFlow<Notice?> = _notice.asStateFlow()
+
+  /** TV'de kisa sure gosterilen oynatma modu bilgisi (baglaninca ve mod degisince). */
+  data class ModeNotice(val mode: PlaybackMode, val id: Long)
+
+  private val _modeNotice = MutableStateFlow<ModeNotice?>(null)
+  val modeNotice: StateFlow<ModeNotice?> = _modeNotice.asStateFlow()
+
+  /** Bu kontrol baglantisinda bildirilen son mod; ayni mod yeniden gelirse bilgi tekrarlanmaz. */
+  @Volatile private var announcedMode: PlaybackMode? = null
 
   private val _state = MutableStateFlow(State())
   val state: StateFlow<State> = _state.asStateFlow()
@@ -224,6 +236,10 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener, Audio
   override fun onPlaybackModeChanged(mode: PlaybackMode) {
     Log.i(TAG, "Oynatma modu: $mode")
     playbackMode = mode
+    if (announcedMode != mode) {
+      announcedMode = mode
+      _modeNotice.update { ModeNotice(mode, (it?.id ?: 0) + 1) }
+    }
     delayer.wake()
     _state.update { it.copy(playbackMode = mode) }
   }
@@ -231,6 +247,7 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener, Audio
   override fun onControlConnected(deviceName: String, announce: Boolean) {
     latency.resetClock()
     clockSamples.set(0)
+    announcedMode = null
     if (announce) _notice.update { Notice(deviceName, (it?.id ?: 0) + 1) }
   }
 
@@ -239,6 +256,7 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener, Audio
     if (clockSamples.incrementAndGet() == 1L) {
       Log.i(LATENCY_TAG, "Ilk saat ornegi: fark=${sample.offsetUs} µs rtt=${sample.roundTripUs} µs")
     }
+    reportIfDue()
   }
 
   override fun onFrameDisplayed(ptsUs: Long, displayNs: Long, estimated: Boolean) {
@@ -248,37 +266,41 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener, Audio
       if (sample in 0..MAX_VIDEO_PATH_US) videoPathUs.getAndUpdate { it + (sample - it) / 16 }
     }
     displayedFrames.incrementAndGet()
-    // Rapor araligi her zaman alicinin kendi saatiyle olculur (cihazin bildirdigi zamana guvenilmez)
+  }
+
+  /**
+   * [REPORT_INTERVAL_US]'de bir gecikme raporu. Saat olcumunden (saniyede bir ping) cagrilir, goruntu karesinden
+   * DEGIL: ekran duraganken kare gelmez, rapor dakikalarca gecikir ve eski goruntu olcumleri uzun bir araligin
+   * ses olcumleriyle karsilastirilip olmayan bir ses-goruntu farki gosterirdi (19 Aralik 2026).
+   * Aralik her zaman alicinin kendi saatiyle olculur (cihazin bildirdigi zamana guvenilmez).
+   */
+  private fun reportIfDue() {
     val now = nowUs()
-    if (now - lastReportUs >= REPORT_INTERVAL_US) {
-      lastReportUs = now
-      val report = latency.takeIntervalReport()
-      if (report == null) {
-        Log.w(LATENCY_TAG, "Rapor yok: gosterilen kare=${displayedFrames.get()} saat ornegi=${clockSamples.get()}")
-        return
-      }
-      Log.i(LATENCY_TAG, report.format())
-      val audioSummary = audioInterval.summary()
-      audioInterval.reset()
-      if (audioSummary != null) {
-        val stats = synchronized(audioLock) { audio?.stats() }
-        val arrival = audioArrival.summary()
-        audioArrival.reset()
-        Log.i(LATENCY_TAG, "mod=$playbackMode ses ${audioSummary.format()} | goruntu yolu=${videoPathUs.get() / 1000} ms bekleyen=${delayer.pending()} | A/V farki (ses - goruntu, medyan) " +
-          "${LatencyStats.ms(audioSummary.medianUs - report.total.medianUs)} ms" +
-          (arrival?.let { " | ses varis medyan=${LatencyStats.ms(it.medianUs)} p95=${LatencyStats.ms(it.p95Us)} ms" } ?: "") +
-          (stats?.let {
-            " | hedef=${it.targetMs} ms ses-donanimi=${it.outputPathMs} ms tampon=${it.bufferedMs} ms cozucude=${it.codecPending}" +
-              " kesinti=${it.underruns} sessizlik=${it.silenceMs} ms kirpilan=${it.trimmedMs} ms atilan=${it.droppedChunks} takilma-payi=${it.stallReserveMs} ms kod-cozucu-sapmasi=${it.codecPtsDriftMs} ms"
-          } ?: ""))
-      }
-      _state.update {
-        it.copy(
-          latencyMedianMs = report.total.medianUs / 1000.0,
-          latencyP95Ms = report.total.p95Us / 1000.0,
-          audioLatencyMedianMs = audioSummary?.let { a -> a.medianUs / 1000.0 },
-        )
-      }
+    if (now - lastReportUs < REPORT_INTERVAL_US) return
+    lastReportUs = now
+    val report = latency.takeIntervalReport()
+    val audioSummary = audioInterval.summary()
+    audioInterval.reset()
+    val arrival = audioArrival.summary()
+    audioArrival.reset()
+    if (report == null && audioSummary == null) return
+    report?.let { Log.i(LATENCY_TAG, it.format()) }
+    if (audioSummary != null) {
+      val stats = synchronized(audioLock) { audio?.stats() }
+      Log.i(LATENCY_TAG, "mod=$playbackMode ses ${audioSummary.format()} | goruntu yolu=${videoPathUs.get() / 1000} ms bekleyen=${delayer.pending()}" +
+        (report?.let { " | A/V farki (ses - goruntu, medyan) ${LatencyStats.ms(audioSummary.medianUs - it.total.medianUs)} ms" } ?: " | goruntu duragan") +
+        (arrival?.let { " | ses varis medyan=${LatencyStats.ms(it.medianUs)} p95=${LatencyStats.ms(it.p95Us)} ms" } ?: "") +
+        (stats?.let {
+          " | hedef=${it.targetMs} ms ses-donanimi=${it.outputPathMs} ms tampon=${it.bufferedMs} ms cozucude=${it.codecPending}" +
+            " kesinti=${it.underruns} sessizlik=${it.silenceMs} ms kirpilan=${it.trimmedMs} ms atilan=${it.droppedChunks} takilma-payi=${it.stallReserveMs} ms kod-cozucu-sapmasi=${it.codecPtsDriftMs} ms"
+        } ?: ""))
+    }
+    _state.update {
+      it.copy(
+        latencyMedianMs = report?.let { r -> r.total.medianUs / 1000.0 },
+        latencyP95Ms = report?.let { r -> r.total.p95Us / 1000.0 },
+        audioLatencyMedianMs = audioSummary?.let { a -> a.medianUs / 1000.0 },
+      )
     }
   }
 
@@ -300,9 +322,6 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener, Audio
   override fun onKeyframeNeeded() {
     keyframeRequester()
   }
-
-  /** Ag, ping ve kod cozucu zamanlari ayni monotonik saatte (CLOCK_MONOTONIC). */
-  private fun nowUs() = System.nanoTime() / 1_000
 
   private fun startDecoder(config: MediaFrame) {
     val s = surface ?: return

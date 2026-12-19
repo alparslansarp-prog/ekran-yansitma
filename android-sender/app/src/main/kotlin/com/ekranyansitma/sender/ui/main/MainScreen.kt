@@ -223,7 +223,7 @@ fun MainScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
 
     // "Yeniden eslesin" mesaji, yeniden eslesince gecersizdir
     val shownState = if (unpairedByTv && lastPaired != null) CaptureState.Idle else state
-    StatusCard(shownState, link, onStop = { ScreenCaptureService.stop(context) }, onReconnect = reconnect, onRepair = repair)
+    StatusCard(shownState, link, playbackMode, onStop = { ScreenCaptureService.stop(context) }, onReconnect = reconnect, onRepair = repair)
 
     if (!running) {
       ReceiverSection(

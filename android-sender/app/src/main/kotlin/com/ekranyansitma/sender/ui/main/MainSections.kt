@@ -114,6 +114,7 @@ private fun ReceiverRow(name: String, detail: String, action: @Composable () -> 
 internal fun ModeSection(selected: PlaybackMode, onSelect: (PlaybackMode) -> Unit) {
   Column(Modifier.selectableGroup()) {
     Text(stringResource(R.string.mode_title), style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.mode_change_hint), style = MaterialTheme.typography.bodySmall)
     listOf(
       PlaybackMode.FILM to R.string.mode_film,
       PlaybackMode.LOW_LATENCY to R.string.mode_low_latency,

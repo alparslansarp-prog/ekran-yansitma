@@ -37,4 +37,6 @@
     <string name="receiver_qr_instruction">Telefonun kamerasıyla veya uygulamadaki \"QR tara\" ile okutun</string>
     <string name="receiver_qr_pin_hint">Kamerasız: listeden bu TV\'yi seçip PIN girin</string>
     <string name="receiver_privacy">Gizlilik politikası: feyluno.com/gizlilik</string>
+    <string name="receiver_notice_film">Film modu: ses ve görüntü eşzamanlı</string>
+    <string name="receiver_notice_low_latency">Oyun / sunum modu: görüntü hızlı, ses geriden gelebilir</string>
 </resources>
