@@ -13,6 +13,9 @@ object Transport {
   /** Gondericideki debug Transport ile ayni olmali. */
   private const val PLAIN_PORT = 47800
 
+  /** Yansitma sirasinda goruntunun ustunde IP, kare hizi ve gecikme satiri (yalniz debug). */
+  const val SHOW_STREAM_STATS = true
+
   fun createReceiver(context: Context, listener: StreamReceiver.Listener): StreamReceiver? = MultiReceiver(
     listOf(
       StreamServer(PLAIN_PORT, listener, DebugTcpServerSockets) { true },
@@ -28,5 +31,7 @@ object Transport {
     override fun stop() = parts.forEach { it.stop() }
 
     override fun requestKeyframe() = parts.forEach { it.requestKeyframe() }
+
+    override fun setScreensaver(active: Boolean) = parts.forEach { it.setScreensaver(active) }
   }
 }

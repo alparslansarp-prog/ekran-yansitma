@@ -56,5 +56,8 @@ interface StreamSender {
      * Beklemeden donmeli (ag is parcaciginda cagrilir).
      */
     fun onVideoBitrateScale(scale: Float) {}
+
+    /** TV ekran koruyucuda mi (v1.1.0): goruntu, kumandada bir tusa basilinca gorunur. */
+    fun onScreensaver(active: Boolean) {}
   }
 }

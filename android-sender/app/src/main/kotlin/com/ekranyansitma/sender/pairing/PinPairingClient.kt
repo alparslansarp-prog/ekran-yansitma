@@ -38,25 +38,39 @@ class PinPairingClient(
       val receiverFingerprint = Tls.peerFingerprint(socket)
       val input = BufferedInputStream(socket.getInputStream())
       val out = BufferedOutputStream(socket.getOutputStream())
-      ControlCodec.write(ControlMessage.Hello(Protocol.VERSION, ControlMessage.Role.CONTROL, deviceName, pairing = true), out)
-      when (val reply = ControlCodec.read(input)) {
-        is ControlMessage.HelloAck -> {
-          if (reply.v != Protocol.VERSION) throw ProtocolException("Alıcı farklı bir protokol sürümü kullanıyor (${reply.v})")
-          if (reply.paired) {
-            socket.close()
-            return PinPairingController.Opened.AlreadyPaired
-          }
-        }
-        is ControlMessage.Error -> throw ProtocolException("Alıcı hatası: ${reply.message}")
-        null -> throw IOException("Alıcı bağlantıyı kapattı")
-        else -> throw ProtocolException("hello_ack beklenirken: $reply")
+      val reply = hello(input, out)
+      if (reply.paired) {
+        socket.close()
+        return PinPairingController.Opened.AlreadyPaired
       }
       ControlCodec.write(ControlMessage.PairRequest(ControlMessage.PairMethod.PIN), out)
       Log.i(TAG, "PIN istendi: $host:$port, alici ${Tls.shortFingerprint(receiverFingerprint)}")
-      return PinPairingController.Opened.WaitingForPin(Session(socket, input, out, identity.fingerprint, receiverFingerprint))
+      return PinPairingController.Opened.WaitingForPin(
+        Session(socket, input, out, identity.fingerprint, receiverFingerprint),
+        screensaver = reply.screensaver,
+      )
     } catch (e: Exception) {
       runCatching { socket.close() }
       throw e
+    }
+  }
+
+  /** Yalnizca `hello` / `hello_ack`: eslesme baslatmadan TV'nin durumunu okur. */
+  override fun screensaverActive(host: String, port: Int): Boolean =
+    connect(identityProvider(), host, port).use { socket ->
+      hello(BufferedInputStream(socket.getInputStream()), BufferedOutputStream(socket.getOutputStream())).screensaver
+    }
+
+  private fun hello(input: BufferedInputStream, out: BufferedOutputStream): ControlMessage.HelloAck {
+    ControlCodec.write(ControlMessage.Hello(Protocol.VERSION, ControlMessage.Role.CONTROL, deviceName, pairing = true), out)
+    return when (val reply = ControlCodec.read(input)) {
+      is ControlMessage.HelloAck -> {
+        if (reply.v != Protocol.VERSION) throw ProtocolException("Alıcı farklı bir protokol sürümü kullanıyor (${reply.v})")
+        reply
+      }
+      is ControlMessage.Error -> throw ProtocolException("Alıcı hatası: ${reply.message}")
+      null -> throw IOException("Alıcı bağlantıyı kapattı")
+      else -> throw ProtocolException("hello_ack beklenirken: $reply")
     }
   }
 

@@ -53,13 +53,14 @@ enum class LinkProblem {
  * gidip gelir; burada yeniden denerken son sorun korunur ki metin surekli degismesin.
  *
  * @param advice baglanti uzun suredir yok: kullaniciya ne yapacagi ayrintili anlatilir.
+ * @param screensaver TV ekran koruyucuda: kullanicinin kumandada bir tusa basmasi gerekir.
  */
-data class LinkStatus(val connected: Boolean = false, val problem: LinkProblem? = null, val advice: Boolean = false) {
+data class LinkStatus(val connected: Boolean = false, val problem: LinkProblem? = null, val advice: Boolean = false, val screensaver: Boolean = false) {
 
   fun next(state: StreamSender.State): LinkStatus = when (state) {
-    StreamSender.State.Connected -> LinkStatus(connected = true)
+    StreamSender.State.Connected -> LinkStatus(connected = true, screensaver = screensaver)
     StreamSender.State.Connecting -> copy(connected = false)
-    is StreamSender.State.Failed -> copy(connected = false, problem = state.problem)
+    is StreamSender.State.Failed -> copy(connected = false, problem = state.problem, screensaver = false)
     is StreamSender.State.Replaced -> this
   }
 }

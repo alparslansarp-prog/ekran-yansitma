@@ -91,7 +91,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
   DisposableEffect(controller, lifecycleOwner) {
     var receiver: StreamReceiver? = null
     val main = Handler(Looper.getMainLooper())
-    val screensaver = Screensaver(context).apply { start() }
+    val screensaver = Screensaver(context) { receiver?.setScreensaver(it) }.apply { start() }
     val services = BackgroundShutdown(
       BackgroundShutdown.DELAY_MS,
       scheduler = { delayMs, action ->
@@ -106,6 +106,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
         receiver = r
         controller.keyframeRequester = { r?.requestKeyframe() }
         controller.onPeerGone = tdls::onPeerGone
+        r?.setScreensaver(screensaver.active)
         r?.start()
         advertiser.start()
       },
@@ -221,7 +222,9 @@ fun MainScreen(modifier: Modifier = Modifier) {
           onClick = { showPaired = true },
           modifier = Modifier.padding(top = 16.dp).focusRequester(pairedButtonFocus),
         )
-      } else {
+        // TV'de tarayici olmayabilir: adres yazili gosterilir
+        Text(stringResource(R.string.receiver_privacy), color = Color(0xFFB0B0B0), modifier = Modifier.padding(top = 16.dp))
+      } else if (Transport.SHOW_STREAM_STATS) {
         val median = state.latencyMedianMs
         val p95 = state.latencyP95Ms
         val latencyText = if (median != null && p95 != null) {

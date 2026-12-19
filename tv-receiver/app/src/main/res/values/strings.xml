@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Ekran Yansitma TV</string>
+    <string name="app_name">Feyluno TV</string>
 
     <string name="receiver_paired_button">Eşleşmiş cihazlar (%1$d)</string>
     <string name="receiver_paired_title">Eşleşmiş cihazlar</string>
@@ -36,4 +36,5 @@
     <string name="receiver_qr_description">Eşleşme QR kodu</string>
     <string name="receiver_qr_instruction">Telefonun kamerasıyla veya uygulamadaki \"QR tara\" ile okutun</string>
     <string name="receiver_qr_pin_hint">Kamerasız: listeden bu TV\'yi seçip PIN girin</string>
+    <string name="receiver_privacy">Gizlilik politikası: feyluno.com/gizlilik</string>
 </resources>

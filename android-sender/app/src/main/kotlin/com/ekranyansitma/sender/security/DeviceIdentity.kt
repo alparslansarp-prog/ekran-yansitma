@@ -42,7 +42,7 @@ object DeviceIdentity {
       // TLS 1.3 ecdsa_secp256r1_sha256; NONE, TLS kutuphanesi ozeti kendisi alirsa diye
       .setDigests(KeyProperties.DIGEST_SHA256, KeyProperties.DIGEST_NONE)
       // Sertifikadaki ad yalnizca bilgi amacli: guven parmak izine dayanir
-      .setCertificateSubject(X500Principal("CN=EkranYansitma-Gonderici"))
+      .setCertificateSubject(X500Principal("CN=Feyluno-Gonderici"))
       .setCertificateSerialNumber(BigInteger(1, UUID.randomUUID().toString().replace("-", "").chunked(2).map { it.toInt(16).toByte() }.toByteArray()))
       .setCertificateNotBefore(start.time)
       .setCertificateNotAfter(end.time)

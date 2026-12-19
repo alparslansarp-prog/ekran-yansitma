@@ -46,7 +46,17 @@ sealed interface ControlMessage {
 
   @Serializable
   @SerialName("hello_ack")
-  data class HelloAck(val v: Int, val paired: Boolean) : ControlMessage
+  data class HelloAck(
+    val v: Int,
+    val paired: Boolean,
+    /** TV su an ekran koruyucuda (v1.1.0): goruntu ve PIN, kumandada bir tusa basilinca gorunur. */
+    val screensaver: Boolean = false,
+  ) : ControlMessage
+
+  /** A→G, oturum surerken TV ekran koruyucuya girdi veya cikti (v1.1.0). */
+  @Serializable
+  @SerialName("screensaver")
+  data class Screensaver(val active: Boolean) : ControlMessage
 
   /**
    * G→A, `hello_ack(paired=false)` sonrasi. QR yolunda [proof] = HMAC-SHA256(k, gonderici parmak izi).

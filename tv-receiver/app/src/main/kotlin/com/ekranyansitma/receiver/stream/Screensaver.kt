@@ -14,9 +14,9 @@ import android.util.Log
  *
  * Uygulama ekrani kendisi uyandiramaz: Android 14'ten beri bunun icin gereken TURN_SCREEN_ON izni uygulamalara
  * kendiliginden verilmiyor (19 Aralik 2026, Grundig Google TV'de denendi). Ekran koruyucudayken baglanan
- * gondericinin goruntusu, kumandada bir tusa basilinca gorunur.
+ * gondericinin goruntusu, kumandada bir tusa basilinca gorunur; durum [onChange] ile gondericiye bildirilir.
  */
-class Screensaver(context: Context) {
+class Screensaver(context: Context, private val onChange: (Boolean) -> Unit = {}) {
   private val appContext = context.applicationContext
 
   /** Ekran koruyucu su an acik mi (yalniz [start] ile [stop] arasinda izlenir). */
@@ -27,6 +27,7 @@ class Screensaver(context: Context) {
     override fun onReceive(context: Context, intent: Intent) {
       active = intent.action == Intent.ACTION_DREAMING_STARTED
       Log.i(TAG, if (active) "Ekran koruyucu acildi" else "Ekran koruyucu kapandi")
+      onChange(active)
     }
   }
 

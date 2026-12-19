@@ -1,4 +1,4 @@
-# Ekran Yansıtma Protokolü — v1.0.10
+# Feyluno Ekran Yansıtma Protokolü — v1.1.0
 
 Durum: **v1.0 YAYIMLANDI** (9 Aralık 2026, proje sahibinin FAZ 3 kapı onayıyla). Bölüm 8'deki 4 açık
 sorunun hepsi karara bağlandı. Bundan sonraki değişiklikler sürüm notuyla yapılır (bölüm 9).
@@ -14,7 +14,7 @@ Değişiklikler önce burada yapılır, sonra koda yansıtılır.
 
 ```
 Gönderici (telefon/tablet)                     Alıcı (TV / tablet)
-        |  1. Keşif: mDNS _ekranyansit._tcp  <-------- yayınlar
+        |  1. Keşif: mDNS _feyluno._tcp  <-------- yayınlar
         |  2. Kontrol bağlantısı (TLS 1.3) ----------> eşleşme + oturum ayarları
         |  3. Medya bağlantısı  (TLS 1.3) ----------> H.264 görüntü + Opus ses
 ```
@@ -30,7 +30,7 @@ Alıcı, Android `NsdManager` ile şu servisi yayınlar:
 
 | Alan | Değer |
 |---|---|
-| Servis tipi | `_ekranyansit._tcp` |
+| Servis tipi | `_feyluno._tcp` |
 | Servis adı | Cihaz adı + kimliğin ilk 4 karakteri, örn. `Salon TV (3bfa)` (benzersiz olsun diye; aşağıya bakın) |
 | Port | Alıcının dinlediği TCP portu. Gönderici portu buradan alır, sabit varsaymaz (alıcı şu an 47801 kullanıyor) |
 | TXT `v` | Protokol sürümü, örn. `1` |
@@ -48,13 +48,14 @@ Keşif yalnızca "kim var" bilgisini verir; güven kurmaz. Güven eşleşmeyle k
 
 ### 3.1 Cihaz kimliği
 Her cihaz ilk açılışta bir **ECDSA P-256 anahtar çifti** ve kendinden imzalı sertifika üretir,
-özel anahtarı Android Keystore'da saklar. Cihazın parmak izi = sertifikanın SHA-256 özeti.
+özel anahtarı Android Keystore'da saklar.
+Sertifika adı `CN=Feyluno-Gonderici` / `CN=Feyluno-Alici` (yalnız bilgi; güven parmak izinden gelir). Cihazın parmak izi = sertifikanın SHA-256 özeti.
 
 ### 3.2 QR ile eşleşme (birincil yol)
 Alıcı ekranında bir QR gösterilir. İçeriği:
 
 ```
-ekranyansit://pair?v=1&id=<alıcı-id>&h=<ipv4>&p=<port>&fp=<alıcı-parmak-izi>&k=<tek-kullanımlık-anahtar>&n=<ad>
+feyluno://pair?v=1&id=<alıcı-id>&h=<ipv4>&p=<port>&fp=<alıcı-parmak-izi>&k=<tek-kullanımlık-anahtar>&n=<ad>
 ```
 
 - `v`: protokol sürümü; farklıysa gönderici "uygulamayı güncelleyin" der. `id`: alıcı kimliği (bölüm 2).
@@ -68,13 +69,13 @@ ekranyansit://pair?v=1&id=<alıcı-id>&h=<ipv4>&p=<port>&fp=<alıcı-parmak-izi>
 - Akış: `hello(pairing=true)`, `hello_ack(paired=false)`, G→A `pair_request(method=qr, proof)`, A→G `pair_result`.
   Gönderici `pairing=true` gönderir (v1.0.9): alıcı bu cihazı zaten tanısa bile oturum açmaz, QR'ı denetler ve
   tüketir; böylece kullanılmış veya süresi dolmuş QR tanınan cihazda da reddedilir (PIN yoluyla aynı).
-  `proof` = HMAC-SHA256(`k`, "EkranYansitma QR eslesme v1|" ‖ gönderici parmak izi ‖ "|" ‖ alıcı parmak izi),
+  `proof` = HMAC-SHA256(`k`, "Feyluno QR eslesme v1|" ‖ gönderici parmak izi ‖ "|" ‖ alıcı parmak izi),
   base64. Parmak izleri her tarafın TLS'te gördüğü değerlerdir. Kanıt tutmazsa (süresi dolmuş, kullanılmış
   veya başka QR) `pair_result(ok=false, reason=qr_invalid)`; `proof` eksik/bozuksa `reason=invalid`.
 - Başarılı olursa alıcı göndericiyi kaydeder, ardından `pair_result(ok=true)` gönderir; gönderici de alıcıyı
   kaydeder (bölüm 3.5). Alıcı bağlantıyı kapatır, gönderici bölüm 3.4'teki gibi yeniden bağlanır.
 - QR telefonun kendi kamera uygulamasıyla da okunabilir (v1.0.5). Bu durumda sistem göndericiyi
-  `ekranyansit://pair?...` bağlantısıyla açar. Gönderici eşleşmeyi **kendiliğinden başlatmaz**: önce
+  `feyluno://pair?...` bağlantısıyla açar. Gönderici eşleşmeyi **kendiliğinden başlatmaz**: önce
   "[TV adı] ile eşleşilsin mi?" diye sorar; onaydan sonra eşleşir, yansıtmayı kendiliğinden başlatmaz.
   Bağlantı metni anahtar içerir, loglanmaz. Lansmandan önce doğrulanmış https bağlantısına (Android App Link)
   taşınacak (docs/yapilacaklar.md).
@@ -126,9 +127,10 @@ Her bağlantıda tek deneme yapılır. Kod: `protocol-spec/.../pairing/PinExchan
   etkilenmez (256 bitlik tek kullanımlık anahtar, ekranı görmek gerekir). Sonuç: kilitler dolunca 5 dakikada 3
   tahmin; 10⁶ olasılığın yarısını denemek ~1,6 yıl sürer.
 
+- **J-PAKE taraf kimlikleri:** `feyluno-sender`, `feyluno-receiver`.
 - **PAKE:** J-PAKE (RFC 8236), NIST 3072 bit asal mertebeli grup, SHA-256; Bouncy Castle
   (`org.bouncycastle:bcprov-jdk18on`). Kod: `protocol-spec/.../pairing/PinPairing.kt`.
-- **Anahtar:** SHA-256("EkranYansitma PIN eslesme v1" ‖ 0 ‖ J-PAKE anahtar malzemesi (384 bayt)
+- **Anahtar:** SHA-256("Feyluno PIN eslesme v1" ‖ 0 ‖ J-PAKE anahtar malzemesi (384 bayt)
   ‖ gönderici parmak izi ‖ "|" ‖ alıcı parmak izi). Onay = HMAC-SHA256(anahtar, "confirm:<rol kimliği>").
 - **Ortadaki adam:** parmak izleri her tarafın TLS'te GÖRDÜĞÜ değerlerdir. Araya giren biri J-PAKE
   mesajlarını olduğu gibi aktarsa bile iki taraf farklı parmak izleri gördüğü için onaylar tutmaz.
@@ -151,6 +153,10 @@ kayıtlı listede arar. Listede yoksa bağlantı reddedilir.
   (`protocol-spec/.../pairing/PairingRecords.kt`). Dosya bozuksa boş kayıtla değiştirilir: kimse eşleşmiş
   sayılmaz, yeniden eşleşme gerekir. Elle eklenmiş geçersiz parmak izleri okunurken ayıklanır.
 - Analitik yok; kayıtlar cihazdan çıkmaz. Uygulama verisi silinince eşleşmeler de silinir (yeniden eşleşme gerekir).
+
+**Ekran koruyucu ve PIN (v1.1.0):** TV ekran koruyucudayken PIN görünmez. `hello_ack.screensaver=true` ise gönderici
+PIN penceresinde uyarı gösterir; uyarı açıkken 2 sn'de bir yalnız `hello(pairing=true)` / `hello_ack` ile durumu
+sorar (`pair_request` göndermez, bağlantıyı kapatır).
 
 ## 4. Bağlantılar
 
@@ -209,7 +215,7 @@ En fazla 64 KiB. Her mesajda `"t"` (tip) alanı bulunur.
 | `t` | Yön | Alanlar | Açıklama |
 |---|---|---|---|
 | `hello` | G→A | `v`, `role`, `deviceName`, `session` (medya için) | İlk mesaj |
-| `hello_ack` | A→G | `v`, `paired` (bool) | Eşleşmiş mi? |
+| `hello_ack` | A→G | `v`, `paired` (bool), `screensaver` (bool, v1.1.0; yoksa `false`) | Eşleşmiş mi? TV ekran koruyucuda mı? |
 | `pair_request` | G→A | `method` (`qr`/`pin`), `proof` (yalnız QR) | QR yolunda `proof` (bölüm 3.2); PIN yolunda yok (bölüm 3.3) |
 | `pake` | iki yön | `round` (1/2), `data` (base64) | PIN eşleşmesi J-PAKE turu (bölüm 3.3) |
 | `pake_confirm` | iki yön | `tag` (base64, 32 bayt) | PIN eşleşmesi anahtar onayı; önce gönderici |
@@ -219,6 +225,7 @@ En fazla 64 KiB. Her mesajda `"t"` (tip) alanı bulunur.
 | `stop` | iki yön | `reason` | Oturumu kapat |
 | `replaced` | A→G | `by` (cihaz adı) | Yansıtmayı başka cihaz devraldı (veya alıcı onunla meşgul); gönderici yeniden denemez (v1.0.7) |
 | `keyframe` | A→G | — | Alıcı kod çözmeyi kaybetti, anahtar kare iste |
+| `screensaver` | A→G | `active` (bool) | TV ekran koruyucuya girdi/çıktı; oturum sürerken (v1.1.0). Gönderici "kumandada bir tuşa basın" uyarısını gösterir veya kaldırır |
 | `playback_mode` | G→A | `mode`: `film` \| `low_latency` | Oynatma modu (bölüm 8, soru 3). Kontrol bağlantısı kurulunca ve kullanıcı değiştirince gönderilir; gelmezse alıcı `film` uygular |
 | `ping` | iki yön | `id`, `t0` (gönderenin gönderme anı, µs) | Gidiş-dönüş süresi ve saat farkı ölçümü |
 | `pong` | iki yön | `id`, `t0` (ping'den aynen), `t1` (ping'i alma anı), `t2` (pong'u gönderme anı) | `t1`/`t2` yanıtlayanın saatinde, µs |
@@ -353,6 +360,11 @@ kamera ile "ekrandan ekrana" ölçümle doğrulanır.
    eklenir (docs/yapilacaklar.md).
 
 ## 9. Sürüm notları
+
+- **v1.1.0 (19 Aralık 2026):** ad Feyluno oldu ve ekran koruyucu bildirimi eklendi (proje sahibinin onayıyla).
+  **Eski sürümlerle uyumsuz:** servis tipi `_feyluno._tcp`, QR şeması `feyluno://pair`, QR/PIN etiketleri, J-PAKE
+  taraf kimlikleri ve sertifika adları değişti. Uygulama kimlikleri de değiştiği için eski uygulamalar kaldırılıp
+  yeniden eşleşme yapılır. Yeni: `hello_ack.screensaver`, `screensaver` mesajı. Kablodaki `v` alanı `1` kaldı.
 
 - **v1.0.10 (16 Aralık 2026):** PIN'de artan bekleme (bölüm 3.3): `pair_result.retryAfterSec` alanı ve `reason=locked`.
   Yeni alan isteğe bağlı. Eski gönderici onu yok sayar, 3. yanlıştan sonra hemen yeni PIN ister ve `locked`'u genel

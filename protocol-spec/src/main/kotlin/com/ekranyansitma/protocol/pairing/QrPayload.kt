@@ -50,7 +50,7 @@ class QrPayload(
   override fun toString(): String = "QrPayload(id=$id, host=$host, port=$port, fp=${fingerprint.take(16)}…, name=$name)"
 
   companion object {
-    const val SCHEME = "ekranyansit"
+    const val SCHEME = "feyluno"
     const val PREFIX = "$SCHEME://pair?"
     const val KEY_BYTES = 32
 

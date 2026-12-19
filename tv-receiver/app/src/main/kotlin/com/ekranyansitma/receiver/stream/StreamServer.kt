@@ -92,6 +92,20 @@ class StreamServer(
   /** Etkin kontrol baglantisinin sahibi: kimlik (TLS'te parmak izi; sifresiz debug'da ad) ve gorunen ad. */
   private var activeDevice: String? = null
   private var activeName: String? = null
+  @Volatile private var screensaver = false
+
+  override fun setScreensaver(active: Boolean) {
+    screensaver = active
+    val out = synchronized(lock) { controlOut } ?: return
+    // Cagri arayuz is parcacigindan gelir; ag islemi orada yapilamaz. Sira karismasin diye guncel deger yazilir.
+    thread(name = "StreamServer-screensaver") {
+      try {
+        writeControl(out, ControlMessage.Screensaver(screensaver))
+      } catch (e: IOException) {
+        Log.w(TAG, "Ekran koruyucu durumu gonderilemedi: ${e.message}")
+      }
+    }
+  }
 
   override fun start() {
     thread(name = "StreamServer-${serverSockets.label}") { acceptLoop() }
@@ -226,7 +240,7 @@ class StreamServer(
     // Eslesmek icin gelen cihaz taninsa bile oturum acamaz; yalnizca (yeniden) eslesebilir (v1.0.8)
     val paired = !hello.pairing && isAuthorized(fingerprint)
     try {
-      writeControl(out, ControlMessage.HelloAck(Protocol.VERSION, paired))
+      writeControl(out, ControlMessage.HelloAck(Protocol.VERSION, paired, screensaver))
     } catch (e: IOException) {
       socket.close()
       return

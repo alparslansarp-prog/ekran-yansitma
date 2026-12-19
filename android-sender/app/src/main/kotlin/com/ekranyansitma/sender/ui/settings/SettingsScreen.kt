@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -36,6 +37,8 @@ import com.ekranyansitma.sender.stream.DeviceName
 import java.text.DateFormat
 import java.util.Date
 import kotlinx.coroutines.launch
+
+private const val PRIVACY_URL = "https://feyluno.com/gizlilik"
 
 /** Ayarlar: TV'de gorunen ad ve eslesmis TV'ler. */
 @Composable
@@ -54,6 +57,11 @@ fun SettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     }
     DisplayNameSection()
     PairedReceiversSection()
+    val uriHandler = LocalUriHandler.current
+    // Tarayici yoksa openUri hata atar
+    TextButton(onClick = { runCatching { uriHandler.openUri(PRIVACY_URL) } }) {
+      Text(stringResource(R.string.settings_privacy))
+    }
   }
 }
 

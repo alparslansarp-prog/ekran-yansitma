@@ -18,7 +18,7 @@ class QrPayloadTest {
   @Test
   fun `yazilan QR geri okunur`() {
     val text = payload().encode()
-    assertTrue(text.startsWith("ekranyansit://pair?v=1&id=$id&h=192.168.16.130&p=47801&fp=$fp&k="))
+    assertTrue(text.startsWith("feyluno://pair?v=1&id=$id&h=192.168.16.130&p=47801&fp=$fp&k="))
     val back = assertNotNull(QrPayload.parse(text))
     assertEquals(id, back.id)
     assertEquals("192.168.16.130", back.host)

@@ -362,4 +362,18 @@ class StreamServerTest {
     Thread.sleep(200)
     openSession(s, device = "Telefon", takeover = false) // start_ack geldiyse kabul edildi
   }
+
+  @Test
+  fun `ekran koruyucu hello_ack'te bildirilir, degisince acik oturuma gonderilir`() {
+    val s = startServer()
+    s.setScreensaver(true)
+    val (control, input) = connect(s)
+    ControlCodec.write(hello(ControlMessage.Role.CONTROL), control.getOutputStream())
+    assertEquals(ControlMessage.HelloAck(Protocol.VERSION, paired = true, screensaver = true), readControl(input))
+    ControlCodec.write(ControlMessage.Start(1920, 1080, 60, 8_000_000, audio = true), control.getOutputStream())
+    assertTrue(readControl(input) is ControlMessage.StartAck)
+
+    s.setScreensaver(false)
+    assertEquals(ControlMessage.Screensaver(active = false), readControl(input))
+  }
 }

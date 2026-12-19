@@ -15,13 +15,13 @@ import javax.crypto.spec.SecretKeySpec
 /**
  * QR eslesmesinin kaniti (docs/protokol.md bolum 3.2):
  *
- * `proof = HMAC-SHA256(k, "EkranYansitma QR eslesme v1|" + gonderici parmak izi + "|" + alici parmak izi)`
+ * `proof = HMAC-SHA256(k, "Feyluno QR eslesme v1|" + gonderici parmak izi + "|" + alici parmak izi)`
  *
  * Parmak izleri her tarafin TLS'te GORDUGU degerlerdir. Gonderici TLS'te yalnizca QR'daki `fp`'yi kabul
  * ettigi icin `k` yalnizca gercek aliciya gider; araya giren biri `k`'yi bilmeden kanit uretemez.
  */
 object QrPairing {
-  private const val LABEL = "EkranYansitma QR eslesme v1|"
+  private const val LABEL = "Feyluno QR eslesme v1|"
 
   fun proof(key: ByteArray, senderFingerprint: String, receiverFingerprint: String): ByteArray {
     require(key.size == QrPayload.KEY_BYTES) { "Anahtar ${QrPayload.KEY_BYTES} bayt olmali" }

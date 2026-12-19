@@ -10,7 +10,7 @@ android {
   namespace = "com.ekranyansitma.sender"
   compileSdk = 36
   defaultConfig {
-    applicationId = "com.ekranyansitma.sender"
+    applicationId = "com.feyluno.sender"
     // AudioPlaybackCapture icin en az Android 10 (API 29)
     minSdk = 29
     targetSdk = 36

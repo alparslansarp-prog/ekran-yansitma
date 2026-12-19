@@ -42,7 +42,7 @@ internal fun StatusCard(
   val context = LocalContext.current
   when (state) {
     CaptureState.Idle -> Unit
-    is CaptureState.Running -> Panel(state.receiver, warning = link?.connected == false && link.problem != null) {
+    is CaptureState.Running -> Panel(state.receiver, warning = link?.screensaver == true || (link?.connected == false && link.problem != null)) {
       Button(onClick = onStop, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.capture_stop)) }
       link?.let { Text(StatusTexts.link(context, it), style = MaterialTheme.typography.bodyLarge) }
       // Baglanti yokken "ses gonderiliyor" denmez; sesin neden kapali oldugu ise her zaman gosterilir

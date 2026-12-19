@@ -48,8 +48,8 @@ class PinPairing(
   random: SecureRandom = SecureRandom(),
 ) {
   enum class Role(val participantId: String) {
-    SENDER("ekranyansitma-sender"),
-    RECEIVER("ekranyansitma-receiver"),
+    SENDER("feyluno-sender"),
+    RECEIVER("feyluno-receiver"),
   }
 
   private val binding = "$senderFingerprint|$receiverFingerprint".toByteArray(Charsets.US_ASCII)
@@ -110,7 +110,7 @@ class PinPairing(
 
   companion object {
     private val PIN_REGEX = Regex("[0-9]{6}")
-    private val KDF_LABEL = "EkranYansitma PIN eslesme v1\u0000".toByteArray(Charsets.US_ASCII)
+    private val KDF_LABEL = "Feyluno PIN eslesme v1\u0000".toByteArray(Charsets.US_ASCII)
     /** NIST 3072 grubunun p'si 3072 bit; anahtar malzemesi en fazla bu boyda. */
     private const val KEYING_BYTES = 384
 

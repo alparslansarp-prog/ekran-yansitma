@@ -57,6 +57,7 @@ import com.ekranyansitma.sender.pairing.QrPairingController
 import com.ekranyansitma.sender.security.DeviceIdentity
 import com.ekranyansitma.sender.stream.DeviceName
 import com.ekranyansitma.sender.stream.Transport
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 
 /** Ana ekran: yansitma durumu, agdaki TV'ler (Baglan / Esles), oynatma modu. */
@@ -103,6 +104,13 @@ fun MainScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
   }
   LaunchedEffect(pinState) {
     val receiver = pairingWith
+    // Ekran koruyucu uyarisi acikken TV'ye 2 sn'de bir sorulur; tusa basilinca uyari kalkar
+    if ((pinState as? PinPairingController.State.EnterPin)?.screensaver == true && receiver != null) {
+      while (true) {
+        delay(SCREENSAVER_POLL_MS)
+        pinPairing.refreshScreensaver(receiver)
+      }
+    }
     if (pinState is PinPairingController.State.Paired && receiver != null) {
       keepLast(receiver.toLast(pairingStore.current()))
     }
@@ -129,7 +137,7 @@ fun MainScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
       cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
     }
   }
-  // Telefonun kendi kamerasiyla okunan QR (ekranyansit://pair baglantisi): once onay, sonra eslesme
+  // Telefonun kendi kamerasiyla okunan QR (feyluno://pair baglantisi): once onay, sonra eslesme
   val pendingLink by PairingLinks.pending.collectAsStateWithLifecycle()
   val linkPayload = remember(pendingLink) { pendingLink?.let(QrPayload::parse) }
   LaunchedEffect(pendingLink) {
@@ -298,6 +306,7 @@ fun MainScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
 private fun FoundReceiver.toLast(records: PairingRecords) =
   LastReceiver(ReceiverList.targetFor(this, records), info.name, info.id)
 
+private const val SCREENSAVER_POLL_MS = 2_000L
 private const val PREFS_NAME = "sender"
 private const val PREF_MODE = "playback_mode"
 private const val PREF_AUDIO_ASKED = "audio_permission_asked"

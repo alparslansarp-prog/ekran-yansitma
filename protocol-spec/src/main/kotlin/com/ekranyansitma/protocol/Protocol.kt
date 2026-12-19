@@ -5,7 +5,7 @@ object Protocol {
   const val VERSION = 1
 
   /** mDNS servis tipi (bolum 2). */
-  const val SERVICE_TYPE = "_ekranyansit._tcp"
+  const val SERVICE_TYPE = "_feyluno._tcp"
 
   /** Kontrol mesaji govdesi en fazla 64 KiB. */
   const val MAX_CONTROL_BYTES = 64 * 1024

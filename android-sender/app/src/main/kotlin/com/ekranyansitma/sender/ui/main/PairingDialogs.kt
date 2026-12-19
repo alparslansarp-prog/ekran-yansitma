@@ -163,7 +163,8 @@ internal fun PinDialog(state: PinPairingController.State, onSubmit: (String) -> 
     is PinPairingController.State.Paired -> state.name
     is PinPairingController.State.Failed -> state.name
   }
-  var pin by remember(state) { mutableStateOf("") }
+  // Ekran koruyucu uyarisi kalkinca yazilan PIN silinmesin: yalniz asama veya onceki sonuc degisince sifirlanir
+  var pin by remember(state.javaClass, (state as? PinPairingController.State.EnterPin)?.notice) { mutableStateOf("") }
   val finished = state is PinPairingController.State.Paired || state is PinPairingController.State.Failed
   AlertDialog(
     onDismissRequest = onDismiss,
@@ -177,6 +178,9 @@ internal fun PinDialog(state: PinPairingController.State, onSubmit: (String) -> 
           is PinPairingController.State.Failed -> Text(failureText(state))
           is PinPairingController.State.EnterPin -> {
             state.notice?.let { Text(noticeText(it), color = MaterialTheme.colorScheme.error) }
+            if (state.screensaver) {
+              Text(stringResource(R.string.pin_tv_screensaver), color = MaterialTheme.colorScheme.error)
+            }
             Text(stringResource(R.string.pin_instruction))
             OutlinedTextField(
               value = pin,

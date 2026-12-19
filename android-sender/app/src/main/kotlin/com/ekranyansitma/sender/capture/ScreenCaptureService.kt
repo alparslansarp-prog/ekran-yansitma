@@ -108,6 +108,10 @@ class ScreenCaptureService : Service() {
 
     override fun onKeyframeNeeded() = onMain { forceKeyframe() }
 
+    override fun onScreensaver(active: Boolean) = onMain {
+      setLink((CaptureSession.link.value ?: LinkStatus()).copy(screensaver = active))
+    }
+
     override fun onVideoBitrateScale(scale: Float) {
       onMain {
         bitrateScale = scale

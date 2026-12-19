@@ -17,6 +17,9 @@ interface StreamReceiver {
   /** Kontrol baglantisi varsa gondericiden anahtar kare ister; yoksa bir sey yapmaz. */
   fun requestKeyframe()
 
+  /** TV ekran koruyucuya girdi veya cikti; bagli gondericiye bildirilir. Arayuz is parcacigindan cagrilabilir. */
+  fun setScreensaver(active: Boolean) {}
+
   /** Geri cagrilar ag is parcaciklarinda gelir. */
   interface Listener {
     fun onConnected(peer: String)

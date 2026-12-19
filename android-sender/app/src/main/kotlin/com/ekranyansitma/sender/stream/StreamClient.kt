@@ -217,6 +217,7 @@ class StreamClient(
         is ControlMessage.HelloAck -> {
           if (reply.v != Protocol.VERSION) throw FatalException(LinkProblem.VERSION, "Alıcı farklı bir protokol sürümü kullanıyor (${reply.v})")
           if (!reply.paired) throw FatalException(LinkProblem.NOT_PAIRED, "Alıcı bu cihazla eşleşmemiş")
+          if (!closed) listener.onScreensaver(reply.screensaver)
         }
         is ControlMessage.Replaced -> throw ReplacedException(reply.by)
         is ControlMessage.Error -> throw if (reply.code == "version") {
@@ -255,6 +256,7 @@ class StreamClient(
         is ControlMessage.StartAck -> return message.session
         is ControlMessage.Replaced -> throw ReplacedException(message.by)
         is ControlMessage.Ping -> pong(message, receivedUs, out)
+        is ControlMessage.Screensaver -> listener.onScreensaver(message.active)
         is ControlMessage.Error -> throw FatalException(LinkProblem.OTHER, "Alıcı oturumu reddetti: ${message.message}")
         else -> Log.w(TAG, "start_ack beklenirken: $message")
       }
@@ -275,6 +277,7 @@ class StreamClient(
       val receivedUs = nowUs()
       when (message) {
         is ControlMessage.Ping -> pong(message, receivedUs, out)
+        is ControlMessage.Screensaver -> listener.onScreensaver(message.active)
         is ControlMessage.KeyframeRequest -> {
           Log.i(TAG, "Alici anahtar kare istedi")
           listener.onKeyframeNeeded()

@@ -167,4 +167,24 @@ class PinPairingControllerTest {
     c.submit(tv, "123456")
     assertEquals(State.Failed("Salon TV", PinPairingController.Error.STORE, "disk dolu"), c.state.value)
   }
+
+  @Test
+  fun `ekran koruyucu uyarisi TV uyaninca kalkar`() {
+    var dreaming = true
+    val inner = FakeTv({ SenderOutcome.Paired })
+    val c = controller(object : PinPairingController.Opener {
+      override fun open(host: String, port: Int) = PinPairingController.Opened.WaitingForPin(
+        (inner.open(host, port) as PinPairingController.Opened.WaitingForPin).session,
+        screensaver = true,
+      )
+
+      override fun screensaverActive(host: String, port: Int) = dreaming
+    })
+    c.start(tv)
+    c.refreshScreensaver(tv)
+    assertEquals(State.EnterPin("Salon TV", screensaver = true), c.state.value)
+    dreaming = false
+    c.refreshScreensaver(tv)
+    assertEquals(State.EnterPin("Salon TV"), c.state.value)
+  }
 }

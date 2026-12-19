@@ -34,11 +34,15 @@ class PinPairingController(
   fun interface Opener {
     @Throws(IOException::class, ProtocolException::class)
     fun open(host: String, port: Int): Opened
+
+    /** TV su an ekran koruyucuda mi; PIN penceresi acikken uyariyi kaldirmak icin sorulur. */
+    @Throws(IOException::class, ProtocolException::class)
+    fun screensaverActive(host: String, port: Int): Boolean = false
   }
 
   sealed interface Opened {
     /** TV PIN'i gosteriyor; [session] PIN girilince kullanilir. */
-    class WaitingForPin(val session: PinSession) : Opened
+    class WaitingForPin(val session: PinSession, val screensaver: Boolean = false) : Opened
 
     /** TV bu cihazi zaten eslesmis sayiyor ama telefonda kaydi yok. */
     data object AlreadyPaired : Opened
@@ -57,7 +61,8 @@ class PinPairingController(
 
     data class Connecting(val name: String) : State
 
-    data class EnterPin(val name: String, val notice: Notice? = null) : State
+    /** [screensaver]: TV ekran koruyucuda, PIN henuz gorunmuyor (v1.1.0). */
+    data class EnterPin(val name: String, val notice: Notice? = null, val screensaver: Boolean = false) : State
 
     data class Checking(val name: String) : State
 
@@ -116,6 +121,23 @@ class PinPairingController(
     _state.value = State.Idle
   }
 
+  /** TV ekran koruyucudan ciktiysa PIN penceresindeki uyariyi kaldirir. */
+  fun refreshScreensaver(receiver: FoundReceiver) {
+    val g = generation
+    executor.execute {
+      val current = _state.value as? State.EnterPin ?: return@execute
+      if (g != generation || !current.screensaver) return@execute
+      val active = try {
+        opener.screensaverActive(receiver.host, receiver.port)
+      } catch (e: IOException) {
+        return@execute
+      } catch (e: ProtocolException) {
+        return@execute
+      }
+      if (g == generation && _state.value == current && !active) _state.value = current.copy(screensaver = false)
+    }
+  }
+
   private fun connect(g: Int, receiver: FoundReceiver, notice: Notice?) {
     val name = receiver.info.name
     val opened = try {
@@ -134,7 +156,7 @@ class PinPairingController(
           return
         }
         session = opened.session
-        _state.value = State.EnterPin(name, notice)
+        _state.value = State.EnterPin(name, notice, opened.screensaver)
       }
       Opened.AlreadyPaired -> fail(g, name, Error.ALREADY_PAIRED)
     }

@@ -10,7 +10,7 @@ android {
   namespace = "com.ekranyansitma.receiver"
   compileSdk = 36
   defaultConfig {
-    applicationId = "com.ekranyansitma.receiver"
+    applicationId = "com.feyluno.receiver"
     // MediaCodec KEY_LOW_LATENCY icin en az Android 11 (API 30)
     minSdk = 30
     targetSdk = 36

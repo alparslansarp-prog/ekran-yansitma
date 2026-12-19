@@ -38,4 +38,11 @@ class LinkStatusTest {
     val ssl = SSLHandshakeException("el sikisma").apply { initCause(CertificateException("parmak izi")) }
     assertEquals(LinkProblem.WRONG_TV, LinkProblem.ofConnectError(ssl))
   }
+
+  @Test
+  fun `ekran koruyucu bilgisi baglaninca korunur, baglanti kopunca silinir`() {
+    val waiting = LinkStatus(screensaver = true)
+    assertEquals(LinkStatus(connected = true, screensaver = true), waiting.next(State.Connected))
+    assertEquals(false, waiting.next(State.Failed(LinkProblem.LOST)).screensaver)
+  }
 }

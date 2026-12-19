@@ -9,6 +9,8 @@ import com.ekranyansitma.sender.stream.LinkStatus
 object StatusTexts {
 
   fun link(context: Context, link: LinkStatus): String {
+    // TV'ye ulasildi ama goruntu gorunmuyor: once kumandada bir tusa basilmali
+    if (link.screensaver) return context.getString(R.string.link_tv_screensaver)
     if (link.connected) return context.getString(R.string.link_connected)
     val problem = when (link.problem) {
       null -> context.getString(R.string.link_connecting)
