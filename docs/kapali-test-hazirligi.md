@@ -81,10 +81,10 @@ uygulamanın telefon ve TV sürümleri için. Bizim iki uygulamamızın işi far
 | TV-LM, TV-ML | LEANBACK_LAUNCHER etkinliği, TV ana ekranında simge | **var** (TV'de paket kaydında görüldü, 16 Aralık) | — |
 | TV-LB, TV-BN | 320×180 banner (xhdpi) **uygulama adıyla**, ≥160×160 simge | var | ad kararı sonrası banner güncellenir |
 | TV-LS | Kurulum, açılış ve testte hata yok | — | TV'de dene |
-| TV-LO, TV-OV, TV-TR | Yatay, kenar taşması yok, tam ekran opak | bilinmiyor | TV'de dene (bekleme ekranı, PIN, QR) |
+| TV-LO, TV-OV, TV-TR | Yatay, kenar taşması yok, tam ekran opak | **geçti** (19 Aralık): bekleme ekranı boşlukları düzeltildi (test-sonuclari/2026-12-19-faz5-adim4-kenar-ve-geri.md); PIN paneli TV'de ölçülmedi | PIN ekranında bak |
 | TV-DP | Bütün işlevler D-pad'le | **tamam görünüyor** (19 Aralık): eşleşmiş cihaz paneli kumanda tuşlarıyla denendi (adb ile; gerçek kumandayla denenmedi) | gerçek kumandayla bak |
 | TV-DM | Menü tuşuna bağımlı değil | bilinmiyor | doğrula |
-| TV-DB | Geri tuşu TV ana ekranına götürür | bekleme ekranında **geçti** (TV'de denendi, 16 Aralık); yansıtma sırasında denenmedi | yansıtma sırasında dene |
+| TV-DB | Geri tuşu TV ana ekranına götürür | **geçti**: bekleme ekranında (16 Aralık) ve yansıtma sırasında (19 Aralık) | — |
 | TV-PS | minSdk ≤ 31 | 30 | — |
 | TV-MT | Dokunmatik ekran ve benzeri donanım "gerekli değil" | var | doğrula |
 | TV-NP | Uygulamadan çıkınca ses sürüyorsa medya kartı; **video uygulamasında video ve ses duraklamalı** | **tamam** (19 Aralık): arka plana geçince ses kısılır (test-sonuclari/2026-12-19-faz5-adim2-arka-plan-sesi.md) | — |

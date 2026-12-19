@@ -204,7 +204,8 @@ fun MainScreen(modifier: Modifier = Modifier) {
     val peer = state.peer
     // Baglanti bitince SurfaceView son kareyi tutar; donuk eski goruntu gostermemek icin ortulur
     if (peer == null) Box(Modifier.fillMaxSize().background(Color.Black))
-    Column(Modifier.safeDrawingPadding().padding(24.dp)) {
+    // TV guvenli alani: kenarlardan %5 (960x540 dp'de yanlarda 48, ust-altta 27 dp; kalite maddesi TV-OV)
+    Column(Modifier.safeDrawingPadding().padding(horizontal = 48.dp, vertical = 28.dp)) {
       if (peer == null) {
         Text(stringResource(R.string.receiver_title), color = Color.White, style = MaterialTheme.typography.headlineMedium)
         Text(stringResource(R.string.receiver_transport, Transport.NAME), color = Color.White)
