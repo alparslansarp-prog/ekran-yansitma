@@ -59,7 +59,7 @@ Android TV için alıcı: telefon ve tablet ekranınızı TV'nizde sesiyle göst
 **Tam açıklama:**
 
 Android TV ve Google TV için ekran yansıtma alıcısı. Telefonunuzdaki veya tabletinizdeki "[AD]" uygulamasından
-gönderilen ekranı ve sesi TV'nizde gösterir.
+gönderilen ekranı ve sesi TV'nizde gösterir. Android tablette de çalışır.
 
 ÖNEMLİ: Bu uygulama tek başına çalışmaz. Android telefonunuza veya tabletinize "[AD]" gönderici uygulamasını
 kurmanız gerekir. Telefon ve TV aynı Wi-Fi ağında olmalıdır.

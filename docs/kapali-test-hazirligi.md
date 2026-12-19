@@ -24,7 +24,6 @@ Bekleyenler:
   "fobe", "fobecast", "fobe mirror", "fobe tv" aramalarında çakışan uygulama görmedi. Marka tescili ve alan adı
   kontrolü sürüyor; karar verilene kadar yükleme yok.
 - **3a:** Play geliştirici hesabı açıldı ve doğrulandı (proje sahibi, 17 Aralık 2026).
-- **2c:** anahtar yedeğinin yeri.
 - **4a:** alan adı (gizlilik politikası ve ileride App Link).
 
 ## Liste
@@ -36,7 +35,7 @@ Bekleyenler:
 | 1c | Sürüm numaraları (0.9.0, versionCode 1) | Claude | Evet | **tamam** (2026-12-16-kapali-test-imza-ve-aab.md) |
 | 2a | Play App Signing | Proje sahibi | Açılınca kapatılamaz | **evet** |
 | 2b | Yükleme anahtarı: proje sahibi `keytool` ile kendisi oluşturur | Proje sahibi | Evet | anahtar oluşturuldu (17 Aralık; yedeği bilgisayar dışında); imzalı paket henüz üretilmedi |
-| 2c | Anahtarın yeri: depo ve OneDrive dışında; şifre parola yöneticisinde; yedek | Proje sahibi | Evet | bekliyor |
+| 2c | Anahtarın yeri: depo ve OneDrive dışında; şifre parola yöneticisinde; yedek | Proje sahibi | Evet | **tamam** (19 Aralık: şifre parola yöneticisinde, yedek bilgisayar dışında) |
 | 2d | Yükleme anahtarı kaybolursa Play destekten sıfırlama | bilgi | — | — |
 | 2e | Release imzası ortam değişkeninden; debug anahtarıyla Play paketi üretilemez (`playBundle`) | Claude | Evet | **tamam** (aynı belge) |
 | 2f | Release kontrolü .aab'yi de tarar | Claude | Evet | **tamam** (aynı belge) |
@@ -54,8 +53,8 @@ Bekleyenler:
 | 4d | Ses kaydı ve kamera izni gerekçeleri | Claude | Evet | **taslak yazıldı** (aynı belge); ses izni öncesi açıklama **eklendi** (test-sonuclari/2026-12-16-yedekleme-ve-ses-aciklamasi.md) |
 | 5a | QR için https App Link | Proje sahibi (alan adı) | — | kapalı testten sonra, üretimden önce |
 | 5b | PIN'de artan bekleme | — | — | **yapıldı** (16 Aralık 2026, tablet → TV'de denendi; telefonla denenecek; docs/test-sonuclari/2026-12-16-pin-artan-bekleme.md) |
-| 6a | 12+ testçi, Google Grubu veya e-posta listesi; 14 gün kesintisiz | Proje sahibi | Evet | bekliyor |
-| 6d | Testçi notu ve geri bildirim kanalı | Taslak Claude | Evet | **taslak yazıldı**; kanal kararı bekliyor (docs/play/testci-notu.md) |
+| 6a | 12+ testçi, Google Grubu veya e-posta listesi; 14 gün kesintisiz | Proje sahibi | Evet | davet **Google Grubu** ile (19 Aralık); liste toplanıyor |
+| 6d | Testçi notu ve geri bildirim kanalı | Taslak Claude | Evet | **taslak yazıldı**; kanal: destek e-postası (19 Aralık, docs/play/testci-notu.md) |
 | 7 | Dahili test kanalından inen paketle telefon duman testi (gecikme, dinleme, PIN, "Durdur", QR) | Claude + proje sahibi | — | yükleme zamanı |
 
 ## 3h. Android TV kalite incelemesi
@@ -83,7 +82,7 @@ uygulamanın telefon ve TV sürümleri için. Bizim iki uygulamamızın işi far
 | TV-LB, TV-BN | 320×180 banner (xhdpi) **uygulama adıyla**, ≥160×160 simge | var | ad kararı sonrası banner güncellenir |
 | TV-LS | Kurulum, açılış ve testte hata yok | — | TV'de dene |
 | TV-LO, TV-OV, TV-TR | Yatay, kenar taşması yok, tam ekran opak | bilinmiyor | TV'de dene (bekleme ekranı, PIN, QR) |
-| TV-DP | Bütün işlevler D-pad'le | kısmen (TV'de dokunma yok; arayüz az) | **evet** |
+| TV-DP | Bütün işlevler D-pad'le | **tamam görünüyor** (19 Aralık): eşleşmiş cihaz paneli kumanda tuşlarıyla denendi (adb ile; gerçek kumandayla denenmedi) | gerçek kumandayla bak |
 | TV-DM | Menü tuşuna bağımlı değil | bilinmiyor | doğrula |
 | TV-DB | Geri tuşu TV ana ekranına götürür | bekleme ekranında **geçti** (TV'de denendi, 16 Aralık); yansıtma sırasında denenmedi | yansıtma sırasında dene |
 | TV-PS | minSdk ≤ 31 | 30 | — |

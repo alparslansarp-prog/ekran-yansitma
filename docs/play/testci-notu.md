@@ -39,12 +39,15 @@ Bilinen sınırlar (hata değil)
 Gizlilik: görüntü ve ses yalnızca evinizdeki ağ içinde telefonunuzdan TV'nize gider; bana veya internete
 gönderilmez. Uygulama kullanım verisi toplamaz, bu yüzden ne gördüğünüzü ancak siz yazarsanız öğrenebilirim.
 
-Geri bildirim: [geri bildirim adresi]. Yazarken şunları ekleyin: telefon modeli, TV markası ve modeli, ne
+Geri bildirim: altayturkalparslan@gmail.com. Yazarken şunları ekleyin: telefon modeli, TV markası ve modeli, ne
 yaptığınız, ne olduğu, varsa ekran fotoğrafı.
 
 Teşekkürler!
 
-## Geri bildirim kanalı seçenekleri (karar proje sahibinde)
+## Geri bildirim kanalı
+
+**Karar (19 Aralık 2026):** e-posta (altayturkalparslan@gmail.com). Testçi daveti Google Grubu ile. Aşağıdaki tablo
+karar öncesi değerlendirilen seçeneklerdir.
 
 | Seçenek | Artı | Eksi |
 | --- | --- | --- |
