@@ -228,12 +228,15 @@ class StreamClient(
         null -> throw IOException("Alıcı bağlantıyı kapattı")
         else -> throw ProtocolException("hello_ack beklenirken: $reply")
       }
-      writeControl(out, ControlMessage.SetPlaybackMode(playbackMode))
+      val sentMode = playbackMode
+      writeControl(out, ControlMessage.SetPlaybackMode(sentMode))
       writeControl(out, checkNotNull(startMessage))
       val token = awaitStartAck(input, out)
       takeover = false
       control.soTimeout = CONTROL_IDLE_TIMEOUT_MS
       controlOut = out
+      // Baglanirken degistirilen mod: o sirada controlOut yoktu, setPlaybackMode gonderemedi
+      playbackMode.let { if (it != sentMode) writeControl(out, ControlMessage.SetPlaybackMode(it)) }
       Log.i(TAG, "Oturum acildi (${connector.label}): $host:$port, mod=$playbackMode")
       mediaThread = thread(name = "StreamClient-media") { mediaSession(token, control) }
       controlLoop(input, out)

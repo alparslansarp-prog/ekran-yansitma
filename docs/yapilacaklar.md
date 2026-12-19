@@ -163,3 +163,5 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
   kaydırır (bkz. protokol 6.3); şu ana kadar hiç görülmedi, olursa kaydı var.
 
 - [ ] **FAZ 10 (mağaza öncesi):** gizlilik politikasının (site/gizlilik.html, KVKK maddeleri) hukuki incelemesi.
+- [ ] **FAZ 8 (ses):** uzun Film oturumunda ses görüntünün ~200 ms önüne geçti (19 Aralık, durağan ekranda iki pencere;
+  docs/test-sonuclari/2026-12-19-mod-secimi.md). Kapalı testten önce uzun oturumla yinelenmeli.

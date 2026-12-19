@@ -121,6 +121,19 @@ class StreamClientTest {
   }
 
   @Test
+  fun `baglanirken degistirilen mod aliciya yine ulasir`() {
+    client.start(start)
+    val (control, controlIn) = acceptControl()
+    ControlCodec.write(ControlMessage.HelloAck(Protocol.VERSION, paired = true), control.getOutputStream())
+    ControlCodec.read(controlIn) // playback_mode (Film)
+    ControlCodec.read(controlIn) // start
+    // Kullanici tam bu arada modu degistirir: oturum henuz acilmadi
+    client.setPlaybackMode(ControlMessage.PlaybackMode.LOW_LATENCY)
+    ControlCodec.write(ControlMessage.StartAck("belirtec"), control.getOutputStream())
+    assertEquals(ControlMessage.SetPlaybackMode(ControlMessage.PlaybackMode.LOW_LATENCY), ControlCodec.read(controlIn))
+  }
+
+  @Test
   fun `start_ack beklenirken gelen ping'e pong doner`() {
     client.start(start)
     val (control, controlIn) = acceptControl()
