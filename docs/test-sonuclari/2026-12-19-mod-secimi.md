@@ -30,3 +30,13 @@ yeniden denendi. Bu açık, proje sahibinin anlattığı akışta oluşmaz.
 
 15:06'da başlayıp uzun süren Film oturumunda 15:17 ve 15:22 pencerelerinde ses, görüntünün ~200–225 ms önündeydi
 (ses ~235 ms, görüntü ~430–460 ms). O sırada kare sayısı azdı (durağan ekran). İncelenmedi.
+
+## Proje sahibinin Oyun / sunum dinlemesi (logla doğrulama)
+
+Proje sahibi: "kesinti yok, ses kalitesi oldukça iyi, dudak uyumsuzluğu yok denecek kadar az."
+
+- Logda `LOW_LATENCY` oturumları var: 15:35:48–15:38:10 (arada Film'e geçiş), 15:40:22–15:41:06, 15:47:48–15:50:10.
+  Görüntü ~45–57 ms; ses kesinti sayacı oturum içinde en çok 1 → 7.
+- **Uyuşmayan nokta:** aynı pencerelerde ses, görüntünün **360–540 ms gerisinde** ölçüldü. Konuşan bir yüzde bunun
+  fark edilmesi beklenir. İzlenen içerik bilinmiyor (testlerde kullanılan video konuşmasız bir animasyon).
+  Gözle doğrulanmadı.

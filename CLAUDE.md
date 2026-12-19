@@ -27,7 +27,7 @@ Ticari ekran yansıtma uygulaması (rakipler: LetsView, 1001TVs). Kullanıcı te
 - Protokol v1.1.0: `_feyluno._tcp`, `feyluno://pair`. Barındırma: Cloudflare Pages + E-posta Yönlendirme (docs/alan-adi-kurulumu.md; sayfa site/gizlilik.html).
 - Güncel APK'lar: gönderici sha1 `543de2eb…` (mod düzeltmesi, docs/test-sonuclari/2026-12-19-mod-secimi.md), alıcı `cfa9b78a…` (docs/test-sonuclari/2026-12-19-feyluno-telefon-turu.md; yalnız Oyun / sunum dinlemesi bekliyor). Yükleme listesi: docs/play/yukleme-oncesi-kontrol.md; **onaysız Play'e yükleme yok**.
 - Testçiler: Google Grubu feyluno-testileri@googlegroups.com (davetle; hedef 15–20, bir kısmı Android TV sahibi).
-- Gizlilik metninde veri sorumlusu proje sahibi (19 Aralık); hukuki inceleme mağaza öncesine (FAZ 10).
+- Gizlilik metni **onaylandı** (19 Aralık): veri sorumlusu Alparslan Sarp, yazışmalar en fazla 2 yıl; hukuki inceleme mağaza öncesine (FAZ 10).
 
 ## Mimari (MVP)
 

@@ -7,10 +7,10 @@ Sıra: A → B → (onay) → C → D → E. F, kapalı testten önce.
 
 ## A. Yüklemeden önce
 
-- [ ] Oyun / sunum modunda 1 dakika dinleme (proje sahibi; 19 Aralık'ta logda bu moda geçiş yoktu).
+- [x] Oyun / sunum modunda dinleme (proje sahibi, 19 Aralık; logla doğrulandı).
 - [ ] https://feyluno.com/gizlilik açılıyor (docs/alan-adi-kurulumu.md).
 - [ ] destek@feyluno.com'a yazılan deneme e-postası geliyor (politika bu adresi veriyor).
-- [ ] Gizlilik metnindeki veri sorumlusu adı ve "en fazla 2 yıl saklanır" süresi onaylandı.
+- [x] Gizlilik metni, veri sorumlusu adı ve "en fazla 2 yıl" süresi onaylandı (19 Aralık).
 - [ ] Kod donduruldu: bundan sonra değişiklik olursa telefon turunun etkilenen adımları yinelenir.
 
 ## B. İmzalı paket (proje sahibi, kendi PowerShell penceresinde)
