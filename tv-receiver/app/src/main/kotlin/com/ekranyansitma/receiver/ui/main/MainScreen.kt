@@ -1,11 +1,13 @@
 package com.ekranyansitma.receiver.ui.main
 
 import com.ekranyansitma.protocol.ControlMessage.PlaybackMode
+import android.app.Activity
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import android.view.WindowManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,6 +45,7 @@ import com.ekranyansitma.receiver.discovery.DiscoveryAdvertiser
 import com.ekranyansitma.receiver.stream.BackgroundShutdown
 import com.ekranyansitma.receiver.stream.ReceiverController
 import com.ekranyansitma.receiver.stream.StreamReceiver
+import com.ekranyansitma.receiver.stream.Screensaver
 import com.ekranyansitma.receiver.stream.SecureReceiver
 import com.ekranyansitma.receiver.stream.TdlsCleaner
 import com.ekranyansitma.receiver.stream.Transport
@@ -61,6 +64,17 @@ fun MainScreen(modifier: Modifier = Modifier) {
   val advertiser = remember { DiscoveryAdvertiser(context.applicationContext, SecureReceiver.PORT) }
   val discovery by advertiser.state.collectAsStateWithLifecycle()
 
+  // Ekran yalnizca yansitma surerken acik tutulur (TV kalite maddesi TV-BY: bostayken ekran koruyucu engellenmez).
+  // Yansitirken tutmak sart: ekran koruyucu goruntunun ustunu kapatir (Grundig Google TV'de olculdu).
+  // Bayrak pencereye dogrudan verilir: View.keepScreenOn, ekran koruyucudayken baslayan bir yansitma bitince
+  // pencerede takili kaliyordu (19 Aralik 2026, Grundig Google TV).
+  val window = (context as? Activity)?.window
+  val streaming = state.peer != null
+  DisposableEffect(window, streaming) {
+    if (streaming) window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    onDispose { window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+  }
+
   val tdls = remember { TdlsCleaner(context) }
   val wifiLock = remember { WifiLatencyLock(context) }
   val pinPrompt by SecureReceiver.pinPrompt.collectAsStateWithLifecycle()
@@ -71,6 +85,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
   DisposableEffect(controller, lifecycleOwner) {
     var receiver: StreamReceiver? = null
     val main = Handler(Looper.getMainLooper())
+    val screensaver = Screensaver(context).apply { start() }
     val services = BackgroundShutdown(
       BackgroundShutdown.DELAY_MS,
       scheduler = { delayMs, action ->
@@ -96,6 +111,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
         receiver = null
         wifiLock.release()
       },
+      keepAlive = { screensaver.active },
     )
     val observer = LifecycleEventObserver { _, event ->
       when (event) {
@@ -111,6 +127,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
     onDispose {
       lifecycleOwner.lifecycle.removeObserver(observer)
       services.dispose()
+      screensaver.stop()
       controller.release()
     }
   }
@@ -144,7 +161,6 @@ fun MainScreen(modifier: Modifier = Modifier) {
     AndroidView(
       factory = { ctx ->
         SurfaceView(ctx).apply {
-          keepScreenOn = true
           holder.addCallback(object : SurfaceHolder.Callback {
             override fun surfaceCreated(holder: SurfaceHolder) {
               controller.attachSurface(holder.surface)

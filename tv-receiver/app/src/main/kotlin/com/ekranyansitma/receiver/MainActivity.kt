@@ -1,7 +1,6 @@
 package com.ekranyansitma.receiver
 
 import android.os.Bundle
-import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -19,9 +18,6 @@ class MainActivity : ComponentActivity() {
     super.onCreate(savedInstanceState)
 
     enableEdgeToEdge()
-    // Alici ekrandayken (beklerken de) TV uyumasin ve ekran koruyucu acilmasin: ekran koruyucu
-    // yansitilan goruntunun ustunu kapatir (Grundig Google TV'de olculdu: goruntu hic cozulmedi).
-    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     hideSystemBars()
     setContent {
       EkranYansitmaTVTheme { Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { MainNavigation() } }

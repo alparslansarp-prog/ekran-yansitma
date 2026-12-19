@@ -74,6 +74,22 @@ class BackgroundShutdownTest {
   }
 
   @Test
+  fun `ekran koruyucu acikken kapanmaz, koruyucu yokken kapanir`() {
+    var screensaver = true
+    var kept = 0
+    val s = BackgroundShutdown(60_000, scheduler, {}, { kept++ }, { screensaver })
+    s.onForeground()
+    s.onBackground()
+    scheduler.advance(60_000)
+    scheduler.advance(60_000)
+    assertEquals(0, kept)
+    assertEquals(1, scheduler.pendingCount)
+    screensaver = false
+    scheduler.advance(60_000)
+    assertEquals(1, kept)
+  }
+
+  @Test
   fun `ekran kapaninca bekleyen iptal edilir ve kapatilir`() {
     shutdown.onForeground()
     shutdown.onBackground()

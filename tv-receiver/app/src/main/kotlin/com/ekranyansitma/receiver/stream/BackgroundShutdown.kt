@@ -15,6 +15,8 @@ class BackgroundShutdown(
   private val scheduler: Scheduler,
   private val start: () -> Unit,
   private val stop: () -> Unit,
+  /** Sure dolunca dogruysa kapatilmaz, sure yeniden baslar (ekran koruyucu acikken). */
+  private val keepAlive: () -> Boolean = { false },
 ) {
 
   fun interface Scheduler {
@@ -40,9 +42,16 @@ class BackgroundShutdown(
   /** Uygulama arka planda (ON_STOP). */
   fun onBackground() {
     if (!running || pending != null) return
+    scheduleStop()
+  }
+
+  private fun scheduleStop() {
     pending = scheduler.schedule(delayMs) {
       pending = null
-      if (running) {
+      if (!running) return@schedule
+      if (keepAlive()) {
+        scheduleStop()
+      } else {
         stop()
         running = false
       }

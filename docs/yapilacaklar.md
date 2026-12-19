@@ -63,6 +63,9 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
   | **Toplam** | **557** | **468** | **467** |
   | Ölçülen ses gecikmesi | 564 | 474 | 474 |
 
+  **Öncelikli iyileştirme (proje sahibi, 19 Aralık 2026):** bütçedeki en büyük kalem 300 ms'lik güvenlik payı;
+  ağ durumuna göre uyarlanması (takılma seyrek ve küçükken payın hızla küçülmesi) ilk ele alınacak.
+
   Ses kodlayıcısı **Opus**'tur (AAC değil). TV'nin hoparlör işlemesi bu sayılarda yok. Açık noktalar: (1) göndericinin
   "yakalama → kodlayıcı çıkışı" günlüğü YouTube çalarken ~37 ms gösteriyor, okuma 95 ms iken bu olamaz; zaman damgası
   hesabı (`AudioCapture.realPtsUs`) incelenmeli, bütçede o satır kullanılmadı; (2) kodlama ile gönderim bekleyişi ayrı
@@ -82,6 +85,8 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
 - [ ] **Paylaşım penceresi doğrudan tüm ekranı sorsun mu?** Şu an Android'in varsayılanı "Tek bir uygulamayı paylaş" (adım 9 raporu).
 
 ## Bilinen ve ertelenen konular
+- [ ] **Ekran koruyucudayken bağlanınca görüntü tuşa basılana dek görünmüyor** (19 Aralık, FAZ 5 adım 1). İstenirse
+  telefona "TV ekran koruyucuda, kumandada bir tuşa basın" bildirilir (protokol eki gerekir); ürün kararı.
 - [ ] **TV'de eşleşmiş telefonları silme arayüzü → FAZ 5.** Telefon tarafı hazır: silinince yeniden eşleşme öneriyor.
 - [ ] **Modem 2,4 GHz ↔ 5 GHz istemcileri arasında trafik geçirmiyor (12 Aralık 2026, ofis ağı).**
   Aynı ağ adına bağlı iki cihazdan biri 2,4 GHz'te, diğeri 5 GHz'teyken birbirlerine ulaşamıyorlar:
