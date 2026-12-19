@@ -130,8 +130,6 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
   Ad, devralma mesajında diğer cihazda ve TV'de görünür. Gizlilik politikasında belirtilmeli (FAZ 10).
 - [ ] **TV'de arka plandan dönünce görüntü ~3 sn gecikiyor** (oturum sürüyorsa yeni kod çözücü anahtar kare
   bekliyor). Yüzey yeniden oluşunca hemen anahtar kare istenmeli. FAZ 5 (TV) veya adım 9.
-- [ ] **TV arka plandayken ses 60 sn boyunca çalmaya devam ediyor** (sonra sunucu kapanınca durur). İstenirse
-  arka plana geçer geçmez ses kısılabilir; ürün kararı, FAZ 5.
 - [ ] **Android 17 yerel ağ izni (`ACCESS_LOCAL_NETWORK`) — hedef API 37'ye çıkınca.** Kaynaklara göre
   (10 Aralık 2026 web araştırması, cihazda henüz doğrulanmadı): API 37'yi hedefleyen uygulama, yerel ağdaki
   her TCP/UDP bağlantısı ve mDNS (`NsdManager`) için bu çalışma zamanı iznine ihtiyaç duyar (izin grubu

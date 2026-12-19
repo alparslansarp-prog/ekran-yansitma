@@ -85,6 +85,16 @@ class AudioPlayer(private val listener: Listener) {
   private val inputPts = InputPtsQueue()
   private val zeros = ByteArray((PlayoutScheduler.MAX_SILENCE_US * SAMPLE_RATE / 1_000_000L).toInt() * BYTES_PER_FRAME)
 
+  /**
+   * Sesi kisar; calma ve zamanlama surer, boylece geri acilinca senkron bozulmaz. Uygulama arka plandayken
+   * kullanilir (TV kalite maddesi TV-NP).
+   */
+  var muted = false
+    set(value) {
+      field = value
+      track?.setVolume(if (value) 0f else 1f)
+    }
+
   /** Yakalamadan hoparlore hedef sure (µs); henuz belirlenmediyse 0. Goruntu senkronu icin. */
   val playoutTargetUs: Long
     get() = scheduler.targetUs
@@ -158,6 +168,7 @@ class AudioPlayer(private val listener: Listener) {
       // Gecikmeyi tampon boyu degil [PlayoutScheduler] belirler; tampon yalnizca hedefi tasiyacak kadar buyuk.
       .setBufferSizeInBytes(maxOf(minBuffer, TRACK_BUFFER_BYTES))
       .build()
+    if (muted) t.setVolume(0f)
     t.play()
     scheduler.trackCapacityUs = t.bufferSizeInFrames * 1_000_000L / SAMPLE_RATE
     Log.i(TAG, "Ses basladi: ${c.name}, AudioTrack tamponu ${t.bufferSizeInFrames * 1000 / SAMPLE_RATE} ms (kapasite ${t.bufferCapacityInFrames * 1000 / SAMPLE_RATE} ms), " +

@@ -88,7 +88,7 @@ uygulamanın telefon ve TV sürümleri için. Bizim iki uygulamamızın işi far
 | TV-DB | Geri tuşu TV ana ekranına götürür | bekleme ekranında **geçti** (TV'de denendi, 16 Aralık); yansıtma sırasında denenmedi | yansıtma sırasında dene |
 | TV-PS | minSdk ≤ 31 | 30 | — |
 | TV-MT | Dokunmatik ekran ve benzeri donanım "gerekli değil" | var | doğrula |
-| TV-NP | Uygulamadan çıkınca ses sürüyorsa medya kartı; **video uygulamasında video ve ses duraklamalı** | **ihlal:** arka planda ses 60 sn sürüyor (yapilacaklar.md) | **evet**: arka plana geçince ses kısılır/durur |
+| TV-NP | Uygulamadan çıkınca ses sürüyorsa medya kartı; **video uygulamasında video ve ses duraklamalı** | **tamam** (19 Aralık): arka plana geçince ses kısılır (test-sonuclari/2026-12-19-faz5-adim2-arka-plan-sesi.md) | — |
 | TV-BU, TV-BY | Etkin yansıtmada ekran koruyucuyu engelle, boştayken engelleme | **TV-BY tamam** (19 Aralık): ekran yalnız yansıtmada açık (test-sonuclari/2026-12-19-faz5-adim1-ekran-acik.md) | — |
 | TV-WB, reklam, oyun, PiP maddeleri | Uygulamada yok | uygulanmaz | — |
 | TV-ME | Düşük RAM'li cihazda bellek sınırları | bilinmiyor | FAZ 8 uyumluluk testi |

@@ -115,9 +115,13 @@ fun MainScreen(modifier: Modifier = Modifier) {
     )
     val observer = LifecycleEventObserver { _, event ->
       when (event) {
-        Lifecycle.Event.ON_START -> services.onForeground()
+        Lifecycle.Event.ON_START -> {
+          controller.setInBackground(false)
+          services.onForeground()
+        }
         Lifecycle.Event.ON_STOP -> {
           Log.i(TAG, "Arka plana gecildi; ${BackgroundShutdown.DELAY_MS / 1000} sn sonra sunucu kapanacak")
+          controller.setInBackground(true)
           services.onBackground()
         }
         else -> Unit

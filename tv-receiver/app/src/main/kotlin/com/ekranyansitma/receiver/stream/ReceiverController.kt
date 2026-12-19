@@ -50,6 +50,7 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener, Audio
   /** Ses goruntuden bagimsiz: kod cozucusu ayri, kilidi ayri (biri digerini bekletmesin). */
   private val audioLock = Any()
   @Volatile private var audio: AudioPlayer? = null
+  private var audioMuted = false
 
   /**
    * Film modunda (varsayilan) goruntu kareleri sesin hedef gecikmesine gore bekletilir; Oyun/sunum
@@ -104,6 +105,17 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener, Audio
     stopAudio()
   }
 
+  /** Uygulama arka plana gecince ses hemen kisilir, one donunce acilir. */
+  fun setInBackground(background: Boolean) {
+    synchronized(audioLock) {
+      audioMuted = background
+      audio?.let {
+        it.muted = background
+        Log.i(TAG, if (background) "Arka planda: ses kisildi" else "On planda: ses acildi")
+      }
+    }
+  }
+
   private fun stopAudio() {
     synchronized(audioLock) {
       audio?.release()
@@ -127,7 +139,7 @@ class ReceiverController : StreamReceiver.Listener, VideoDecoder.Listener, Audio
         latency.clockSample()?.let { audioArrival.add(nowUs() - (frame.ptsUs - it.offsetUs)) }
       }
       synchronized(audioLock) {
-        if (frame.type == MediaFrameType.AUDIO_CONFIG && audio == null) audio = AudioPlayer(this)
+        if (frame.type == MediaFrameType.AUDIO_CONFIG && audio == null) audio = AudioPlayer(this).also { it.muted = audioMuted }
         audio?.submit(frame)
       }
       return
