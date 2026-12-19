@@ -48,6 +48,26 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
   göndericide Wi-Fi kilidini dene, Oyun / sunum'daki ~0,4 sn ses gecikmesini de ele al
   (docs/test-sonuclari/2026-12-16-telefon-turu.md).
 
+- [ ] **Asıl darboğaz ses yolu: ~470 ms (Film modu görüntüyü de buna uyduruyor)** (proje sahibinin 19 Aralık 2026 eki).
+  Ses gecikmesini kalem kalem ayıran bütçe çıkarılacak. Şimdi kod değiştirilmez. İlk taslak, 17 Aralık kayıtlarından
+  (YouTube, ofis 5 GHz, → Grundig TV; medyan ms; kalemler ayrı medyanlardan, toplam birkaç ms tutmayabilir):
+
+  | Kalem | A37, Film | A37, Oyun / sunum | Tab S10+, Film |
+  | --- | --- | --- | --- |
+  | Yakalama → uygulamanın okuması | 95 | 95 | 95 |
+  | Opus kodlama + gönderime kadar | 21 | 21 | 21 |
+  | Ağ + TV'de kod çözme | 6 | 4 | 6 |
+  | Güvenlik (takılma) payı | 300 | 213 | 210 |
+  | TV'nin ses çıkışı (AudioTrack'in bildirdiği) | 100 | 100 | 100 |
+  | Parça süresi + sabit pay (koddan) | 35 | 35 | 35 |
+  | **Toplam** | **557** | **468** | **467** |
+  | Ölçülen ses gecikmesi | 564 | 474 | 474 |
+
+  Ses kodlayıcısı **Opus**'tur (AAC değil). TV'nin hoparlör işlemesi bu sayılarda yok. Açık noktalar: (1) göndericinin
+  "yakalama → kodlayıcı çıkışı" günlüğü YouTube çalarken ~37 ms gösteriyor, okuma 95 ms iken bu olamaz; zaman damgası
+  hesabı (`AudioCapture.realPtsUs`) incelenmeli, bütçede o satır kullanılmadı; (2) kodlama ile gönderim bekleyişi ayrı
+  ölçülmüyor; (3) YouTube yokken okuma ~31 ms, artışın nedeni bilinmiyor.
+
 ## FAZ 8: uyumluluk testi cihazları
 - [ ] **Eski Android TV (proje sahibinin evinde; 12 Aralık 2026'da bildirildi).** Model ve Android sürümü
   **bekleniyor** (proje sahibi bildirecek). Bilgi gelince ilk bakılacaklar:
@@ -87,7 +107,8 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
 - [x] **PIN denemelerinde artan bekleme süresi** — yapıldı (16 Aralık 2026, protokol v1.0.10; 30 sn / 60 sn /
   5 dk; docs/test-sonuclari/2026-12-16-pin-artan-bekleme.md). Tablet → TV'de denendi.
   - [x] Telefonla (A37) denendi (16 Aralık; docs/test-sonuclari/2026-12-16-telefon-turu.md).
-  - [ ] **Yükleme öncesi:** telefonda Oyun / sunum modunda dinleme (QR ve Film dinlemesi 17 Aralık'ta geçti).
+  - [x] QR (17 Aralık) ve iki modda dinleme (Film 17, Oyun / sunum 19 Aralık'ta bildirildi) tamam.
+  - [ ] Yeni APK yüklenmeden önce telefon turu (gecikme, dinleme, PIN, "Durdur") son sürümle yinelenecek.
   - [ ] FAZ 8'de değerlendir: sayaç bellekte (TV uygulaması yeniden başlayınca sıfırlanır) ve kilit bütün
     gönderenler için ortak (aynı ağdaki bir cihaz PIN yolunu başkalarına da kapatabilir; QR açık kalır).
 - [ ] **FAZ 8 (UDP değerlendirmesi) için ipucu.** Akıştaki takılmaların çoğu 200–230 ms; bu, TCP'nin

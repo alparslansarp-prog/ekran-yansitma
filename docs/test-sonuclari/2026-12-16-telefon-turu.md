@@ -1,7 +1,7 @@
 # Telefon turu — Galaxy A37 5G → Grundig Google TV (16 Aralık 2026)
 
-**Sonuç (17 Aralık 2026 itibarıyla): PIN, "Durdur", gecikme, QR ve Film modunda dinleme geçti; Oyun / sunum modunda
-dinleme bekliyor.** FAZ 4 kapanış şartı bu dinleme yapılınca karşılanır. 16 Aralık'taki ilk turda QR ve dinleme
+**Sonuç (19 Aralık 2026): tur tamamlandı. PIN, "Durdur", gecikme, QR ve iki modda dinleme geçti.** Telefon şartı
+bu APK'lar (`226739f7…` / `d596eb4e…`) için karşılandı. 16 Aralık'taki ilk turda QR ve dinleme
 doğrulanamamıştı (aşağıda); 17 Aralık sonuçları belgenin sonunda.
 
 - Gönderici: A37 (R6GL700148A, Android 17), temiz kurulum, sha1 `226739f7…`.
@@ -48,7 +48,8 @@ Aynı APK'lar, aynı ağ (ofis, 5 GHz 5260 MHz; telefon RSSI −58, tablet −55
 
 - **QR:** proje sahibi A37 ile TV'deki kodu okuttu; TV logunda 09:10:59 "QR ile eslesti". Geçti.
 - **Dinleme, Film:** proje sahibi YouTube ile dinledi: "ses kalitesi iyi, kesinti duymadım".
-- **Dinleme, Oyun / sunum:** bekliyor.
+- **Dinleme, Oyun / sunum:** proje sahibi 1 dakika dinledi (19 Aralık'ta bildirdi): kesinti yok, sesin geride gelmesi
+  rahatsız etmedi. Bu oturum logdan doğrulanmadı (kayıtlar silinmişti); proje sahibinin beyanıdır.
 - **Bildirilen sorun:** Film modunda TV'de ses ve görüntü yaklaşık 1 sn geride (gözle tahmin).
 
 ### Ölçümler

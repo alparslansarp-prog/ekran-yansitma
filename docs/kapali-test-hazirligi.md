@@ -20,7 +20,9 @@ Proje sahibinin 16 Aralık 2026'da onayladığı kontrol listesi ve kararlar. Bi
 | 6c | Gönderici kapalı testi FAZ 5 ile **paralel** başlar. Alıcı, FAZ 5'teki TV kalite listesinin zorunlu maddeleri bitince TV kanalına gönderilir. |
 
 Bekleyenler:
-- **1a/1b:** uygulama kimliği ve marka adı (proje sahibi bu hafta).
+- **1a/1b:** uygulama kimliği ve marka adı. Aday **"fobe"** (19 Aralık 2026): proje sahibi Google Play Türkiye'de
+  "fobe", "fobecast", "fobe mirror", "fobe tv" aramalarında çakışan uygulama görmedi. Marka tescili ve alan adı
+  kontrolü sürüyor; karar verilene kadar yükleme yok.
 - **3a:** Play geliştirici hesabı açıldı ve doğrulandı (proje sahibi, 17 Aralık 2026).
 - **2c:** anahtar yedeğinin yeri.
 - **4a:** alan adı (gizlilik politikası ve ileride App Link).
@@ -116,5 +118,5 @@ Tek şifre: PKCS12 dosyasında dosya şifresi ile anahtar şifresi aynıdır; de
 
 1. `allowBackup` kapalı; bulut yedeği ve cihaz aktarımı hariç. **Yapıldı.**
 2. Ses izni penceresinden önce açıklama. **Yapıldı.**
-3. Mağaza dili yalnız Türkçe, hedef yaş 18+, kategori Araçlar. Destek e-postası **henüz verilmedi**.
+3. Mağaza dili yalnız Türkçe, hedef yaş 18+, kategori Araçlar. Destek e-postası verildi (17 Aralık, magaza-sayfasi.md).
 4. Play Console açılınca: alıcı **iç test kanalında Android TV'ye dağıtılabiliyor mu** doğrulanacak; elle APK son çare.
