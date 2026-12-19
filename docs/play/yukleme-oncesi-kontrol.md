@@ -80,6 +80,6 @@ Console gösterecek; kapalı test için hepsi doldurulur.
 | Telefon ekran görüntüleri (en az 2) | Claude cihazdan alır |
 | TV ekran görüntüsü 1920×1080 (PIN ve QR görünmeden) | Claude cihazdan alır |
 | TV banner'ı 1280×720 | Claude (mevcut çizimden) |
-| 12 testçi, Google Grubu adı ve adresi; 14 gün kesintisiz (uygulama başına) | Proje sahibi |
+| 12+ testçiyi gruba eklemek (feyluno-testileri@googlegroups.com); 14 gün kesintisiz (uygulama başına) | Proje sahibi |
 
 Hazır: 512×512 simge (docs/marka/play-simge-512.png), mağaza metinleri (magaza-sayfasi.md).

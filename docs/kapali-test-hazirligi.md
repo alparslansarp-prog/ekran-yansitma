@@ -52,8 +52,8 @@ Bekleyenler:
 | 4d | Ses kaydı ve kamera izni gerekçeleri | Claude | Evet | **taslak yazıldı** (aynı belge); ses izni öncesi açıklama **eklendi** (test-sonuclari/2026-12-16-yedekleme-ve-ses-aciklamasi.md) |
 | 5a | QR için https App Link (aşağıda) | Claude + proje sahibi | — | kapalı testten sonra, üretimden önce |
 | 5b | PIN'de artan bekleme | — | — | **yapıldı** (16 Aralık 2026, tablet → TV'de denendi; telefonla denenecek; docs/test-sonuclari/2026-12-16-pin-artan-bekleme.md) |
-| 6a | 12+ testçi, Google Grubu veya e-posta listesi; 14 gün kesintisiz | Proje sahibi | Evet | davet **Google Grubu** ile (19 Aralık); liste toplanıyor |
-| 6d | Testçi notu ve geri bildirim kanalı | Taslak Claude | Evet | **taslak yazıldı**; kanal: destek e-postası (19 Aralık, docs/play/testci-notu.md) |
+| 6a | 12+ testçi, Google Grubu; 14 gün kesintisiz | Proje sahibi | Evet | grup **oluşturuldu** (19 Aralık): feyluno-testileri@googlegroups.com; testçiler ekleniyor, hedef 15–20 |
+| 6d | Testçi notu ve geri bildirim kanalı | Taslak Claude | Evet | not grup davetinden sonraki adımlara göre güncellendi; katılım bağlantıları kanal açılınca (docs/play/testci-notu.md) |
 | 7 | Dahili test kanalından inen paketle telefon duman testi (gecikme, dinleme, PIN, "Durdur", QR) | Claude + proje sahibi | — | yükleme zamanı |
 
 ## 3h. Android TV kalite incelemesi
@@ -143,3 +143,11 @@ Tek şifre: PKCS12 dosyasında dosya şifresi ile anahtar şifresi aynıdır; de
 
 feyluno.com.tr → feyluno.com yönlendirmesi alan adı firmasının "URL yönlendirme" hizmetiyle yapılır (yönlendirmenin
 HTTPS'te de çalışıp çalışmadığı firmaya sorulmalı). Fiyat ve koşullar kurulum sırasında doğrulanır.
+
+## 6a. Testçi grubu (19 Aralık 2026)
+
+- Adres: https://groups.google.com/g/feyluno-testileri
+- Grup e-postası: **feyluno-testileri@googlegroups.com** (Play Console'da kapalı test kanalı açılınca testçi listesi)
+- Ayarlar: yalnız davetle katılım; üyeleri yalnız yöneticiler görür; yalnız yöneticiler yayın yapar.
+- Hedef 15–20 kişi, bir kısmı Android TV sahibi. 12 testçi / 14 gün şartı uygulama başına (3d).
+- Testçi, gruptaki hesabıyla her iki uygulamanın katılım bağlantısında "Test kullanıcısı ol"a basar.

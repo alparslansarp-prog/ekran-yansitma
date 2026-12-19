@@ -1,27 +1,34 @@
 # Testçi notu ve geri bildirim taslağı (6d)
 
-Durum: **taslak.** `[katılım bağlantısı]`, `[geri bildirim adresi]` proje sahibinden gelecek.
+Durum: **taslak.** Yalnız iki Play katılım bağlantısı eksik (kapalı test kanalı açılınca Play Console verir).
+Grup: https://groups.google.com/g/feyluno-testileri (feyluno-testileri@googlegroups.com).
 Şart: uygulama başına en az 12 testçi, 14 gün **kesintisiz** katılım (testçi kanaldan çıkarsa sayılmaz).
 
-## Davet mesajı (testçilere gönderilecek)
+## Testçi notu (grup davetini kabul edenlere gönderilecek)
 
 Merhaba,
 
-Telefon ekranını Android TV'ye yansıtan Feyluno uygulamasının kapalı testine katılır mısınız? 14 gün boyunca uygulama
-telefonunuzda kurulu kalmalı; birkaç kez deneyip gördüklerinizi yazmanız yeterli.
+Feyluno test grubuna katıldığınız için teşekkürler. Feyluno, telefon ekranını Android TV'ye yansıtır. Aşağıdaki
+adımları tamamlamadan testçi sayılmıyorsunuz; birkaç dakika sürer.
 
 Gerekenler
 • Android 10 veya üzeri bir telefon ya da tablet.
-• Android TV veya Google TV (Android 11 veya üzeri). TV'niz yoksa da katılabilirsiniz; uygulamayı kurup açmanız ve
-  14 gün kaldırmamanız sayılır, ama yansıtmayı deneyemezsiniz.
+• Android TV veya Google TV (Android 11 veya üzeri). TV'niz yoksa da katılın; yansıtmayı deneyemezsiniz ama
+  katılımınız yine gerekli.
 • Telefon ve TV aynı Wi-Fi ağında olmalı.
 
+Önemli: **tek Google hesabı kullanın.** Gruba davet edildiğiniz hesap, telefonunuzdaki (ve TV'nizdeki) Play Store'da
+açık olan hesapla aynı olmalı. Play Store'da sağ üstteki profil resminden bakabilirsiniz.
+
 Katılmak için
-1. Bana Google Play'de kullandığınız Gmail adresini gönderin.
-2. Sizi listeye ekleyince şu bağlantıyı telefonunuzda açın ve "Testçi ol"a basın: [katılım bağlantısı]
-3. Açılan Google Play sayfasından uygulamayı kurun.
-4. TV'niz varsa TV'deki Google Play'den "Feyluno TV" alıcı uygulamasını kurun. (Alıcı mağazada henüz yoksa kurulum
-   dosyasını ayrıca göndereceğim.)
+1. Grup davetini kabul ettiyseniz bu adım tamam. (Kabul etmediyseniz e-postanızdaki davete bakın.)
+2. Telefonda şu katılım bağlantısını açın: [Feyluno katılım bağlantısı]
+3. Sayfada sağ üstteki hesabın doğru olduğuna bakın ve **"Test kullanıcısı ol"**a basın.
+4. Aynı sayfadaki Google Play bağlantısından **Feyluno**'yu kurun. Hemen görünmezse birkaç saat sonra yeniden deneyin.
+5. Aynı işlemi TV uygulaması için de yapın: [Feyluno TV katılım bağlantısı] → **"Test kullanıcısı ol"**.
+6. TV'niz varsa TV'deki Play Store'dan (aynı hesapla) **Feyluno TV**'yi kurun.
+
+**14 gün kesintisiz kalın:** bu süre boyunca testten çıkmayın, gruptan ayrılmayın ve uygulamayı kaldırmayın.
 
 Denemenizi istediklerim
 1. TV'de alıcıyı, telefonda uygulamayı açın. TV listede görünüyor mu?
@@ -39,7 +46,7 @@ Bilinen sınırlar (hata değil)
 Gizlilik: görüntü ve ses yalnızca evinizdeki ağ içinde telefonunuzdan TV'nize gider; bana veya internete
 gönderilmez. Uygulama kullanım verisi toplamaz, bu yüzden ne gördüğünüzü ancak siz yazarsanız öğrenebilirim.
 
-Geri bildirim: altayturkalparslan@gmail.com. Yazarken şunları ekleyin: telefon modeli, TV markası ve modeli, ne
+Geri bildirim (gruba yazılamaz, e-posta gönderin): altayturkalparslan@gmail.com. Yazarken şunları ekleyin: telefon modeli, TV markası ve modeli, ne
 yaptığınız, ne olduğu, varsa ekran fotoğrafı.
 
 Teşekkürler!
@@ -65,8 +72,12 @@ kurdurma yalnızca son çare.
 
 ## Proje sahibi için notlar
 
-- Testçi listesi: Play Console'da e-posta listesi ya da Google Grubu. 12'nin altına düşmemek için 15–20 kişi davet
-  edilmesi iyi olur.
+- Testçi listesi **Google Grubu**: https://groups.google.com/g/feyluno-testileri. Ayarlar: yalnız davetle katılım,
+  üyeleri yalnız yöneticiler görür, yalnız yöneticiler yayın yapar.
+- Grup e-postası kapalı test kanalı açılınca Play Console'da iki uygulamanın da testçi listesine yazılır.
+- Hedef 15–20 kişi, bir kısmı Android TV sahibi.
+- **Doğrulanacak (Play Console'da):** TV'si olmayan testçinin "Feyluno TV" için 12 kişiye sayılıp sayılmadığı.
+  Sayılmıyorsa alıcı için en az 12 TV sahibi gerekir; bu, davet listesini doğrudan etkiler.
 - 14 gün, 12. testçi katıldıktan sonra sayılmaya başlar; arada kanaldan çıkan olursa sayaç etkilenir.
 - Üretim erişimi başvurusunda Play, testten ne öğrenildiğini ve neyin değiştirildiğini soruyor; geri bildirimleri
   `docs/` altında tarihli bir dosyada toplarım.
