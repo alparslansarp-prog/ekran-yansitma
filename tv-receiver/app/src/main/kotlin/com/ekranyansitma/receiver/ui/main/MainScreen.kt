@@ -210,11 +210,14 @@ fun MainScreen(modifier: Modifier = Modifier) {
       if (peer == null) {
         Text(stringResource(R.string.receiver_title), color = Color.White, style = MaterialTheme.typography.headlineMedium)
         Text(stringResource(R.string.receiver_transport, Transport.NAME), color = Color.White)
-        Text(
-          if (hint != null) stringResource(R.string.receiver_address, hint) else stringResource(R.string.receiver_no_address),
-          color = Color.White,
-          style = MaterialTheme.typography.titleLarge,
-        )
+        // Adres satiri yalniz debug'da; ag yoksa uyari her derlemede gorunur
+        if (hint == null || Transport.SHOW_TECH_INFO) {
+          Text(
+            if (hint != null) stringResource(R.string.receiver_address, hint) else stringResource(R.string.receiver_no_address),
+            color = Color.White,
+            style = MaterialTheme.typography.titleLarge,
+          )
+        }
         discoveryText(discovery)?.let { Text(it, color = Color.White) }
         state.lastError?.let { Text(stringResource(R.string.receiver_last_error, it), color = Color(0xFFFF8A80)) }
         TvButton(
@@ -224,7 +227,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
         )
         // TV'de tarayici olmayabilir: adres yazili gosterilir
         Text(stringResource(R.string.receiver_privacy), color = Color(0xFFB0B0B0), modifier = Modifier.padding(top = 16.dp))
-      } else if (Transport.SHOW_STREAM_STATS) {
+      } else if (Transport.SHOW_TECH_INFO) {
         val median = state.latencyMedianMs
         val p95 = state.latencyP95Ms
         val latencyText = if (median != null && p95 != null) {

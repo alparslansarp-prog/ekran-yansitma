@@ -1,6 +1,6 @@
 # Feyluno APK'ları: telefon turu (19 Aralık 2026)
 
-**Durum: otomatik adımlar tamam; kamerayla QR ve iki modda dinleme proje sahibini bekliyor.**
+**Durum: Oyun / sunum dinlemesi dışında tamam.**
 
 - Gönderici `com.feyluno.sender`, release, sha1 `3f28f039…` (Galaxy A37 5G, Android 17; tablete de kuruldu).
 - Alıcı `com.feyluno.receiver`, release, sha1 `693a8312…` (Grundig Google TV, Android 14; tablete de kuruldu).
@@ -18,8 +18,9 @@
 | `feyluno://pair` bağlantısıyla eşleşme (QR, TV ekranından çözülerek) | **geçti** |
 | Ayarlar'da gizlilik bağlantısı | tarayıcı açıldı (sayfa henüz yayında değil) |
 | TV bekleme ekranında gizlilik satırı | görünüyor |
-| Kamerayla QR ("QR tara") | **bekliyor** |
-| Dinleme, Film ve Oyun / sunum | **bekliyor** |
+| Kamerayla QR ("QR tara"), proje sahibi | **geçti** (TV logu 14:46:49 "QR ile eslesti") |
+| Dinleme, Film, proje sahibi: "kesinti yok, ses iyi" | **geçti** (aşağıda log) |
+| Dinleme, Oyun / sunum, proje sahibi: "kesinti yok" | **logla doğrulanamadı** |
 
 ## Gecikme (YouTube videosu, telefon → TV)
 
@@ -40,3 +41,18 @@
 - PIN penceresi açıkken TV ekran koruyucuya **sonradan** girerse uyarı çıkmaz (yalnız pencere açılırkenki durum).
 - Bir denemede TV 150 sn ekran koruyucuya girmedi. Uygulama penceresinde ekranı açık tutan bayrak yoktu; tek kilit
   Android'in `UndimDetectorWakeLock`'uydu. Üç dakika sonraki denemede girdi.
+
+## Elle yapılan adımların log kontrolü (14:46–14:50)
+
+- Film oturumu 14:46:59'da başladı (TV ve telefon logu: `FILM`), ses açık. Görüntü ~563 ms, ses ~565 ms (eşzamanlı).
+- Ses oynatıcısının kesinti sayacı ilk dakikada 3 → 8 oldu; proje sahibi kesinti duymadı. Sayaç kulakla duyulmayan
+  boşlukları da sayıyor olabilir (doğrulanmadı); FAZ 8 ses maddesiyle birlikte incelenecek.
+- **Oyun / sunum moduna geçiş logda yok:** yansıtma 14:51'e kadar kesilmeden Film modunda sürdü. Bu dinleme
+  yinelenmeli.
+
+## Sonradan yapılan değişiklik: TV bekleme ekranı
+
+Release'te IP ve parmak izi satırı kaldırıldı (debug'da duruyor; ağ yoksa uyarı her derlemede görünür). Yeni alıcı
+sha1 `cfa9b78a…` (TV ve tablet). Yalnız etkilenen adımlar yinelendi, hepsi geçti: bekleme ekranında satır yok; PIN ile
+eşleşme; `feyluno://pair` ile eşleşme; yansıtma sırasında TV'de yazı yok; "Durdur". Gönderici değişmedi (`3f28f039…`).
+Kamerayla QR, önceki alıcıyla yapıldı; QR içeriği ve eşleşme kodu değişmedi.

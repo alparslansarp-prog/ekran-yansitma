@@ -13,8 +13,8 @@ object Transport {
   /** Gondericideki debug Transport ile ayni olmali. */
   private const val PLAIN_PORT = 47800
 
-  /** Yansitma sirasinda goruntunun ustunde IP, kare hizi ve gecikme satiri (yalniz debug). */
-  const val SHOW_STREAM_STATS = true
+  /** Ekranda teknik bilgi (IP, parmak izi; yansitirken kare hizi ve gecikme) yalniz debug'da. */
+  const val SHOW_TECH_INFO = true
 
   fun createReceiver(context: Context, listener: StreamReceiver.Listener): StreamReceiver? = MultiReceiver(
     listOf(

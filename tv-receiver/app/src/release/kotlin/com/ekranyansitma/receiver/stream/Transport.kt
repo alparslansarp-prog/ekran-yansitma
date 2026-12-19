@@ -4,8 +4,8 @@ import android.content.Context
 
 /** RELEASE derlemesindeki baglanti: yalnizca TLS 1.3 ([SecureReceiver]). Sifresiz yol yoktur. */
 object Transport {
-  /** Release'te goruntunun ustune bilgi satiri cizilmez. */
-  const val SHOW_STREAM_STATS = false
+  /** Release'te ekrana teknik bilgi (IP, parmak izi, gecikme) yazilmaz. */
+  const val SHOW_TECH_INFO = false
 
   const val NAME = "TLS 1.3 (şifreli, parmak izi doğrulamalı)"
 

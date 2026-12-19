@@ -161,3 +161,5 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
   (yalnız ilk saniyelerde; dinlemede fark edilmedi).
 - [ ] **Kodlayıcı girdi tamponu yoksa ses parçası atılıyor:** Opus kodlayıcının örnek sayacını
   kaydırır (bkz. protokol 6.3); şu ana kadar hiç görülmedi, olursa kaydı var.
+
+- [ ] **FAZ 10 (mağaza öncesi):** gizlilik politikasının (site/gizlilik.html, KVKK maddeleri) hukuki incelemesi.
