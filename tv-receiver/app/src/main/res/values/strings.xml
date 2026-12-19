@@ -1,6 +1,16 @@
 <resources>
     <string name="app_name">Ekran Yansitma TV</string>
 
+    <string name="receiver_paired_button">Eşleşmiş cihazlar (%1$d)</string>
+    <string name="receiver_paired_title">Eşleşmiş cihazlar</string>
+    <string name="receiver_paired_empty">Eşleşmiş telefon veya tablet yok.</string>
+    <string name="receiver_paired_delete">Sil</string>
+    <string name="receiver_paired_cancel">Vazgeç</string>
+    <string name="receiver_paired_close">Kapat</string>
+    <string name="receiver_paired_confirm">%1$s silinsin mi?</string>
+    <string name="receiver_paired_confirm_detail">Silinen cihaz, yeniden eşleşmeden bu TV\'ye bağlanamaz.</string>
+    <string name="receiver_paired_last">Son bağlantı: %1$s</string>
+    <string name="receiver_paired_since">Eşleşme: %1$s</string>
     <string name="receiver_title">Yansıtma bekleniyor</string>
     <string name="receiver_transport">Bağlantı yöntemi: %1$s</string>
     <string name="receiver_address">Bu cihazın adresi: %1$s</string>

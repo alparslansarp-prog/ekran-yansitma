@@ -85,9 +85,11 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
 - [ ] **Paylaşım penceresi doğrudan tüm ekranı sorsun mu?** Şu an Android'in varsayılanı "Tek bir uygulamayı paylaş" (adım 9 raporu).
 
 ## Bilinen ve ertelenen konular
-- [ ] **Ekran koruyucudayken bağlanınca görüntü tuşa basılana dek görünmüyor** (19 Aralık, FAZ 5 adım 1). İstenirse
-  telefona "TV ekran koruyucuda, kumandada bir tuşa basın" bildirilir (protokol eki gerekir); ürün kararı.
-- [ ] **TV'de eşleşmiş telefonları silme arayüzü → FAZ 5.** Telefon tarafı hazır: silinince yeniden eşleşme öneriyor.
+- [ ] **KAPALI TESTTEN ÖNCE: ekran koruyucu uyarısı** (proje sahibinin 19 Aralık kararı, A seçeneği). TV ekran
+  koruyucudayken bağlanan telefon "kumandada bir tuşa basın" uyarısını yalnız o durumda göstersin. Metin onayı
+  bekliyor; ad, kimlik ve simgeyle aynı APK turuna girecek.
+- [ ] **TV'deki eşleşmiş cihaz listesinde aynı adlı kayıtlar ayırt edilemiyor** (yalnız tarih; 19 Aralık, FAZ 5 adım 3).
+  İstenirse aynı kimlikli eski kayıt yeni eşleşmede değiştirilir veya parmak izinin ilk 4 hanesi gösterilir.
 - [ ] **Modem 2,4 GHz ↔ 5 GHz istemcileri arasında trafik geçirmiyor (12 Aralık 2026, ofis ağı).**
   Aynı ağ adına bağlı iki cihazdan biri 2,4 GHz'te, diğeri 5 GHz'teyken birbirlerine ulaşamıyorlar:
   ARP cevapsız, "No route to host". mDNS yayını (çoklu yayın) yine de geçiyor, yani telefon TV'yi listede

@@ -26,9 +26,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -42,6 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ekranyansitma.protocol.pairing.PinGate
 import com.ekranyansitma.receiver.R
 import com.ekranyansitma.receiver.discovery.DiscoveryAdvertiser
+import com.ekranyansitma.receiver.pairing.PairingStore
 import com.ekranyansitma.receiver.stream.BackgroundShutdown
 import com.ekranyansitma.receiver.stream.ReceiverController
 import com.ekranyansitma.receiver.stream.StreamReceiver
@@ -51,6 +56,7 @@ import com.ekranyansitma.receiver.stream.TdlsCleaner
 import com.ekranyansitma.receiver.stream.Transport
 import com.ekranyansitma.receiver.stream.WifiLatencyLock
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** Alici ekrani: gelen goruntuyu en-boy oranini koruyarak tam ekran gosterir. */
 @Composable
@@ -145,6 +151,20 @@ fun MainScreen(modifier: Modifier = Modifier) {
     }
   }
 
+  // Eslesmis telefonlar paneli yalnizca bekleme ekraninda; yansitma veya PIN eslesmesi baslayinca kapanir
+  val pairingStore = remember { PairingStore.get(context) }
+  val records by pairingStore.records.collectAsStateWithLifecycle(initialValue = null)
+  var showPaired by remember { mutableStateOf(false) }
+  val scope = rememberCoroutineScope()
+  LaunchedEffect(state.peer, pinPrompt) { if (state.peer != null || pinPrompt != null) showPaired = false }
+  val pairedButtonFocus = remember { FocusRequester() }
+  LaunchedEffect(state.peer, showPaired) {
+    if (state.peer == null && !showPaired) {
+      withFrameNanos {}
+      runCatching { pairedButtonFocus.requestFocus() }
+    }
+  }
+
   var fps by remember { mutableIntStateOf(0) }
   LaunchedEffect(state.peer) {
     var last = controller.renderedFrames
@@ -195,6 +215,11 @@ fun MainScreen(modifier: Modifier = Modifier) {
         )
         discoveryText(discovery)?.let { Text(it, color = Color.White) }
         state.lastError?.let { Text(stringResource(R.string.receiver_last_error, it), color = Color(0xFFFF8A80)) }
+        TvButton(
+          stringResource(R.string.receiver_paired_button, records?.devices?.size ?: 0),
+          onClick = { showPaired = true },
+          modifier = Modifier.padding(top = 16.dp).focusRequester(pairedButtonFocus),
+        )
       } else {
         val median = state.latencyMedianMs
         val p95 = state.latencyP95Ms
@@ -221,6 +246,13 @@ fun MainScreen(modifier: Modifier = Modifier) {
       pinLockedUntil?.let {
         PinLockPanel(it, Modifier.align(Alignment.BottomStart).safeDrawingPadding().padding(32.dp).widthIn(max = 480.dp))
       }
+    }
+    if (showPaired && peer == null) {
+      PairedDevicesPanel(
+        devices = records?.devices.orEmpty(),
+        onDelete = { device -> scope.launch { pairingStore.unpair(device.fingerprint) } },
+        onClose = { showPaired = false },
+      )
     }
     ConnectedNotice(notice, Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(32.dp))
   }
