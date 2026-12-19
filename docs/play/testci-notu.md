@@ -1,13 +1,13 @@
 # Testçi notu ve geri bildirim taslağı (6d)
 
-Durum: **taslak.** `[AD]`, `[katılım bağlantısı]`, `[geri bildirim adresi]` proje sahibinden gelecek.
+Durum: **taslak.** `[katılım bağlantısı]`, `[geri bildirim adresi]` proje sahibinden gelecek.
 Şart: uygulama başına en az 12 testçi, 14 gün **kesintisiz** katılım (testçi kanaldan çıkarsa sayılmaz).
 
 ## Davet mesajı (testçilere gönderilecek)
 
 Merhaba,
 
-Telefon ekranını Android TV'ye yansıtan [AD] uygulamasının kapalı testine katılır mısınız? 14 gün boyunca uygulama
+Telefon ekranını Android TV'ye yansıtan Feyluno uygulamasının kapalı testine katılır mısınız? 14 gün boyunca uygulama
 telefonunuzda kurulu kalmalı; birkaç kez deneyip gördüklerinizi yazmanız yeterli.
 
 Gerekenler
@@ -20,7 +20,7 @@ Katılmak için
 1. Bana Google Play'de kullandığınız Gmail adresini gönderin.
 2. Sizi listeye ekleyince şu bağlantıyı telefonunuzda açın ve "Testçi ol"a basın: [katılım bağlantısı]
 3. Açılan Google Play sayfasından uygulamayı kurun.
-4. TV'niz varsa TV'deki Google Play'den "[AD] TV" alıcı uygulamasını kurun. (Alıcı mağazada henüz yoksa kurulum
+4. TV'niz varsa TV'deki Google Play'den "Feyluno TV" alıcı uygulamasını kurun. (Alıcı mağazada henüz yoksa kurulum
    dosyasını ayrıca göndereceğim.)
 
 Denemenizi istediklerim

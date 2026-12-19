@@ -20,17 +20,17 @@ Proje sahibinin 16 Aralık 2026'da onayladığı kontrol listesi ve kararlar. Bi
 | 6c | Gönderici kapalı testi FAZ 5 ile **paralel** başlar. Alıcı, FAZ 5'teki TV kalite listesinin zorunlu maddeleri bitince TV kanalına gönderilir. |
 
 Bekleyenler:
-- **1a/1b:** uygulama kimliği ve marka adı. Aday **"fobe"** (19 Aralık 2026): proje sahibi Google Play Türkiye'de
-  "fobe", "fobecast", "fobe mirror", "fobe tv" aramalarında çakışan uygulama görmedi. Marka tescili ve alan adı
-  kontrolü sürüyor; karar verilene kadar yükleme yok.
+- **1a:** uygulama kimliği `com.feyluno.sender` / `com.feyluno.receiver` önerildi; **son onay bekliyor**, o zamana
+  kadar yükleme yok.
+- **1b:** marka adı **Feyluno** (19 Aralık 2026; "fobe" adayı bırakıldı). Simge onay bekliyor (docs/marka/).
 - **3a:** Play geliştirici hesabı açıldı ve doğrulandı (proje sahibi, 17 Aralık 2026).
-- **4a:** alan adı (gizlilik politikası ve ileride App Link).
+- **4a:** alan adı **alındı** (feyluno.com, feyluno.com.tr). Gizlilik sayfası henüz yazılıp yayınlanmadı.
 
 ## Liste
 
 | # | Madde | Karar veren | Geri dönülebilir mi | Durum |
 |---|---|---|---|---|
-| 1a | Uygulama kimliği (`com.ekranyansitma.sender` / `.receiver`) | Proje sahibi | **Hayır**, ilk yüklemeden sonra | bekliyor |
+| 1a | Uygulama kimliği (`com.feyluno.sender` / `.receiver`) | Proje sahibi | **Hayır**, ilk yüklemeden sonra | bekliyor |
 | 1b | Mağaza adı, cihazda görünen ad, simge | Proje sahibi | Evet | bekliyor |
 | 1c | Sürüm numaraları (0.9.0, versionCode 1) | Claude | Evet | **tamam** (2026-12-16-kapali-test-imza-ve-aab.md) |
 | 2a | Play App Signing | Proje sahibi | Açılınca kapatılamaz | **evet** |
@@ -47,11 +47,11 @@ Bekleyenler:
 | 3f | İçerik derecelendirme, hedef kitle, reklam beyanı | Taslak Claude | Evet | **taslak yazıldı** (docs/play/icerik-ve-hedef-kitle.md) |
 | 3g | İncelemeci erişimi (TV gerektiği açıklaması + video) | Taslak Claude, video proje sahibi | Evet | **taslak yazıldı** (docs/play/on-plan-servisi-ve-izinler.md) |
 | 3h | **Android TV kalite incelemesi** (aşağıda) | — | Evet (düzeltip yeniden gönderilir) | FAZ 5 |
-| 4a | Gizlilik politikası URL'si | Proje sahibi (alan adı), taslak Claude | Evet | bekliyor |
+| 4a | Gizlilik politikası URL'si: https://feyluno.com/gizlilik (**uygulama içinde de bağlantı/metin gerekir**) | Proje sahibi (barındırma), taslak Claude | Evet | alan adı alındı; sayfa bekliyor |
 | 4b | Veri güvenliği formu | Taslak Claude | Evet | **taslak yazıldı**; bir yorum Play Console'da doğrulanacak (docs/play/veri-guvenligi.md) |
 | 4c | Ön plan servisi beyanı + video | Taslak Claude, kayıt proje sahibi | Evet | **metin ve video senaryosu yazıldı**; video çekilmedi (docs/play/on-plan-servisi-ve-izinler.md) |
 | 4d | Ses kaydı ve kamera izni gerekçeleri | Claude | Evet | **taslak yazıldı** (aynı belge); ses izni öncesi açıklama **eklendi** (test-sonuclari/2026-12-16-yedekleme-ve-ses-aciklamasi.md) |
-| 5a | QR için https App Link | Proje sahibi (alan adı) | — | kapalı testten sonra, üretimden önce |
+| 5a | QR için https App Link (aşağıda) | Claude + proje sahibi | — | kapalı testten sonra, üretimden önce |
 | 5b | PIN'de artan bekleme | — | — | **yapıldı** (16 Aralık 2026, tablet → TV'de denendi; telefonla denenecek; docs/test-sonuclari/2026-12-16-pin-artan-bekleme.md) |
 | 6a | 12+ testçi, Google Grubu veya e-posta listesi; 14 gün kesintisiz | Proje sahibi | Evet | davet **Google Grubu** ile (19 Aralık); liste toplanıyor |
 | 6d | Testçi notu ve geri bildirim kanalı | Taslak Claude | Evet | **taslak yazıldı**; kanal: destek e-postası (19 Aralık, docs/play/testci-notu.md) |
@@ -119,3 +119,28 @@ Tek şifre: PKCS12 dosyasında dosya şifresi ile anahtar şifresi aynıdır; de
 2. Ses izni penceresinden önce açıklama. **Yapıldı.**
 3. Mağaza dili yalnız Türkçe, hedef yaş 18+, kategori Araçlar. Destek e-postası verildi (17 Aralık, magaza-sayfasi.md).
 4. Play Console açılınca: alıcı **iç test kanalında Android TV'ye dağıtılabiliyor mu** doğrulanacak; elle APK son çare.
+
+## 5a. https App Link (kapalı testten sonra, üretimden önce; henüz uygulanmadı)
+
+1. Site HTTPS ile yayında olmalı (barındırma kararı aşağıda).
+2. Uygulamalar Play'e bir kez yüklendikten sonra Play Console → Uygulama bütünlüğü'nden **uygulama imzalama
+   anahtarının** SHA-256 parmak izi alınır (yükleme anahtarınınki değil; yerel testte ayrıca debug/yükleme izi eklenebilir).
+3. `https://feyluno.com/.well-known/assetlinks.json` yayınlanır (paket `com.feyluno.sender`, yukarıdaki parmak izi).
+   Yönlendirmesiz, 200 yanıtı ve `application/json` türüyle gelmelidir. GitHub Pages kullanılırsa `.nojekyll` dosyası gerekir.
+4. Göndericiye `https` + `feyluno.com` + `/pair` için `android:autoVerify="true"` niyet filtresi eklenir.
+5. QR biçimi `https://feyluno.com/pair#...` olur. **Anahtar ve diğer alanlar `#` sonrasında** taşınır; `?` ile
+   taşınırsa, uygulama kurulu olmayan telefonda tek kullanımlık anahtar ve TV'nin yerel adresi web sunucusuna gider.
+6. `https://feyluno.com/pair` sayfası: uygulama yoksa Play Store'a yönlendirir; `#` kısmını okumaz, kaydetmez.
+7. Protokol 3.2 ve `QrPayload` güncellenir, özel şema kaldırılır; `adb shell pm get-app-links com.feyluno.sender`
+   ile doğrulama "verified" görülür; telefonun kendi kamerasıyla cihazda denenir.
+
+## Site barındırma seçenekleri (karar proje sahibinde)
+
+| Seçenek | Maliyet | HTTPS | Kurulum |
+|---|---|---|---|
+| **GitHub Pages + feyluno.com** (öneri) | Ücretsiz (siteye özel, herkese açık ayrı bir depo; uygulama kodu açılmaz) | Ücretsiz, kendiliğinden | Kolay: alan adı firmasında birkaç DNS kaydı |
+| Cloudflare Pages | Ücretsiz | Ücretsiz, kendiliğinden | Orta: alan adının DNS'i Cloudflare'e taşınır; ücretsiz e-posta yönlendirme de sunar |
+| Alan adı firmasının barındırması | Genellikle yıllık ücretli | Firmaya göre ek ücretli olabilir | Orta: dosya yükleme (FTP / panel) |
+
+feyluno.com.tr → feyluno.com yönlendirmesi alan adı firmasının "URL yönlendirme" hizmetiyle yapılır (yönlendirmenin
+HTTPS'te de çalışıp çalışmadığı firmaya sorulmalı). Fiyat ve koşullar kurulum sırasında doğrulanır.

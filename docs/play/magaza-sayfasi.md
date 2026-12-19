@@ -1,14 +1,14 @@
 # Mağaza sayfası taslağı (3e)
 
 Durum: **taslak, proje sahibinin onayı bekleniyor.** Play'e hiçbir şey girilmedi.
-`[AD]` = marka adı (karar 1b bekliyor). Sınırlar: uygulama adı 30, kısa açıklama 80, tam açıklama 4000 karakter.
+Marka adı **Feyluno** (19 Aralık 2026). Sınırlar: uygulama adı 30, kısa açıklama 80, tam açıklama 4000 karakter.
 
 Yazım kuralları (bu taslakta uyuldu): ölçülmemiş şey vaat edilmez ("gecikmesiz", "en hızlı" yok); korumalı içerik
 özellik gibi sunulmaz; rakip adı geçmez; "ücretsiz" sözü ileride premium geleceği için başlığa konmaz.
 
 ## Gönderici (telefon / tablet)
 
-**Uygulama adı:** `[AD] – Ekran Yansıtma` (30 karakteri aşmamalı)
+**Uygulama adı (29 karakter):** Feyluno: TV'ye Ekran Yansıtma
 
 **Kısa açıklama (78 karakter):**
 Telefon veya tablet ekranınızı aynı Wi-Fi'deki Android TV'ye sesiyle yansıtın.
@@ -18,7 +18,7 @@ Telefon veya tablet ekranınızı aynı Wi-Fi'deki Android TV'ye sesiyle yansıt
 Telefonunuzun veya tabletinizin ekranını Android TV ya da Google TV'nize yansıtın. Fotoğraflarınızı, sunumunuzu veya
 oyununuzu büyük ekranda, sesiyle birlikte görün. Telefonda ve tablette çalışır.
 
-ÖNEMLİ: Bu uygulama tek başına çalışmaz. TV'nize "[AD] TV" alıcı uygulamasını da kurmanız gerekir (Android TV /
+ÖNEMLİ: Bu uygulama tek başına çalışmaz. TV'nize "Feyluno TV" alıcı uygulamasını da kurmanız gerekir (Android TV /
 Google TV, Android 11 ve üzeri). Telefon ve TV aynı Wi-Fi ağında olmalıdır.
 
 Nasıl kullanılır
@@ -51,17 +51,17 @@ Bilmeniz gerekenler
 
 ## Alıcı (Android TV / Google TV)
 
-**Uygulama adı:** `[AD] TV – Ekran Yansıtma Alıcısı` (30 karakteri aşıyorsa `[AD] TV Alıcı`)
+**Uygulama adı (25 karakter):** Feyluno TV: Ekran Alıcısı
 
 **Kısa açıklama (78 karakter):**
 Android TV için alıcı: telefon ve tablet ekranınızı TV'nizde sesiyle gösterir.
 
 **Tam açıklama:**
 
-Android TV ve Google TV için ekran yansıtma alıcısı. Telefonunuzdaki veya tabletinizdeki "[AD]" uygulamasından
+Android TV ve Google TV için ekran yansıtma alıcısı. Telefonunuzdaki veya tabletinizdeki "Feyluno" uygulamasından
 gönderilen ekranı ve sesi TV'nizde gösterir. Android tablette de çalışır.
 
-ÖNEMLİ: Bu uygulama tek başına çalışmaz. Android telefonunuza veya tabletinize "[AD]" gönderici uygulamasını
+ÖNEMLİ: Bu uygulama tek başına çalışmaz. Android telefonunuza veya tabletinize "Feyluno" gönderici uygulamasını
 kurmanız gerekir. Telefon ve TV aynı Wi-Fi ağında olmalıdır.
 
 Nasıl kullanılır
@@ -97,10 +97,12 @@ Ekran görüntülerini marka adı ve simge kesinleşince cihazlardan alabilirim 
 
 - Mağaza dili uygulamanın arayüz diliyle aynı: uygulama yalnız Türkçe olduğu için **mağaza da yalnız Türkçe**.
 - Hedef yaş **18+**, kategori **Araçlar**.
-- Destek e-postası: **altayturkalparslan@gmail.com** (17 Aralık 2026; mağazada herkese görünür).
+- Destek e-postası: **altayturkalparslan@gmail.com** (17 Aralık 2026; mağazada herkese görünür). İleride destek@feyluno.com.
+- Gizlilik politikası adresi (iki uygulama için): **https://feyluno.com/gizlilik**
+- Web sitesi: **https://feyluno.com**
 
 ## Açık sorular
 
-1. Marka adı ve simge (1b).
-2. Gizlilik politikası adresi (4a, alan adı).
-3. Alıcının açıklamasında "tablette de çalışır" yazılsın mı?
+1. Mağaza adlarının onayı (yukarıdaki iki ad).
+2. Simge onayı (docs/marka/onizleme.png).
+3. Gizlilik politikası sayfası henüz yayında değil (adres aşağıda).

@@ -17,6 +17,15 @@ Ticari ekran yansıtma uygulaması (rakipler: LetsView, 1001TVs). Kullanıcı te
 - **Google Play:** Bireysel hesap (yayından önce 12 testçiyle 14 gün kapalı test zorunlu).
 - **İlk sürüm kapsamı (12 Aralık 2026, proje sahibi):** yalnızca Android telefon/tablet → Android TV. Windows alıcısı, medya aktarımı, çoklu cihaz ve iOS/iPadOS **ikinci sürüme** kalır.
 
+## Ad ve marka (19 Aralık 2026, proje sahibi — kalıcı karar)
+
+- Uygulama adı: **Feyluno**. Cihazda görünen ad: telefonda **Feyluno**, TV'de **Feyluno TV**.
+- Mağaza adı (öneri, onay bekliyor): "Feyluno: TV'ye Ekran Yansıtma" / "Feyluno TV: Ekran Alıcısı".
+- Alan adları satın alındı: **feyluno.com** (ana), **feyluno.com.tr** (yönlendirme). Gizlilik politikası: https://feyluno.com/gizlilik. Destek e-postası ileride destek@feyluno.com; şimdilik mevcut adres.
+- applicationId: `com.feyluno.sender` / `com.feyluno.receiver` — **uygulanmadan önce proje sahibinin son onayı alınır** (ilk Play yüklemesinden sonra değişmez). İç paket adları (namespace, Kotlin paketleri, protocol-spec grubu) `com.ekranyansitma` kalır.
+- Simge: docs/marka/ (kaynak `feyluno-simge-kaynak.jpeg`; turkuaz `#29F8DE`, lacivert `#020459`; üretici `uret.py`). Onaylanmadan uygulamalara eklenmez.
+- Ad, kimlik, simge, mod notu ve ekran koruyucu uyarısı **tek APK turunda** toplanır, ardından telefon turu.
+
 ## Mimari (MVP)
 
 İki uygulama, aynı Wi-Fi, arada sunucu yok, görüntü internete çıkmaz.

@@ -37,6 +37,8 @@ uygulama işlevi için, şifreli" olur.
 
 ## Gizlilik politikası (4a) için içerik başlıkları
 
+Yayın adresi: **https://feyluno.com/gizlilik** (sayfa henüz yayında değil).
+
 Politika adresi mağaza sayfasında zorunlu (kamera ve ses kaydı izni olduğu için). Alan adı kararı bekleniyor; metni
 alan adı belli olunca yazarım. İçereceği başlıklar: yukarıdaki tablo, izinler ve nedenleri, veri saklama (yerel,
 50 kayıt), silme yolu, çocuklar, iletişim adresi, değişiklik tarihi.

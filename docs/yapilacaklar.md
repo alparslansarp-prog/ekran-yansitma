@@ -105,12 +105,12 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
 - [ ] **LANSMAN ÖNCESİ ŞART — eşleşme bağlantısını doğrulanmış https App Link'e taşı** (proje sahibinin
   12 Aralık 2026 kararı). Şu an TV'deki QR `ekranyansit://pair?...` taşıyor. Bu özel şemayı başka bir uygulama
   da kaydedebilir ve bağlantıyı (tek kullanımlık anahtarla birlikte) o uygulama alabilir. Yapılacaklar:
-  - Kendi alan adımızda `https://<alan-adı>/pair#...` biçimi; anahtar parça (`#`) kısmında, böylece sunucuya
+  - `https://feyluno.com/pair#...` biçimi; anahtar parça (`#`) kısmında, böylece sunucuya
     gitmez.
   - `assetlinks.json` ile Android App Link doğrulaması (`android:autoVerify="true"`).
   - Uygulama kurulu değilse bağlantı web sitesine veya Play Store'a gider.
   - Protokol bölüm 3.2 ve `QrPayload` güncellenir; eski `ekranyansit://` desteği kaldırılır.
-  Ön koşul: alan adı (ürün kararı, proje sahibinde).
+  Ön koşul: alan adı — **alındı** (feyluno.com, 19 Aralık 2026). Adımlar: docs/kapali-test-hazirligi.md, "5a. https App Link".
 - [x] **PIN denemelerinde artan bekleme süresi** — yapıldı (16 Aralık 2026, protokol v1.0.10; 30 sn / 60 sn /
   5 dk; docs/test-sonuclari/2026-12-16-pin-artan-bekleme.md). Tablet → TV'de denendi.
   - [x] Telefonla (A37) denendi (16 Aralık; docs/test-sonuclari/2026-12-16-telefon-turu.md).
