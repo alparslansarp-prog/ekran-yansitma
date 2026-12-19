@@ -68,8 +68,8 @@
     <string name="link_unreachable">TV\'ye ulaşılamıyor, yeniden deneniyor…</string>
     <string name="link_wrong_tv">Bu adresteki cihaz eşleştiğiniz TV değil; güvenlik için bağlanılmadı. Yansıtmayı durdurup TV\'yi listeden yeniden seçin.</string>
     <string name="link_advice">• TV açık mı ve Feyluno TV uygulaması TV ekranında mı?\n• Telefon ve TV aynı Wi-Fi ağında mı? Modemin 2,4 GHz ve 5 GHz için ayrı ağı varsa ikisini de aynısına bağlayın.\n• Sorun sürerse TV\'nin Wi-Fi\'ını kapatıp açın.</string>
-    <string name="link_tv_screensaver">TV ekran koruyucuda: kumandada herhangi bir tuşa basın.</string>
-    <string name="pin_tv_screensaver">TV ekran koruyucuda. PIN\'i görmek için kumandada herhangi bir tuşa basın.</string>
+    <string name="link_tv_screensaver">TV ekran koruyucuda: kumandada Tamam (OK) tuşuna basın.</string>
+    <string name="pin_tv_screensaver">TV ekran koruyucuda. PIN\'i görmek için kumandada Tamam (OK) tuşuna basın.</string>
     <string name="settings_privacy">Gizlilik politikası</string>
     <string name="audio_on">Ses: gönderiliyor</string>
     <string name="audio_off_permission">Ses: kapalı. Ses izni verilmedi; yalnızca görüntü gidiyor. İzni telefonun uygulama ayarlarından verebilirsiniz.</string>

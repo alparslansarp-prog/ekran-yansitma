@@ -103,6 +103,5 @@ Ekran görüntülerini marka adı ve simge kesinleşince cihazlardan alabilirim 
 
 ## Açık sorular
 
-1. Mağaza adlarının onayı (yukarıdaki iki ad).
-2. Simge onayı (docs/marka/onizleme.png).
-3. Gizlilik politikası sayfası henüz yayında değil (adres aşağıda).
+1. Gizlilik politikası sayfası henüz yayında değil (site/gizlilik.html; yayınlama: docs/alan-adi-kurulumu.md).
+2. Mağaza adları ve simge onaylandı (19 Aralık 2026).

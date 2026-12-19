@@ -20,9 +20,8 @@ Proje sahibinin 16 Aralık 2026'da onayladığı kontrol listesi ve kararlar. Bi
 | 6c | Gönderici kapalı testi FAZ 5 ile **paralel** başlar. Alıcı, FAZ 5'teki TV kalite listesinin zorunlu maddeleri bitince TV kanalına gönderilir. |
 
 Bekleyenler:
-- **1a:** uygulama kimliği `com.feyluno.sender` / `com.feyluno.receiver` önerildi; **son onay bekliyor**, o zamana
-  kadar yükleme yok.
-- **1b:** marka adı **Feyluno** (19 Aralık 2026; "fobe" adayı bırakıldı). Simge onay bekliyor (docs/marka/).
+- **1a:** uygulama kimliği `com.feyluno.sender` / `com.feyluno.receiver` **onaylandı ve uygulandı** (19 Aralık).
+- **1b:** marka adı **Feyluno** (19 Aralık 2026; "fobe" adayı bırakıldı). Simge onaylandı.
 - **3a:** Play geliştirici hesabı açıldı ve doğrulandı (proje sahibi, 17 Aralık 2026).
 - **4a:** alan adı **alındı** (feyluno.com, feyluno.com.tr). Gizlilik sayfası henüz yazılıp yayınlanmadı.
 
