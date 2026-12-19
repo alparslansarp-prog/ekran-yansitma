@@ -6,7 +6,8 @@
     <string name="transport_name">Bağlantı yöntemi: %1$s</string>
     <string name="mode_title">Oynatma modu</string>
     <string name="mode_film">Film: ses ve görüntü senkron (görüntü biraz gecikir)</string>
-    <string name="mode_low_latency">Oyun / sunum: en düşük görüntü gecikmesi (ses geride kalabilir)</string>
+    <string name="mode_low_latency">Oyun / sunum: en düşük görüntü gecikmesi</string>
+    <string name="mode_low_latency_note">Ses görüntünün gerisinde gelebilir; video izlerken Film modunu seçin.</string>
     <string name="receivers_title">Ağdaki TV\'ler</string>
     <string name="pin_title">%1$s ile eşleş</string>
     <string name="pin_connecting">TV\'ye bağlanılıyor…</string>

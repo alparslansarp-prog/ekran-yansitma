@@ -126,7 +126,12 @@ internal fun ModeSection(selected: PlaybackMode, onSelect: (PlaybackMode) -> Uni
         verticalAlignment = Alignment.CenterVertically,
       ) {
         RadioButton(selected = selected == mode, onClick = null)
-        Text(stringResource(label), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 8.dp))
+        Column(Modifier.padding(start = 8.dp)) {
+          Text(stringResource(label), style = MaterialTheme.typography.bodyLarge)
+          if (mode == PlaybackMode.LOW_LATENCY) {
+            Text(stringResource(R.string.mode_low_latency_note), style = MaterialTheme.typography.bodySmall)
+          }
+        }
       }
     }
   }

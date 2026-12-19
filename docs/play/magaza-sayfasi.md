@@ -16,7 +16,7 @@ Telefon veya tablet ekranınızı aynı Wi-Fi'deki Android TV'ye sesiyle yansıt
 **Tam açıklama:**
 
 Telefonunuzun veya tabletinizin ekranını Android TV ya da Google TV'nize yansıtın. Fotoğraflarınızı, sunumunuzu veya
-oyununuzu büyük ekranda, sesiyle birlikte görün.
+oyununuzu büyük ekranda, sesiyle birlikte görün. Telefonda ve tablette çalışır.
 
 ÖNEMLİ: Bu uygulama tek başına çalışmaz. TV'nize "[AD] TV" alıcı uygulamasını da kurmanız gerekir (Android TV /
 Google TV, Android 11 ve üzeri). Telefon ve TV aynı Wi-Fi ağında olmalıdır.
