@@ -35,11 +35,24 @@ cd ..\tv-receiver
 Remove-Item Env:EKRANYANSITMA_ANAHTAR_SIFRESI, Env:EKRANYANSITMA_ANAHTAR
 ```
 
-- [ ] İki komut da "Play paketi hazir" yazdı; imzalayan ve sertifika SHA-256 not edildi.
-- [ ] Her uygulama için `app\build\outputs\bundle\release\app-release.aab` **ve**
-  `app\build\outputs\mapping\release\mapping.txt` depo dışında bir klasöre kopyalandı
-  (ör. `C:\Yayinlar\Feyluno\0.9.0-1\sender` ve `...\receiver`), commit numarası yanına yazıldı.
-- [ ] Bana çıktıyı gösterin (şifre çıktıda yer almaz); paketlerin kimliğini ve sürümünü kontrol edeyim.
+- [x] İki komut da "Play paketi hazir" yazdı (21 Aralık, proje sahibi). İmzalayan `CN=Alp Sarp,O=Fobe,L=Aydin,ST=Aydin,C=TR`;
+  yükleme sertifikası SHA-256 `0D:C9:7A:55:E1:5C:43:35:3D:01:36:7E:06:3A:D8:65:CD:12:13:58:1B:6D:98:12:2B:FE:82:C8:51:78:D6:7F`.
+- [x] `.aab` ve `mapping.txt` dosyaları `C:\Yayinlar\Feyluno\0.9.0-1\sender` ve `...\receiver` altında (kopyalar
+  özgün dosyalarla SHA-256 olarak aynı). Kaynak commit: `28a9eef` (kod `7f3cedf`'den beri değişmedi).
+- [x] Paketler Claude tarafından açılıp kontrol edildi (21 Aralık):
+
+| | Gönderici | Alıcı |
+|---|---|---|
+| Paket kimliği | `com.feyluno.sender` | `com.feyluno.receiver` |
+| Sürüm | 0.9.0 / versionCode 1 | 0.9.0 / versionCode 1 |
+| minSdk / targetSdk | 29 / 36 | 30 / 36 |
+| `.aab` SHA-256 | `6c3a9f12…06c0c7` | `b71bc167…5a9d04` |
+| Paketteki `classes.dex` | denenen APK (`9de2dcb3…`) ile bayt bayt aynı | denenen APK (`f2139b76…`) ile bayt bayt aynı |
+| `debuggable` / `testOnly` | yok | yok |
+
+  İmza `jarsigner -verify` ile doğrulandı (4096 bit RSA, geçerlilik 17.12.2026 – 4.05.2054). Alıcı paketinde çözücü
+  uyarı metni ve `singleTask` var. Paketin içine commit numarası yazılmıyor (AGP depo kökünü bir üst klasörde
+  aramıyor); bağ, çalışma ağacının temiz olması ve dex eşleşmesiyle kuruldu.
 
 Sürüm: 0.9.0, versionCode 1. Aynı uygulamaya her yeni yüklemede versionCode artar.
 
