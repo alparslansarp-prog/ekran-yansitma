@@ -12,10 +12,11 @@ Sıra: A → B → (onay) → C → D → E. F, kapalı testten önce.
   betiği kapatıldı, adres düz metin).
 - [x] destek@feyluno.com'a yazılan deneme e-postası geliyor (21 Aralık, proje sahibi; MX ve SPF kayıtları görüldü).
 - [x] Gizlilik metni, veri sorumlusu adı ve "en fazla 2 yıl" süresi onaylandı (19 Aralık).
-- [ ] Alıcı 21 Aralık'ta değişti (`f2139b76…`: tek kopya, çözücü hatasında çökmeme;
-  docs/test-sonuclari/2026-12-21-tv-cift-kopya-ve-cozucu-hatasi.md). Yinelenecek: QR ile eşleşme, iki modda izleme,
-  "Durdur". Çözücü uyarı metninin onayı.
-- [ ] Kod donduruldu: bundan sonra değişiklik olursa telefon turunun etkilenen adımları yinelenir.
+- [x] Alıcı 21 Aralık'ta değişti (`f2139b76…`: tek kopya, çözücü hatasında çökmeme). Yeni alıcıyla QR, konuşmalı
+  videoyla iki modda izleme ve "Durdur" yinelendi (docs/test-sonuclari/2026-12-21-yukleme-oncesi-tur.md).
+- [ ] Çözücü uyarı metninin onayı (TV'de: "Bu TV'nin görüntü çözücüsü başlatılamadı…"). Değişirse alıcı yeniden derlenir.
+- [x] Kod donduruldu (21 Aralık; gönderici `9de2dcb3…`, alıcı `f2139b76…`): bundan sonra değişiklik olursa telefon
+  turunun etkilenen adımları yinelenir.
 
 ## B. İmzalı paket (proje sahibi, kendi PowerShell penceresinde)
 
