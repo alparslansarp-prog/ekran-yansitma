@@ -53,6 +53,8 @@ Sayfa açılınca haber verin: adresi kontrol ederim ve mağaza belgelerine "yay
 
 - feyluno.com Cloudflare'de etkin; Pages projesi `feyluno`; https://feyluno.com/gizlilik yayında (dışarıdan kontrol edildi).
 - http → https ve `/gizlilik.html` → `/gizlilik` yönlendirmeleri çalışıyor. Ana sayfa yok (404); `www` ve feyluno.com.tr açılmıyor.
-- **Önerilen ayar:** Cloudflare "Email Address Obfuscation" kapatılsın. Açıkken sayfaya bir betik ekleniyor ve
-  JavaScript'siz okuyanlar destek adresi yerine "[email protected]" görüyor.
-- E-posta yönlendirme henüz yapılmadı: destek@feyluno.com → altayturkalparslan@gmail.com (bölüm C).
+- "Email Address Obfuscation" **kapatıldı**: yayındaki sayfa site/gizlilik.html ile bayt bayt aynı, destek adresi düz
+  metin (dışarıdan kontrol edildi).
+- E-posta yönlendirme **kuruldu**: destek@feyluno.com → altayturkalparslan@gmail.com. MX (Cloudflare, 3 kayıt) ve SPF
+  dışarıdan görüldü; deneme e-postası geldi (proje sahibi). Catch-all "Drop": başka adreslere gelen posta atılır.
+- Yapılmayan (yükleme için gerekmez): `www` ve feyluno.com.tr yönlendirmesi (bölüm D).

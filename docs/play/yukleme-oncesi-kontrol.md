@@ -8,9 +8,9 @@ Sıra: A → B → (onay) → C → D → E. F, kapalı testten önce.
 ## A. Yüklemeden önce
 
 - [x] Oyun / sunum modunda dinleme (proje sahibi, 19 Aralık; logla doğrulandı).
-- [x] https://feyluno.com/gizlilik açılıyor (21 Aralık: 200, HTTPS, içerik site/gizlilik.html ile aynı; Cloudflare e-posta
-  adresini gizleyen bir betik ekliyor, kapatılması önerildi).
-- [ ] destek@feyluno.com'a yazılan deneme e-postası geliyor (politika bu adresi veriyor).
+- [x] https://feyluno.com/gizlilik açılıyor (21 Aralık: 200, HTTPS, içerik site/gizlilik.html ile aynı; e-posta gizleme
+  betiği kapatıldı, adres düz metin).
+- [x] destek@feyluno.com'a yazılan deneme e-postası geliyor (21 Aralık, proje sahibi; MX ve SPF kayıtları görüldü).
 - [x] Gizlilik metni, veri sorumlusu adı ve "en fazla 2 yıl" süresi onaylandı (19 Aralık).
 - [ ] Kod donduruldu: bundan sonra değişiklik olursa telefon turunun etkilenen adımları yinelenir.
 

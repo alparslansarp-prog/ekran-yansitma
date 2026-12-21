@@ -21,7 +21,7 @@ Ticari ekran yansıtma uygulaması (rakipler: LetsView, 1001TVs). Kullanıcı te
 
 - Uygulama adı: **Feyluno**. Cihazda görünen ad: telefonda **Feyluno**, TV'de **Feyluno TV**.
 - Mağaza adı (öneri, onay bekliyor): "Feyluno: TV'ye Ekran Yansıtma" / "Feyluno TV: Ekran Alıcısı".
-- Alan adları satın alındı: **feyluno.com** (ana), **feyluno.com.tr** (yönlendirme). Gizlilik politikası: https://feyluno.com/gizlilik (yayında, 21 Aralık 2026). Destek e-postası ileride destek@feyluno.com; şimdilik mevcut adres.
+- Alan adları satın alındı: **feyluno.com** (ana), **feyluno.com.tr** (yönlendirme). Gizlilik politikası: https://feyluno.com/gizlilik (yayında, 21 Aralık 2026). destek@feyluno.com kuruldu (21 Aralık; mevcut adrese yönlenir). Mağaza destek adresi şimdilik mevcut adres.
 - applicationId: `com.feyluno.sender` / `com.feyluno.receiver` (onaylandı ve uygulandı, 19 Aralık 2026; ilk Play yüklemesinden sonra değişmez). İç paket adları (namespace, Kotlin paketleri, protocol-spec grubu) `com.ekranyansitma` kalır.
 - Simge: docs/marka/ (kaynak `feyluno-simge-kaynak.jpeg`; turkuaz `#29F8DE`, lacivert `#020459`; üretici `uret.py`). Onaylandı, uygulamalarda (19 Aralık).
 - Protokol v1.1.0: `_feyluno._tcp`, `feyluno://pair`. Barındırma: Cloudflare Pages + E-posta Yönlendirme (docs/alan-adi-kurulumu.md; sayfa site/gizlilik.html).
