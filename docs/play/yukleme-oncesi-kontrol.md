@@ -14,7 +14,7 @@ Sıra: A → B → (onay) → C → D → E. F, kapalı testten önce.
 - [x] Gizlilik metni, veri sorumlusu adı ve "en fazla 2 yıl" süresi onaylandı (19 Aralık).
 - [x] Alıcı 21 Aralık'ta değişti (`f2139b76…`: tek kopya, çözücü hatasında çökmeme). Yeni alıcıyla QR, konuşmalı
   videoyla iki modda izleme ve "Durdur" yinelendi (docs/test-sonuclari/2026-12-21-yukleme-oncesi-tur.md).
-- [ ] Çözücü uyarı metninin onayı (TV'de: "Bu TV'nin görüntü çözücüsü başlatılamadı…"). Değişirse alıcı yeniden derlenir.
+- [x] Çözücü uyarı metni onaylandı (21 Aralık, olduğu gibi); dondurulan alıcıda (`f2139b76…`) zaten var, kod değişmedi.
 - [x] Kod donduruldu (21 Aralık; gönderici `9de2dcb3…`, alıcı `f2139b76…`): bundan sonra değişiklik olursa telefon
   turunun etkilenen adımları yinelenir.
 
@@ -75,6 +75,9 @@ Console gösterecek; kapalı test için hepsi doldurulur.
 - [ ] Telefon ve TV'deki elle kurulan sürümler kaldırılır, dahili testten kurulur (imza farklı olduğu için şart;
   eşleşmeler yenilenir).
 - [ ] PIN, QR, gecikme, dinleme (iki mod), "Durdur".
+- [ ] **Zorunlu (proje sahibi, 21 Aralık):** PIN ile eşleşme (doğru PIN, bir yanlış PIN) ve **bildirimden "Durdur"**;
+  dondurulan APK'larla (`9de2dcb3…` / `f2139b76…`) denenmediler. "Durdur" sonrası yakalama servisi kapalı ve TV'ye
+  akış yok (logla doğrulanır).
 - [ ] Play Console'dan **uygulama imzalama** sertifikasının SHA-256'sı not edilir (App Link için).
 
 ## F. Kapalı testten önce eksikler
