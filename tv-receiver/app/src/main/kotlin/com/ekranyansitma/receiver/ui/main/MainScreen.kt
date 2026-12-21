@@ -246,6 +246,14 @@ fun MainScreen(modifier: Modifier = Modifier) {
         )
       }
     }
+    if (peer != null && state.videoError) {
+      Text(
+        stringResource(R.string.receiver_video_error),
+        color = Color.White,
+        style = MaterialTheme.typography.titleLarge,
+        modifier = Modifier.align(Alignment.Center).padding(horizontal = 96.dp),
+      )
+    }
     val qr = qrText
     if (peer == null && qr != null) QrPanel(qr, Modifier.align(Alignment.BottomEnd).safeDrawingPadding().padding(32.dp))
     pinPrompt?.let { PinPanel(it, Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(32.dp)) }

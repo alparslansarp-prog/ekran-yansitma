@@ -85,6 +85,10 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
 - [ ] **Paylaşım penceresi doğrudan tüm ekranı sorsun mu?** Şu an Android'in varsayılanı "Tek bir uygulamayı paylaş" (adım 9 raporu).
 
 ## Bilinen ve ertelenen konular
+
+- **TV görüntü çözücüsü hatası (21 Aralık 2026):** Grundig'de 14 gün açık kaldıktan sonra `MI_VIDEO_Start Failed`;
+  yeniden başlatınca düzeldi, neden bilinmiyor. Yinelenirse: TV ne kadardır açık, öncesinde hangi uygulama çalıştı not et.
+  Telefonda "TV görüntüyü gösteremiyor" uyarısı yok (protokole A→G mesajı gerekir); FAZ 8'de değerlendir.
 - [ ] **KAPALI TESTTEN ÖNCE: ekran koruyucu uyarısı** (proje sahibinin 19 Aralık kararı, A seçeneği). TV ekran
   koruyucudayken bağlanan telefon "kumandada bir tuşa basın" uyarısını yalnız o durumda göstersin. Metin onayı
   bekliyor; ad, kimlik ve simgeyle aynı APK turuna girecek.

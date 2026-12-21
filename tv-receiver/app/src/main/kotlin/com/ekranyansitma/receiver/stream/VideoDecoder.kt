@@ -10,6 +10,7 @@ import android.util.Log
 import android.view.Surface
 import com.ekranyansitma.protocol.MediaFrame
 import com.ekranyansitma.protocol.MediaFrameType
+import java.io.IOException
 import kotlin.concurrent.thread
 
 /**
@@ -37,6 +38,12 @@ class VideoDecoder(private val surface: Surface, private val listener: Listener)
 
     /** Kare atildi; gonderici anahtar kare gondermeden goruntu devam edemez. */
     fun onKeyframeNeeded()
+
+    /**
+     * Kod cozucu acilamadi veya calisirken hata verdi; serbest birakildi. Bu nesne yeniden kullanilabilir:
+     * sonraki yapilandirma karesi yeni bir kod cozucu acar.
+     */
+    fun onDecoderFailed()
   }
 
   private var codec: MediaCodec? = null
@@ -49,7 +56,31 @@ class VideoDecoder(private val surface: Surface, private val listener: Listener)
   /** Yapilandirmadan veya atilan bir kareden sonra P kareler cozulemez; anahtar kare beklenir. */
   private var awaitingKeyframe = true
 
+  /**
+   * Kod cozucu hatasi disari firlatilmaz: cihazin donanim kod cozucusu acilamayabilir veya calisirken
+   * serbest kalabilir (Grundig Google TV'de olculdu, 21 Aralik 2026: OMX 0x80001000, ardindan
+   * "Invalid to call at Released state"). Yakalanmayan hata butun uygulamayi kapatiyordu.
+   */
   fun submit(frame: MediaFrame) {
+    try {
+      submitUnsafe(frame)
+    } catch (e: IllegalStateException) { // MediaCodec.CodecException dahil
+      fail(e)
+    } catch (e: IllegalArgumentException) {
+      fail(e)
+    } catch (e: IOException) {
+      fail(e)
+    }
+  }
+
+  private fun fail(e: Exception) {
+    Log.e(TAG, "Kod cozucu hatasi; serbest birakiliyor", e)
+    release()
+    awaitingKeyframe = true
+    listener.onDecoderFailed()
+  }
+
+  private fun submitUnsafe(frame: MediaFrame) {
     when (frame.type) {
       MediaFrameType.VIDEO_CONFIG -> {
         configure()
@@ -75,7 +106,7 @@ class VideoDecoder(private val surface: Surface, private val listener: Listener)
     try {
       c.stop()
     } catch (e: IllegalStateException) {
-      Log.w(TAG, "Kod cozucu durdurulurken hata", e)
+      Log.w(TAG, "Kod cozucu durdurulurken hata: ${e.message}")
     }
     c.release()
     codec = null
@@ -86,6 +117,8 @@ class VideoDecoder(private val surface: Surface, private val listener: Listener)
   private fun configure() {
     release()
     val c = MediaCodec.createDecoderByType(MIME)
+    // Hemen kaydedilir: asagidaki adimlardan biri hata verirse release() bunu da serbest birakir
+    codec = c
     // Gercek boyut SPS'ten okunur; buradaki deger yalnizca baslangic tahminidir
     val format = MediaFormat.createVideoFormat(MIME, NOMINAL_WIDTH, NOMINAL_HEIGHT).apply {
       setInteger(MediaFormat.KEY_PRIORITY, 0)
@@ -111,7 +144,6 @@ class VideoDecoder(private val surface: Surface, private val listener: Listener)
     }, Handler(rt.looper))
     c.start()
     Log.i(TAG, "Kod cozucu basladi: ${c.name} dusuk-gecikme=${format.containsKey(MediaFormat.KEY_LOW_LATENCY)}")
-    codec = c
     awaitingKeyframe = true
     running = true
     outputThread = thread(name = "VideoDecoderOutput") { drain(c) }

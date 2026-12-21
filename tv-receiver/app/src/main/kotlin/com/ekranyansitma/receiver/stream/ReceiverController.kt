@@ -35,6 +35,8 @@ class ReceiverController(
     val audioLatencyMedianMs: Double? = null,
     /** Gondericinin bildirdigi oynatma modu; bildirmediyse `null` (Film uygulanir). */
     val playbackMode: PlaybackMode? = null,
+    /** Bu cihazin goruntu kod cozucusu calismiyor (ses surebilir); ilk kare cizilince kalkar. */
+    val videoError: Boolean = false,
   )
 
   /** Kod cozucu kare attiginda cagrilir; arayuz bunu `StreamReceiver.requestKeyframe`'e baglar. */
@@ -74,6 +76,7 @@ class ReceiverController(
   private var decoder: VideoDecoder? = null
   private var lastConfig: MediaFrame? = null
   private val rendered = AtomicLong()
+  private val decoderRetry = DecoderRetry(DECODER_RETRY_US)
 
   /** TV'de kisa sure gosterilen "[ad] baglandi" bildirimi; [id] her yeni bildirimde artar. */
   data class Notice(val deviceName: String, val id: Long)
@@ -183,9 +186,26 @@ class ReceiverController(
         lastConfig = frame
         startDecoder(frame)
       } else {
+        retryDecoderIfDue()
         decoder?.submit(frame)
       }
     }
+  }
+
+  /** Kod cozucu hata verdiyse [DECODER_RETRY_US]'de bir yeniden acmayi dener; [lock] tutulurken cagrilir. */
+  private fun retryDecoderIfDue() {
+    val config = lastConfig ?: return
+    if (!decoderRetry.shouldRetry(nowUs())) return
+    Log.i(TAG, "Goruntu kod cozucusu yeniden deneniyor")
+    startDecoder(config)
+    if (decoder != null) keyframeRequester()
+  }
+
+  /** [VideoDecoder.submit] icinden, yani [lock] tutulurken cagrilir. */
+  override fun onDecoderFailed() {
+    decoder = null
+    decoderRetry.onFailed(nowUs())
+    _state.update { it.copy(videoError = true) }
   }
 
   override fun onDisconnected(reason: String?) {
@@ -198,6 +218,7 @@ class ReceiverController(
       decoder?.release()
       decoder = null
       lastConfig = null
+      decoderRetry.reset()
     }
     _state.value.peer?.let(onPeerGone)
     _state.update { State(lastError = reason) }
@@ -209,6 +230,7 @@ class ReceiverController(
 
   override fun onFrameRendered(ptsUs: Long, handoffNs: Long) {
     rendered.incrementAndGet()
+    if (_state.value.videoError) _state.update { it.copy(videoError = false) }
     latency.onFrameHandedOff(ptsUs, handoffNs / 1_000)
   }
 
@@ -340,5 +362,6 @@ class ReceiverController(
     private const val DEFAULT_VIDEO_PATH_US = 30_000L
     private const val MAX_VIDEO_PATH_US = 500_000L
     private const val MAX_TRACKED_SUBMITS = 600
+    private const val DECODER_RETRY_US = 2_000_000L
   }
 }
