@@ -60,6 +60,24 @@
     <string name="pin_paired">Eşleşti. Yansıtmak için listede Bağlan\'a basın.</string>
     <string name="limits_text">Film ve dizi uygulamalarının korumalı videoları ile bazı banka ekranları TV\'de siyah görünür. Bazı uygulamalar sesini paylaşmaz; o uygulamaların sesi TV\'ye gitmez.</string>
 
+    <!-- Ana ekran, yeni duzen (21 Aralik 2026) -->
+    <string name="home_label_ready">HAZIR TV</string>
+    <string name="home_label_paired">EŞLEŞMİŞ TV</string>
+    <string name="home_label_running">YANSITILIYOR</string>
+    <string name="home_status_ready">Eşleşmiş · aynı Wi-Fi ağında</string>
+    <string name="home_mirror">Yansıt</string>
+    <string name="home_step_1">TV\'ye Feyluno TV\'yi kurun</string>
+    <string name="home_step_2">Telefon ve TV aynı Wi-Fi\'da olsun</string>
+    <string name="home_step_3">TV\'deki QR kodu okutun</string>
+    <string name="home_add_tv">Başka bir TV ekle</string>
+    <string name="home_pair_with_pin">PIN ile eşleş</string>
+    <string name="home_pin_no_tv">Ağda eşleşilecek yeni TV bulunamadı. TV\'de Feyluno TV uygulaması açık mı? Telefon ve TV aynı Wi-Fi ağında mı?</string>
+    <string name="home_limits">Film ve dizi uygulamalarının korumalı videoları ile bazı banka ekranları TV\'de siyah görünür.</string>
+    <string name="mode_film_short">Film</string>
+    <string name="mode_low_latency_short">Oyun / sunum</string>
+    <string name="mode_film_desc">Ses ve görüntü uyumlu gelir. Video izlerken bunu seçin.</string>
+    <string name="mode_low_latency_desc">En hızlı görüntü. Ses geride kalabilir; video için Film\'i seçin.</string>
+
     <!-- Yansitma durumu -->
     <string name="capture_channel_name">Ekran yansıtma</string>
     <string name="capture_notification_title">Yansıtma açık: %1$s</string>

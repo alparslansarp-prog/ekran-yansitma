@@ -40,4 +40,16 @@
     <string name="receiver_video_error">Bu TV\'nin görüntü çözücüsü başlatılamadı. TV\'yi kapatıp açın (fişten çekip takın) ve yeniden deneyin.</string>
     <string name="receiver_notice_film">Film modu: ses ve görüntü eşzamanlı</string>
     <string name="receiver_notice_low_latency">Oyun / sunum modu: görüntü hızlı, ses geriden gelebilir</string>
+
+    <!-- Bekleme ekrani, yeni duzen (21 Aralik 2026) -->
+    <string name="waiting_title">Telefonunuzu bu TV\'ye yansıtın</string>
+    <string name="waiting_step_1">Telefona Google Play\'den Feyluno\'yu kurun</string>
+    <string name="waiting_step_2">Telefonu bu TV ile aynı Wi-Fi\'ya bağlayın</string>
+    <string name="waiting_step_3">Soldaki kodu okutun ya da listeden “%1$s” adını seçin</string>
+    <string name="waiting_step_3_no_name">Soldaki kodu okutun</string>
+    <string name="waiting_pin_note">Kameranız yoksa PIN, kodun yerinde görünür.</string>
+    <string name="waiting_scan">Telefonla okutun</string>
+    <string name="waiting_privacy">feyluno.com/gizlilik</string>
+    <string name="waiting_pin_locked">PIN kilitli: %1$d sn</string>
+    <string name="waiting_pin_locked_detail">Çok fazla yanlış PIN. Kodu okutarak hemen eşleşebilirsiniz.</string>
 </resources>

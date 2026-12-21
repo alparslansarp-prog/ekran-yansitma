@@ -10,9 +10,12 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ekranyansitma.protocol.ControlMessage.PlaybackMode
@@ -21,46 +24,48 @@ import com.ekranyansitma.sender.capture.AudioStatus
 import com.ekranyansitma.sender.capture.CaptureState
 import com.ekranyansitma.sender.capture.StatusTexts
 import com.ekranyansitma.sender.stream.LinkStatus
+import com.ekranyansitma.sender.ui.theme.Brand
 
 /**
- * Yansitmanin durumu: hangi TV, baglanti, ses; durduysa nedeni ve sonraki adim.
- *
- * "Durdur", degisken uzunluktaki metnin USTUNDE ve tek satirlik basligin altindadir: baglanti metni
- * degisince dugme yer degistirip dokunmayi kacirtmasin
+ * Yansitma surerken ust alanda, "Durdur" dugmesinin ALTINDA: baglanti, mod ve ses durumu. Dugme, degisken
+ * uzunluktaki metnin ustundedir: metin degisince dugme yer degistirip dokunmayi kacirtmasin
  * (docs/test-sonuclari/2026-12-12-faz4-adim7-yeniden-baglanma.md).
+ */
+@Composable
+internal fun RunningStatus(state: CaptureState.Running, link: LinkStatus?, mode: PlaybackMode) {
+  val context = LocalContext.current
+  Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    link?.let {
+      Text(StatusTexts.link(context, it), color = Brand.Navy, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+    }
+    Text(
+      stringResource(if (mode == PlaybackMode.FILM) R.string.mode_current_film else R.string.mode_current_low_latency),
+      color = Brand.Navy,
+      style = MaterialTheme.typography.bodyMedium,
+    )
+    // Baglanti yokken "ses gonderiliyor" denmez; sesin neden kapali oldugu ise her zaman gosterilir
+    if (link?.connected == true || state.audio != AudioStatus.ON) {
+      Text(StatusTexts.audio(context, state.audio), color = Brand.Navy, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+    }
+  }
+}
+
+/**
+ * Yansitma kullanici istemeden durduysa nedeni ve sonraki adim (alt alanin basinda, uyari renginde).
  *
  * @param onReconnect son TV'ye yeniden baglanilabiliyorsa; degilse `null`.
  * @param onRepair eslesmesi silinen TV agda gorunuyorsa yeniden eslesme; degilse `null`.
  */
 @Composable
-internal fun StatusCard(
-  state: CaptureState,
-  link: LinkStatus?,
-  mode: PlaybackMode,
-  onStop: () -> Unit,
-  onReconnect: (() -> Unit)?,
-  onRepair: (() -> Unit)?,
-) {
+internal fun StatusCard(state: CaptureState, onReconnect: (() -> Unit)?, onRepair: (() -> Unit)?) {
   val context = LocalContext.current
   when (state) {
-    CaptureState.Idle -> Unit
-    is CaptureState.Running -> Panel(state.receiver, warning = link?.screensaver == true || (link?.connected == false && link.problem != null)) {
-      Button(onClick = onStop, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.capture_stop)) }
-      link?.let { Text(StatusTexts.link(context, it), style = MaterialTheme.typography.bodyLarge) }
-      Text(
-        stringResource(if (mode == PlaybackMode.FILM) R.string.mode_current_film else R.string.mode_current_low_latency),
-        style = MaterialTheme.typography.titleMedium,
-      )
-      // Baglanti yokken "ses gonderiliyor" denmez; sesin neden kapali oldugu ise her zaman gosterilir
-      if (link?.connected == true || state.audio != AudioStatus.ON) {
-        Text(StatusTexts.audio(context, state.audio), style = MaterialTheme.typography.bodyMedium)
-      }
-    }
-    is CaptureState.Replaced -> Panel(stringResource(R.string.stopped_title), warning = true) {
+    CaptureState.Idle, is CaptureState.Running -> Unit
+    is CaptureState.Replaced -> Panel(stringResource(R.string.stopped_title)) {
       Text(stringResource(R.string.capture_state_replaced, state.by), style = MaterialTheme.typography.bodyLarge)
       ReconnectButton(onReconnect)
     }
-    is CaptureState.Stopped -> Panel(stringResource(R.string.stopped_title), warning = true) {
+    is CaptureState.Stopped -> Panel(stringResource(R.string.stopped_title)) {
       Text(StatusTexts.stopped(context, state.reason, state.receiver, state.detail), style = MaterialTheme.typography.bodyLarge)
       if (onRepair != null) {
         Button(onClick = onRepair, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.repair)) }
@@ -78,14 +83,9 @@ private fun ReconnectButton(onReconnect: (() -> Unit)?) {
 }
 
 @Composable
-private fun Panel(title: String, warning: Boolean, content: @Composable () -> Unit) {
+private fun Panel(title: String, content: @Composable () -> Unit) {
   val scheme = MaterialTheme.colorScheme
-  val colors = if (warning) {
-    CardDefaults.cardColors(scheme.errorContainer, scheme.onErrorContainer)
-  } else {
-    CardDefaults.cardColors(scheme.secondaryContainer, scheme.onSecondaryContainer)
-  }
-  Card(Modifier.fillMaxWidth(), colors = colors) {
+  Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(scheme.errorContainer, scheme.onErrorContainer)) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
       Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
       content()

@@ -15,8 +15,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,7 +42,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.ekranyansitma.protocol.pairing.PinGate
 import com.ekranyansitma.receiver.R
 import com.ekranyansitma.receiver.discovery.DiscoveryAdvertiser
 import com.ekranyansitma.receiver.pairing.PairingStore
@@ -55,6 +53,7 @@ import com.ekranyansitma.receiver.stream.SecureReceiver
 import com.ekranyansitma.receiver.stream.TdlsCleaner
 import com.ekranyansitma.receiver.stream.Transport
 import com.ekranyansitma.receiver.stream.WifiLatencyLock
+import com.ekranyansitma.receiver.ui.theme.Brand
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -206,29 +205,39 @@ fun MainScreen(modifier: Modifier = Modifier) {
     val peer = state.peer
     // Baglanti bitince SurfaceView son kareyi tutar; donuk eski goruntu gostermemek icin ortulur
     if (peer == null) Box(Modifier.fillMaxSize().background(Color.Black))
-    // TV guvenli alani: kenarlardan %5 (960x540 dp'de yanlarda 48, ust-altta 27 dp; kalite maddesi TV-OV)
-    Column(Modifier.safeDrawingPadding().padding(horizontal = 48.dp, vertical = 28.dp)) {
-      if (peer == null) {
-        Text(stringResource(R.string.receiver_title), color = Color.White, style = MaterialTheme.typography.headlineMedium)
-        Text(stringResource(R.string.receiver_transport, Transport.NAME), color = Color.White)
-        // Adres satiri yalniz debug'da; ag yoksa uyari her derlemede gorunur
-        if (hint == null || Transport.SHOW_TECH_INFO) {
-          Text(
-            if (hint != null) stringResource(R.string.receiver_address, hint) else stringResource(R.string.receiver_no_address),
-            color = Color.White,
-            style = MaterialTheme.typography.titleLarge,
+    if (peer == null) {
+      val advertised = (discovery as? DiscoveryAdvertiser.State.Advertised)?.name
+      WaitingScreen(
+        qrText = qrText,
+        pinPrompt = pinPrompt,
+        pinLockedUntil = pinLockedUntil,
+        tvName = advertised,
+        // Ag yoksa ya da yayin basarisizsa uyari her derlemede gorunur
+        warnings = listOfNotNull(
+          stringResource(R.string.receiver_no_address).takeIf { hint == null },
+          discoveryText(discovery).takeIf { advertised == null },
+        ),
+        // Baglanti yontemi, adres ve son hata yalniz debug'da (normal durdurmada yaniltici olabiliyordu)
+        techInfo = if (Transport.SHOW_TECH_INFO) {
+          listOfNotNull(
+            stringResource(R.string.receiver_transport, Transport.NAME),
+            hint?.let { stringResource(R.string.receiver_address, it) },
+            state.lastError?.let { stringResource(R.string.receiver_last_error, it) },
           )
-        }
-        discoveryText(discovery)?.let { Text(it, color = Color.White) }
-        state.lastError?.let { Text(stringResource(R.string.receiver_last_error, it), color = Color(0xFFFF8A80)) }
-        TvButton(
-          stringResource(R.string.receiver_paired_button, records?.devices?.size ?: 0),
-          onClick = { showPaired = true },
-          modifier = Modifier.padding(top = 16.dp).focusRequester(pairedButtonFocus),
-        )
-        // TV'de tarayici olmayabilir: adres yazili gosterilir
-        Text(stringResource(R.string.receiver_privacy), color = Color(0xFFB0B0B0), modifier = Modifier.padding(top = 16.dp))
-      } else if (Transport.SHOW_TECH_INFO) {
+        } else {
+          emptyList()
+        },
+        pairedButton = {
+          TvButton(
+            stringResource(R.string.receiver_paired_button, records?.devices?.size ?: 0),
+            onClick = { showPaired = true },
+            modifier = Modifier.focusRequester(pairedButtonFocus),
+          )
+        },
+      )
+    } else if (Transport.SHOW_TECH_INFO) {
+      // TV guvenli alani: kenarlardan %5 (960x540 dp'de yanlarda 48, ust-altta 27 dp; kalite maddesi TV-OV)
+      Column(Modifier.safeDrawingPadding().padding(horizontal = 48.dp, vertical = 28.dp)) {
         val median = state.latencyMedianMs
         val p95 = state.latencyP95Ms
         val latencyText = if (median != null && p95 != null) {
@@ -249,19 +258,11 @@ fun MainScreen(modifier: Modifier = Modifier) {
     if (peer != null && state.videoError) {
       Text(
         stringResource(R.string.receiver_video_error),
-        color = Color.White,
+        color = Brand.White,
         style = MaterialTheme.typography.titleLarge,
-        modifier = Modifier.align(Alignment.Center).padding(horizontal = 96.dp),
+        textAlign = TextAlign.Center,
+        modifier = Modifier.align(Alignment.Center).padding(horizontal = 96.dp).background(Brand.Navy, NoticeShape).padding(horizontal = 32.dp, vertical = 24.dp),
       )
-    }
-    val qr = qrText
-    if (peer == null && qr != null) QrPanel(qr, Modifier.align(Alignment.BottomEnd).safeDrawingPadding().padding(32.dp))
-    pinPrompt?.let { PinPanel(it, Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(32.dp)) }
-    if (pinPrompt == null) {
-      // Sol altta ve dar: sag alttaki QR panelinin ustune binmesin (QR yolu kilitliyken de acik)
-      pinLockedUntil?.let {
-        PinLockPanel(it, Modifier.align(Alignment.BottomStart).safeDrawingPadding().padding(32.dp).widthIn(max = 480.dp))
-      }
     }
     if (showPaired && peer == null) {
       PairedDevicesPanel(
@@ -274,7 +275,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
       Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(32.dp),
       horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-      ConnectedNotice(notice, Modifier)
+      ConnectedNotice(notice.takeIf { peer != null }, Modifier)
       PlaybackModeNotice(modeNotice.takeIf { peer != null }, Modifier.padding(top = 8.dp))
     }
   }
@@ -285,8 +286,8 @@ fun MainScreen(modifier: Modifier = Modifier) {
 private fun ConnectedNotice(notice: ReceiverController.Notice?, modifier: Modifier = Modifier) {
   var visible by remember { mutableStateOf<ReceiverController.Notice?>(null) }
   LaunchedEffect(notice?.id) {
-    if (notice == null) return@LaunchedEffect
     visible = notice
+    if (notice == null) return@LaunchedEffect
     delay(NOTICE_MS)
     visible = null
   }
@@ -295,9 +296,9 @@ private fun ConnectedNotice(notice: ReceiverController.Notice?, modifier: Modifi
   val name = shown.deviceName.replace(Regex("\\s+"), " ").trim().take(MAX_NAME_CHARS)
   Text(
     stringResource(R.string.receiver_connected_notice, name),
-    color = Color.White,
+    color = Brand.White,
     style = MaterialTheme.typography.titleLarge,
-    modifier = modifier.background(Color(0xE0202020)).padding(horizontal = 24.dp, vertical = 12.dp),
+    modifier = modifier.background(Brand.Navy.copy(alpha = 0.94f), NoticeShape).padding(horizontal = 28.dp, vertical = 14.dp),
   )
 }
 
@@ -313,83 +314,11 @@ private fun PlaybackModeNotice(notice: ReceiverController.ModeNotice?, modifier:
   val shown = visible ?: return
   Text(
     stringResource(if (shown.mode == PlaybackMode.FILM) R.string.receiver_notice_film else R.string.receiver_notice_low_latency),
-    color = Color.White,
+    color = Brand.White,
     style = MaterialTheme.typography.titleLarge,
-    modifier = modifier.background(Color(0xE0202020)).padding(horizontal = 24.dp, vertical = 12.dp),
+    modifier = modifier.background(Brand.Navy.copy(alpha = 0.94f), NoticeShape).padding(horizontal = 28.dp, vertical = 14.dp),
   )
 }
-
-/** Eslesme QR'i (bolum 3.2): telefonda "QR tara" ile okunur; tek kullanimlik, 5 dk gecerli. */
-@Composable
-private fun QrPanel(text: String, modifier: Modifier = Modifier) {
-  Column(
-    modifier.background(Color(0xE0202020)).padding(20.dp).widthIn(max = 300.dp),
-    horizontalAlignment = Alignment.CenterHorizontally,
-  ) {
-    Text(stringResource(R.string.receiver_qr_title), color = Color.White, style = MaterialTheme.typography.titleLarge)
-    QrCode(text, stringResource(R.string.receiver_qr_description), Modifier.padding(vertical = 12.dp).size(200.dp))
-    Text(stringResource(R.string.receiver_qr_instruction), color = Color.White, textAlign = TextAlign.Center)
-    Text(
-      stringResource(R.string.receiver_qr_pin_hint),
-      color = Color(0xFFB0B0B0),
-      textAlign = TextAlign.Center,
-      modifier = Modifier.padding(top = 4.dp),
-    )
-  }
-}
-
-/** Eslesme PIN'i: odadan okunabilsin diye buyuk; yalnizca bir gonderici PIN beklerken gorunur. */
-@Composable
-private fun PinPanel(prompt: SecureReceiver.PinPrompt, modifier: Modifier = Modifier) {
-  Column(
-    modifier.background(Color(0xE0202020)).padding(horizontal = 48.dp, vertical = 24.dp),
-    horizontalAlignment = Alignment.CenterHorizontally,
-  ) {
-    Text(stringResource(R.string.receiver_pin_request, prompt.deviceName), color = Color.White, style = MaterialTheme.typography.titleLarge)
-    Text(
-      prompt.pin.chunked(3).joinToString(" "),
-      color = Color.White,
-      style = MaterialTheme.typography.displayLarge,
-      modifier = Modifier.padding(vertical = 8.dp),
-    )
-    Text(stringResource(R.string.receiver_pin_instruction), color = Color.White)
-    if (prompt.attemptsLeft < PinGate.MAX_ATTEMPTS) {
-      Text(stringResource(R.string.receiver_pin_attempts, prompt.attemptsLeft), color = Color(0xFFFFCC80))
-    }
-  }
-}
-
-/** Cok fazla yanlis PIN (v1.0.10): PIN yolu kilitliyken geri sayim; sure dolunca kaybolur. QR yolu acik. */
-@Composable
-private fun PinLockPanel(untilMs: Long, modifier: Modifier = Modifier) {
-  var secondsLeft by remember(untilMs) { mutableStateOf(secondsUntil(untilMs)) }
-  LaunchedEffect(untilMs) {
-    while (secondsLeft > 0) {
-      delay(1_000)
-      secondsLeft = secondsUntil(untilMs)
-    }
-  }
-  if (secondsLeft <= 0) return
-  Column(
-    modifier.background(Color(0xE0202020)).padding(horizontal = 48.dp, vertical = 24.dp),
-    horizontalAlignment = Alignment.CenterHorizontally,
-  ) {
-    Text(
-      stringResource(R.string.receiver_pin_locked),
-      color = Color(0xFFFFCC80),
-      style = MaterialTheme.typography.titleLarge,
-      textAlign = TextAlign.Center,
-    )
-    Text(
-      stringResource(R.string.receiver_pin_locked_detail, secondsLeft),
-      color = Color.White,
-      textAlign = TextAlign.Center,
-      modifier = Modifier.padding(top = 8.dp),
-    )
-  }
-}
-
-private fun secondsUntil(untilMs: Long): Int = ((untilMs - System.currentTimeMillis() + 999) / 1000).coerceAtLeast(0).toInt()
 
 @Composable
 private fun discoveryText(state: DiscoveryAdvertiser.State): String? = when (state) {
@@ -399,6 +328,8 @@ private fun discoveryText(state: DiscoveryAdvertiser.State): String? = when (sta
   is DiscoveryAdvertiser.State.Failed -> stringResource(R.string.receiver_discovery_failed, state.errorCode)
   DiscoveryAdvertiser.State.TimedOut -> stringResource(R.string.receiver_discovery_timeout)
 }
+
+private val NoticeShape = RoundedCornerShape(14.dp)
 
 private const val DEFAULT_ASPECT = 9f / 16f
 private const val TAG = "MainScreen"

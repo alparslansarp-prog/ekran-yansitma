@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -36,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ekranyansitma.protocol.pairing.PairingRecords.PairedDevice
 import com.ekranyansitma.receiver.R
+import com.ekranyansitma.receiver.ui.theme.Brand
 import java.util.Date
 
 /**
@@ -47,7 +49,7 @@ internal fun PairedDevicesPanel(devices: List<PairedDevice>, onDelete: (PairedDe
   var pending by remember { mutableStateOf<PairedDevice?>(null) }
   BackHandler { if (pending != null) pending = null else onClose() }
 
-  Box(Modifier.fillMaxSize().background(Color(0xFF101010)).padding(48.dp), contentAlignment = Alignment.TopCenter) {
+  Box(Modifier.fillMaxSize().background(Brand.Navy).padding(horizontal = 48.dp, vertical = 40.dp), contentAlignment = Alignment.TopCenter) {
     val asked = pending
     if (asked == null) {
       DeviceList(devices, onAskDelete = { pending = it }, onClose = onClose)
@@ -73,7 +75,7 @@ private fun DeviceList(devices: List<PairedDevice>, onAskDelete: (PairedDevice) 
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
           Column(Modifier.weight(1f).padding(end = 16.dp)) {
             Text(device.name, color = Color.White, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(deviceDetail(device), color = Color(0xFFB0B0B0))
+            Text(deviceDetail(device), color = Brand.SecondaryOnNavy)
           }
           TvButton(
             stringResource(R.string.receiver_paired_delete),
@@ -105,7 +107,7 @@ private fun ConfirmDelete(device: PairedDevice, onConfirm: () -> Unit, onCancel:
       color = Color.White,
       style = MaterialTheme.typography.headlineSmall,
     )
-    Text(stringResource(R.string.receiver_paired_confirm_detail), color = Color(0xFFB0B0B0))
+    Text(stringResource(R.string.receiver_paired_confirm_detail), color = Brand.SecondaryOnNavy)
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
       TvButton(stringResource(R.string.receiver_paired_cancel), onClick = onCancel, modifier = Modifier.focusRequester(focus))
       TvButton(stringResource(R.string.receiver_paired_delete), onClick = onConfirm)
@@ -124,19 +126,23 @@ private fun deviceDetail(device: PairedDevice): String {
   }
 }
 
-/** Kumanda icin dugme: odaktayken beyaz zemin ve siyah yaziyla uzaktan secilebilir. */
+/**
+ * Kumanda icin dugme (lacivert zeminde): beyaz cerceveli; odaktayken turkuaz zemin, lacivert yazi ve
+ * biraz buyur, uzaktan secilebilsin.
+ */
 @Composable
 internal fun TvButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
   var focused by remember { mutableStateOf(false) }
-  val shape = RoundedCornerShape(8.dp)
+  val shape = RoundedCornerShape(14.dp)
   Text(
     text,
-    color = if (focused) Color.Black else Color.White,
+    color = if (focused) Brand.Navy else Brand.White,
     style = MaterialTheme.typography.titleMedium,
     modifier = modifier
       .onFocusChanged { focused = it.isFocused }
-      .background(if (focused) Color.White else Color(0xFF2A2A2A), shape)
-      .border(1.dp, Color(0xFF808080), shape)
+      .scale(if (focused) 1.06f else 1f)
+      .background(if (focused) Brand.Turquoise else Color.Transparent, shape)
+      .border(2.dp, if (focused) Brand.Turquoise else Brand.White, shape)
       .clickable(onClick = onClick)
       .padding(horizontal = 24.dp, vertical = 12.dp),
   )

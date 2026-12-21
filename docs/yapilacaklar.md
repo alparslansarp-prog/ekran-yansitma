@@ -86,6 +86,10 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
 
 ## Bilinen ve ertelenen konular
 
+- [ ] **Ekran koruyucudan çıkınca siyah ekran (21 Aralık 2026, bir kez, yalnız ekran görüntüsünde):** telefon ekranı
+  durağanken TV en az 40 sn siyah kaldı, telefonda ekran değişince görüntü geldi (docs/ekranlar/README.md). Panelde
+  gözle doğrulanacak; "yüzey yeniden oluşunca anahtar kare" maddesiyle birlikte ele alınacak.
+
 - **TV görüntü çözücüsü hatası (21 Aralık 2026):** Grundig'de 14 gün açık kaldıktan sonra `MI_VIDEO_Start Failed`;
   yeniden başlatınca düzeldi, neden bilinmiyor. Yinelenirse: TV ne kadardır açık, öncesinde hangi uygulama çalıştı not et.
   Telefonda "TV görüntüyü gösteremiyor" uyarısı yok (protokole A→G mesajı gerekir); FAZ 8'de değerlendir.
@@ -125,11 +129,11 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
 - [ ] **FAZ 8 (UDP değerlendirmesi) için ipucu.** Akıştaki takılmaların çoğu 200–230 ms; bu, TCP'nin
   en düşük yeniden gönderme bekleyişine (200 ms) denk. Takılmalar seyrek paket kaybından geliyorsa UDP
   yardım edebilir (kanıtlanmadı). Proje sahibinin kararı: UDP FAZ 8'de kalıyor.
-- [ ] **Devralma sırasında TV'de kısa görsel pürüzler (FAZ 5).** "[ad] bağlandı" bildirimi bekleme ekranındaki
+- [x] **Devralma sırasında TV'de kısa görsel pürüzler (FAZ 5)** — bildirim artık yalnız yansıtma sırasında (21 Aralık; docs/test-sonuclari/2026-12-21-arayuz-yenileme-adim1.md); devralmayla denenmedi. "[ad] bağlandı" bildirimi bekleme ekranındaki
   "Bağlantı yöntemi" satırının üstüne biniyor (docs/test-sonuclari/2026-12-12-faz4-adim7-yeniden-baglanma.md).
   Bekleme ekranında kalma hatası 15 Aralık 2026'da giderildi; el değiştirirken kısa bir bekleme ekranı ve
   "Son bağlantı: … Socket closed" yine görünebilir (devralma hata değil).
-- [ ] **TV'nin "Son bağlantı" satırı normal durdurmada yanıltıcı olabiliyor (FAZ 5).** Bildirimden durdurmada bir kez
+- [x] **TV'nin "Son bağlantı" satırı normal durdurmada yanıltıcı olabiliyor (FAZ 5)** — release'te gösterilmiyor (21 Aralık). Bildirimden durdurmada bir kez
   "Protokol hatası: Baglanti cerceve ortasinda kesildi" yazdı; oturum doğru kapanmıştı
   (docs/test-sonuclari/2026-12-15-faz4-ofis-tv-testleri.md).
 - [ ] **TV'de gösterilen gönderici adı kullanıcının cihaz adıdır** (Ayarlar'daki ad; kişi adı içerebilir).

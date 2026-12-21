@@ -4,15 +4,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,39 +21,31 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.ekranyansitma.protocol.ControlMessage.PlaybackMode
 import com.ekranyansitma.protocol.pairing.PairingRecords
 import com.ekranyansitma.sender.R
 import com.ekranyansitma.sender.capture.CaptureSession
 import com.ekranyansitma.sender.discovery.FoundReceiver
 import com.ekranyansitma.sender.discovery.ReceiverList
 import com.ekranyansitma.sender.stream.Transport
+import com.ekranyansitma.sender.ui.theme.Brand
 import kotlinx.coroutines.delay
 
 // Ana ekranin bolumleri: TV listesi, oynatma modu ve (yalnizca debug) elle adres.
 
-/**
- * Agdaki TV'ler; her satirda tek dugme: eslesmisse "Baglan", degilse "Esles".
- *
- * @param hidden agda gorunmeyen ama eslesmis son TV (modem, TV yayinlarini engelliyor olabilir).
- */
+/** One cikan TV disindaki agdaki TV'ler; her satirda tek dugme: eslesmisse "Baglan", degilse "Esles". */
 @Composable
-internal fun ReceiverSection(
-  found: List<FoundReceiver>,
+internal fun OtherReceivers(
+  receivers: List<FoundReceiver>,
   records: PairingRecords,
-  hidden: LastReceiver?,
-  searchError: Int?,
   onConnect: (FoundReceiver) -> Unit,
-  onConnectHidden: (LastReceiver) -> Unit,
   onPair: (FoundReceiver) -> Unit,
-  onScanQr: () -> Unit,
 ) {
+  if (receivers.isEmpty()) return
   Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    Text(stringResource(R.string.receivers_title), style = MaterialTheme.typography.titleMedium)
-    found.forEach { receiver ->
+    SectionTitle(stringResource(R.string.receivers_title))
+    receivers.forEach { receiver ->
       val name = receiver.info.name
       when {
         !receiver.info.compatible -> ReceiverRow(name, stringResource(R.string.receivers_incompatible)) {}
@@ -67,14 +57,40 @@ internal fun ReceiverSection(
         }
       }
     }
-    hidden?.let {
-      ReceiverRow(it.name, stringResource(R.string.receivers_item_hidden)) {
-        OutlinedButton(onClick = { onConnectHidden(it) }) { Text(stringResource(R.string.connect)) }
-      }
-    }
-    if (found.isEmpty()) SearchStatus(searchError)
-    OutlinedButton(onClick = onScanQr) { Text(stringResource(R.string.qr_scan)) }
   }
+}
+
+/** "Baska bir TV ekle": yan yana "QR tara" ve "PIN ile esles"; agda TV yoksa arama durumu. */
+@Composable
+internal fun AddTvSection(searching: Boolean, searchError: Int?, onScanQr: () -> Unit, onPin: () -> Unit) {
+  Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    SectionTitle(stringResource(R.string.home_add_tv))
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+      OutlineAction(stringResource(R.string.qr_scan), onScanQr, Modifier.weight(1f))
+      OutlineAction(stringResource(R.string.home_pair_with_pin), onPin, Modifier.weight(1f))
+    }
+    if (searching) SearchStatus(searchError)
+  }
+}
+
+/** "PIN ile esles": agda birden cok yeni TV varsa (veya hic yoksa) hangisiyle eslesilecegi sorulur. */
+@Composable
+internal fun PinTargetDialog(receivers: List<FoundReceiver>, onPick: (FoundReceiver) -> Unit, onDismiss: () -> Unit) {
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(stringResource(R.string.home_pair_with_pin)) },
+    text = {
+      Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (receivers.isEmpty()) Text(stringResource(R.string.home_pin_no_tv))
+        receivers.forEach { receiver ->
+          ReceiverRow(receiver.info.name, stringResource(R.string.receivers_item_new)) {
+            OutlinedButton(onClick = { onPick(receiver) }) { Text(stringResource(R.string.pin_submit)) }
+          }
+        }
+      }
+    },
+    confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.pin_cancel)) } },
+  )
 }
 
 @Composable
@@ -90,6 +106,7 @@ private fun SearchStatus(searchError: Int?) {
       slow -> stringResource(R.string.receivers_none)
       else -> stringResource(R.string.receivers_searching)
     },
+    color = Brand.SecondaryOnLight,
     style = MaterialTheme.typography.bodyMedium,
   )
 }
@@ -106,35 +123,6 @@ private fun ReceiverRow(name: String, detail: String, action: @Composable () -> 
       Text(detail, style = MaterialTheme.typography.bodySmall)
     }
     action()
-  }
-}
-
-/** Oynatma modu; yansitma sirasinda da degistirilebilir, TV hemen uygular. */
-@Composable
-internal fun ModeSection(selected: PlaybackMode, onSelect: (PlaybackMode) -> Unit) {
-  Column(Modifier.selectableGroup()) {
-    Text(stringResource(R.string.mode_title), style = MaterialTheme.typography.titleMedium)
-    Text(stringResource(R.string.mode_change_hint), style = MaterialTheme.typography.bodySmall)
-    listOf(
-      PlaybackMode.FILM to R.string.mode_film,
-      PlaybackMode.LOW_LATENCY to R.string.mode_low_latency,
-    ).forEach { (mode, label) ->
-      Row(
-        Modifier
-          .fillMaxWidth()
-          .selectable(selected = selected == mode, onClick = { onSelect(mode) }, role = Role.RadioButton)
-          .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        RadioButton(selected = selected == mode, onClick = null)
-        Column(Modifier.padding(start = 8.dp)) {
-          Text(stringResource(label), style = MaterialTheme.typography.bodyLarge)
-          if (mode == PlaybackMode.LOW_LATENCY) {
-            Text(stringResource(R.string.mode_low_latency_note), style = MaterialTheme.typography.bodySmall)
-          }
-        }
-      }
-    }
   }
 }
 

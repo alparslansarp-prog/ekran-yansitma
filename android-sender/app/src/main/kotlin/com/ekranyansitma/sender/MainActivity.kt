@@ -1,8 +1,10 @@
 package com.ekranyansitma.sender
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,7 +20,9 @@ class MainActivity : ComponentActivity() {
     // Eslesme baglantisi (ekranyansit://pair): yalnizca ilk acilista; yeniden kurulumda zaten islenmistir
     if (savedInstanceState == null) PairingLinks.offer(intent)
 
-    enableEdgeToEdge()
+    // Marka paleti acik zeminlidir (turkuaz / beyaz): sistem cubuklarinin simgeleri her zaman koyu
+    val bars = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+    enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
     setContent {
       EkranYansitmaTheme { Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { MainNavigation() } }
     }

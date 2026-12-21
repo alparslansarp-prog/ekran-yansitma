@@ -8,18 +8,19 @@ import android.media.projection.MediaProjectionManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -33,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -57,6 +59,7 @@ import com.ekranyansitma.sender.pairing.QrPairingController
 import com.ekranyansitma.sender.security.DeviceIdentity
 import com.ekranyansitma.sender.stream.DeviceName
 import com.ekranyansitma.sender.stream.Transport
+import com.ekranyansitma.sender.ui.theme.Brand
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 
@@ -208,48 +211,93 @@ fun MainScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
   val unpairedByTv = (state as? CaptureState.Stopped)?.reason == StopReason.NOT_PAIRED
   val repair: (() -> Unit)? = lastFound?.takeIf { unpairedByTv && lastPaired == null }?.let { { startPinPairing(it) } }
 
-  Column(
-    modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).safeDrawingPadding().padding(24.dp),
-    verticalArrangement = Arrangement.spacedBy(20.dp),
-  ) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-      Text(
-        stringResource(R.string.app_name),
-        style = MaterialTheme.typography.headlineMedium,
-        modifier = Modifier.weight(1f),
-      )
-      TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.settings_title)) }
-    }
+  // Ust alanda one cikan TV; digerleri alttaki listede
+  val target = HomeTarget.pick(found, records, lastId, hidden = lastPaired?.takeIf { lastFound == null })
+  val others = found.filterNot { it == (target as? HomeTarget.Ready)?.receiver }
+  val newReceivers = found.filter { it.info.compatible && !ReceiverList.isKnown(it, records) }
+  var choosingPinTarget by remember { mutableStateOf(false) }
+  // "Yeniden eslesin" mesaji, yeniden eslesince gecersizdir
+  val shownState = if (unpairedByTv && lastPaired != null) CaptureState.Idle else state
 
-    // "Yeniden eslesin" mesaji, yeniden eslesince gecersizdir
-    val shownState = if (unpairedByTv && lastPaired != null) CaptureState.Idle else state
-    StatusCard(shownState, link, playbackMode, onStop = { ScreenCaptureService.stop(context) }, onReconnect = reconnect, onRepair = repair)
-
-    if (!running) {
-      ReceiverSection(
-        found = found,
-        records = records,
-        hidden = lastPaired?.takeIf { lastFound == null },
-        searchError = (browseState as? ReceiverBrowser.State.Failed)?.errorCode,
-        onConnect = { connect(it.toLast(records)) },
-        onConnectHidden = { connect(it) },
-        onPair = ::startPinPairing,
-        onScanQr = ::scanQr,
-      )
+  // Sayfa zemini beyaz; ust alan turkuaz. Alt alanin yuvarlak koselerinin arkasi da turkuaz kalsin diye
+  // alt alan turkuaz bir kutunun icindedir.
+  // Gezinme cubugu icerigin ustune binmesin: kaydirma alani cubugun ustunde biter
+  Column(modifier.fillMaxSize().background(Brand.White).navigationBarsPadding().verticalScroll(rememberScrollState())) {
+    Column(
+      Modifier.fillMaxWidth().background(Brand.Turquoise).statusBarsPadding().padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 28.dp),
+      horizontalAlignment = Alignment.CenterHorizontally,
+      verticalArrangement = Arrangement.spacedBy(20.dp),
+    ) {
+      HomeTopBar(onOpenSettings)
+      val runningState = state as? CaptureState.Running
+      when {
+        runningState != null -> {
+          HomeHeading(stringResource(R.string.home_label_running), runningState.receiver, status = null)
+          HomeMainButton(stringResource(R.string.capture_stop), R.drawable.ic_stop, onClick = { ScreenCaptureService.stop(context) })
+          RunningStatus(runningState, link, playbackMode)
+        }
+        target is HomeTarget.Ready -> {
+          HomeHeading(stringResource(R.string.home_label_ready), target.receiver.info.name, stringResource(R.string.home_status_ready))
+          HomeMainButton(stringResource(R.string.home_mirror), R.drawable.ic_tv, onClick = { connect(target.receiver.toLast(records)) })
+        }
+        target is HomeTarget.Hidden -> {
+          HomeHeading(stringResource(R.string.home_label_paired), target.receiver.name, stringResource(R.string.receivers_item_hidden))
+          HomeMainButton(stringResource(R.string.home_mirror), R.drawable.ic_tv, onClick = { connect(target.receiver) })
+        }
+        else -> {
+          HomeSteps()
+          HomeMainButton(stringResource(R.string.qr_scan), R.drawable.ic_qr, onClick = ::scanQr)
+        }
+      }
     }
-    ModeSection(playbackMode) { mode ->
-      prefs.edit { putString(PREF_MODE, mode.name) }
-      CaptureSession.setPlaybackMode(mode)
-    }
-    Text(stringResource(R.string.limits_text), style = MaterialTheme.typography.bodySmall)
+    Box(Modifier.fillMaxWidth().background(Brand.Turquoise)) {
+      Column(
+        Modifier
+          .fillMaxWidth()
+          .background(Brand.White, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+          .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(24.dp),
+      ) {
+        if (!running) StatusCard(shownState, onReconnect = reconnect, onRepair = repair)
+        ModeSegment(playbackMode) { mode ->
+          prefs.edit { putString(PREF_MODE, mode.name) }
+          CaptureSession.setPlaybackMode(mode)
+        }
+        if (!running) {
+          OtherReceivers(
+            receivers = others,
+            records = records,
+            onConnect = { connect(it.toLast(records)) },
+            onPair = ::startPinPairing,
+          )
+          AddTvSection(
+            searching = found.isEmpty(),
+            searchError = (browseState as? ReceiverBrowser.State.Failed)?.errorCode,
+            onScanQr = ::scanQr,
+            onPin = { newReceivers.singleOrNull()?.let(::startPinPairing) ?: run { choosingPinTarget = true } },
+          )
+        }
+        Text(stringResource(R.string.home_limits), color = Brand.SecondaryOnLight, fontSize = 12.sp, lineHeight = 16.sp)
 
-    if (Transport.DEBUG_TOOLS) {
-      DebugSection(running, initialTarget = last?.target.orEmpty()) { target ->
-        connect(LastReceiver(target, target.substringBefore('#'), id = null))
+        if (Transport.DEBUG_TOOLS) {
+          DebugSection(running, initialTarget = last?.target.orEmpty()) { target ->
+            connect(LastReceiver(target, target.substringBefore('#'), id = null))
+          }
+        }
       }
     }
   }
 
+  if (choosingPinTarget) {
+    PinTargetDialog(
+      receivers = newReceivers,
+      onPick = {
+        choosingPinTarget = false
+        startPinPairing(it)
+      },
+      onDismiss = { choosingPinTarget = false },
+    )
+  }
   if (scanning) {
     QrScanDialog(
       onResult = { text ->
