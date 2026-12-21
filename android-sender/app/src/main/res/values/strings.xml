@@ -39,7 +39,7 @@
     <string name="qr_failed_title">QR ile eşleşilemedi</string>
     <string name="qr_camera_denied_title">Kamera izni verilmedi</string>
     <string name="qr_camera_unavailable_title">Kamera açılamadı</string>
-    <string name="qr_use_pin">QR olmadan da eşleşebilirsiniz: listeden TV\'ye dokunun ve TV ekranında görünen PIN\'i girin.</string>
+    <string name="qr_use_pin">QR olmadan da eşleşebilirsiniz: “PIN ile eşleş”e dokunun ve TV ekranında görünen PIN\'i girin.</string>
     <string name="qr_error_not_ours">Bu QR kodu Feyluno\'ya ait değil. TV uygulamasının ekranındaki QR kodunu tarayın.</string>
     <string name="qr_error_unreadable">QR kodu okunamadı. TV ve telefondaki uygulamaların güncel olduğundan emin olun.</string>
     <string name="qr_error_expired">QR kodunun süresi dolmuş veya kullanılmış. TV ekranındaki güncel QR kodunu tarayın.</string>
@@ -57,7 +57,7 @@
     <string name="receivers_item_new">Yeni TV</string>
     <string name="receivers_item_hidden">Eşleşmiş, şu an ağda görünmüyor</string>
     <string name="receivers_incompatible">Sürümü farklı: iki uygulamayı da güncelleyin</string>
-    <string name="pin_paired">Eşleşti. Yansıtmak için listede Bağlan\'a basın.</string>
+    <string name="pin_paired">Eşleşti. Yansıtmak için Yansıt\'a basın.</string>
     <string name="limits_text">Film ve dizi uygulamalarının korumalı videoları ile bazı banka ekranları TV\'de siyah görünür. Bazı uygulamalar sesini paylaşmaz; o uygulamaların sesi TV\'ye gitmez.</string>
 
     <!-- Ana ekran, yeni duzen (21 Aralik 2026) -->
@@ -77,6 +77,9 @@
     <string name="mode_low_latency_short">Oyun / sunum</string>
     <string name="mode_film_desc">Ses ve görüntü uyumlu gelir. Video izlerken bunu seçin.</string>
     <string name="mode_low_latency_desc">En hızlı görüntü. Ses geride kalabilir; video için Film\'i seçin.</string>
+
+    <string name="share_hint_title">Tüm ekranı paylaşın</string>
+    <string name="share_hint_text">Açılacak pencerede “Tüm ekranı paylaş”ı seçin; yoksa TV\'de yalnızca tek bir uygulama görünür.</string>
 
     <!-- Yansitma durumu -->
     <string name="capture_channel_name">Ekran yansıtma</string>

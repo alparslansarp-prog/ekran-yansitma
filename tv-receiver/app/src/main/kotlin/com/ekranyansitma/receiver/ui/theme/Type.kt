@@ -9,8 +9,9 @@ import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import com.ekranyansitma.receiver.R
 
-// Yazi tipleri uygulamaya gomulu (SIL OFL 1.1; docs/lisanslar/): basliklar Space Grotesk 700,
-// govde Inter 400/500/600. Ikisi de degisken (tek dosya, agirlik ekseni).
+// Yazi tipleri uygulamaya gomulu (SIL OFL 1.1; docs/lisanslar/). Ikisi de degisken (tek dosya, agirlik ekseni).
+// Space Grotesk YALNIZ harfli basliklarda kullanilir: rakamlari (ozellikle "1") okunaksiz. Rakam iceren ya da
+// icerebilecek her metin (PIN, adim numaralari, geri sayim, cihaz adlari) Inter ile yazilir.
 
 @OptIn(ExperimentalTextApi::class)
 private fun variable(resId: Int, weight: FontWeight) =
@@ -22,9 +23,19 @@ val Inter = FontFamily(
   variable(R.font.inter, FontWeight.Normal),
   variable(R.font.inter, FontWeight.Medium),
   variable(R.font.inter, FontWeight.SemiBold),
+  variable(R.font.inter, FontWeight.Bold),
 )
 
-private fun TextStyle.heading() = copy(fontFamily = Grotesk, fontWeight = FontWeight.Bold)
+/** Baslik yazi tipi: metinde rakam varsa (or. "Galaxy A37 5G", "TV 2") Inter, yoksa Space Grotesk. */
+fun headingFamily(text: String): FontFamily = if (hasDigit(text)) Inter else Grotesk
+
+internal fun hasDigit(text: String): Boolean = text.any(Char::isDigit)
+
+/** Esit genislikli rakamlar (PIN, geri sayim): rakam degisince metin kaymaz. */
+const val TABULAR_FIGURES = "tnum"
+
+// Tema stillerinin hepsi Inter: pencere basliklari cihaz adi (rakam) icerebilir. Space Grotesk elle verilir.
+private fun TextStyle.heading() = copy(fontFamily = Inter, fontWeight = FontWeight.Bold)
 
 private fun TextStyle.body() = copy(fontFamily = Inter)
 

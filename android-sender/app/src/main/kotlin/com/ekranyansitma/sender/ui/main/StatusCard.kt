@@ -1,9 +1,11 @@
 package com.ekranyansitma.sender.ui.main
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -36,7 +38,16 @@ internal fun RunningStatus(state: CaptureState.Running, link: LinkStatus?, mode:
   val context = LocalContext.current
   Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
     link?.let {
-      Text(StatusTexts.link(context, it), color = Brand.Navy, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+      // Sorun varsa (TV'ye ulasilamiyor, ekran koruyucu) metin beyaz kutuda ve uyari renginde: turkuazda kaybolmasin
+      val warning = it.screensaver || (!it.connected && it.problem != null)
+      Text(
+        StatusTexts.link(context, it),
+        color = if (warning) Brand.Warning else Brand.Navy,
+        style = MaterialTheme.typography.bodyLarge,
+        fontWeight = FontWeight.SemiBold,
+        textAlign = TextAlign.Center,
+        modifier = if (warning) Modifier.background(Brand.White, RoundedCornerShape(14.dp)).padding(horizontal = 16.dp, vertical = 12.dp) else Modifier,
+      )
     }
     Text(
       stringResource(if (mode == PlaybackMode.FILM) R.string.mode_current_film else R.string.mode_current_low_latency),

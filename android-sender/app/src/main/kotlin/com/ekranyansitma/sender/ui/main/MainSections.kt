@@ -53,20 +53,24 @@ internal fun OtherReceivers(
           Button(onClick = { onConnect(receiver) }) { Text(stringResource(R.string.connect)) }
         }
         else -> ReceiverRow(name, stringResource(R.string.receivers_item_new)) {
-          OutlinedButton(onClick = { onPair(receiver) }) { Text(stringResource(R.string.pin_submit)) }
+          OutlineAction(stringResource(R.string.pin_submit), onClick = { onPair(receiver) })
         }
       }
     }
   }
 }
 
-/** "Baska bir TV ekle": yan yana "QR tara" ve "PIN ile esles"; agda TV yoksa arama durumu. */
+/**
+ * "Baska bir TV ekle": yan yana "QR tara" ve "PIN ile esles"; agda TV yoksa arama durumu.
+ *
+ * @param showQr ilk acilista `false`: buyuk ana dugme zaten "QR tara", burada yalniz "PIN ile esles" kalir.
+ */
 @Composable
-internal fun AddTvSection(searching: Boolean, searchError: Int?, onScanQr: () -> Unit, onPin: () -> Unit) {
+internal fun AddTvSection(showQr: Boolean, searching: Boolean, searchError: Int?, onScanQr: () -> Unit, onPin: () -> Unit) {
   Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-    SectionTitle(stringResource(R.string.home_add_tv))
+    if (showQr) SectionTitle(stringResource(R.string.home_add_tv))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-      OutlineAction(stringResource(R.string.qr_scan), onScanQr, Modifier.weight(1f))
+      if (showQr) OutlineAction(stringResource(R.string.qr_scan), onScanQr, Modifier.weight(1f))
       OutlineAction(stringResource(R.string.home_pair_with_pin), onPin, Modifier.weight(1f))
     }
     if (searching) SearchStatus(searchError)
@@ -84,7 +88,7 @@ internal fun PinTargetDialog(receivers: List<FoundReceiver>, onPick: (FoundRecei
         if (receivers.isEmpty()) Text(stringResource(R.string.home_pin_no_tv))
         receivers.forEach { receiver ->
           ReceiverRow(receiver.info.name, stringResource(R.string.receivers_item_new)) {
-            OutlinedButton(onClick = { onPick(receiver) }) { Text(stringResource(R.string.pin_submit)) }
+            OutlineAction(stringResource(R.string.pin_submit), onClick = { onPick(receiver) })
           }
         }
       }
@@ -120,7 +124,7 @@ private fun ReceiverRow(name: String, detail: String, action: @Composable () -> 
   ) {
     Column(Modifier.weight(1f)) {
       Text(name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-      Text(detail, style = MaterialTheme.typography.bodySmall)
+      Text(detail, color = Brand.SecondaryOnLight, style = MaterialTheme.typography.bodySmall)
     }
     action()
   }

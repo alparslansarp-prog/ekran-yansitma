@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.ekranyansitma.protocol.pairing.PairingRecords.PairedDevice
 import com.ekranyansitma.receiver.R
 import com.ekranyansitma.receiver.ui.theme.Brand
+import com.ekranyansitma.receiver.ui.theme.Grotesk
 import java.util.Date
 
 /**
@@ -68,7 +69,7 @@ private fun DeviceList(devices: List<PairedDevice>, onAskDelete: (PairedDevice) 
     runCatching { focus.requestFocus() }
   }
   Column(Modifier.widthIn(max = 640.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    Text(stringResource(R.string.receiver_paired_title), color = Color.White, style = MaterialTheme.typography.headlineMedium)
+    Text(stringResource(R.string.receiver_paired_title), color = Color.White, style = MaterialTheme.typography.headlineMedium, fontFamily = Grotesk)
     if (devices.isEmpty()) Text(stringResource(R.string.receiver_paired_empty), color = Color.White)
     LazyColumn(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(8.dp)) {
       items(devices, key = { it.fingerprint }) { device ->

@@ -37,6 +37,8 @@ import com.ekranyansitma.protocol.ControlMessage.PlaybackMode
 import com.ekranyansitma.sender.R
 import com.ekranyansitma.sender.ui.theme.Brand
 import com.ekranyansitma.sender.ui.theme.Grotesk
+import com.ekranyansitma.sender.ui.theme.Inter
+import com.ekranyansitma.sender.ui.theme.headingFamily
 
 // Ana ekranin gorsel parcalari ("C · Turkuaz vurgu"): turkuaz ust alan, yuvarlak ana dugme, mod segmenti.
 // Yalnizca gorunum; ne yapilacagina MainScreen karar verir.
@@ -76,7 +78,7 @@ internal fun HomeHeading(label: String, name: String, status: String?) {
     Text(
       name,
       color = Brand.Navy,
-      fontFamily = Grotesk,
+      fontFamily = headingFamily(name),
       fontWeight = FontWeight.Bold,
       fontSize = 32.sp,
       lineHeight = 38.sp,
@@ -121,7 +123,7 @@ internal fun HomeSteps() {
     listOf(R.string.home_step_1, R.string.home_step_2, R.string.home_step_3).forEachIndexed { index, text ->
       Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(Modifier.size(28.dp).background(Brand.Navy, CircleShape), contentAlignment = Alignment.Center) {
-          Text("${index + 1}", color = Brand.Turquoise, fontFamily = Grotesk, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+          Text("${index + 1}", color = Brand.Turquoise, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 15.sp)
         }
         Text(stringResource(text), color = Brand.Navy, fontSize = 16.sp, fontWeight = FontWeight.Medium)
       }
@@ -173,7 +175,7 @@ internal fun SectionTitle(text: String) {
 internal fun OutlineAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
   val shape = RoundedCornerShape(14.dp)
   Box(
-    modifier.height(48.dp).clip(shape).border(2.dp, Brand.Navy, shape).clickable(role = Role.Button, onClick = onClick),
+    modifier.height(48.dp).clip(shape).border(2.dp, Brand.Navy, shape).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 20.dp),
     contentAlignment = Alignment.Center,
   ) {
     Text(text, color = Brand.Navy, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)

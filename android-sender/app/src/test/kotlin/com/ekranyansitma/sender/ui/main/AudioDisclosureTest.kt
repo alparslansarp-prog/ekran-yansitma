@@ -21,3 +21,13 @@ class AudioDisclosureTest {
     assertFalse(needsAudioDisclosure(granted = false, askedBefore = true, showRationale = false))
   }
 }
+
+class ShareHintTest {
+  @org.junit.Test
+  fun `yonlendirme Android 14 ve sonrasinda, ilk basarili baslatmaya kadar gosterilir`() {
+    org.junit.Assert.assertTrue(needsShareHint(sdkInt = 34, doneBefore = false))
+    org.junit.Assert.assertTrue(needsShareHint(sdkInt = 37, doneBefore = false))
+    org.junit.Assert.assertFalse(needsShareHint(sdkInt = 34, doneBefore = true))
+    org.junit.Assert.assertFalse(needsShareHint(sdkInt = 33, doneBefore = false))
+  }
+}

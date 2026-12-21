@@ -170,13 +170,24 @@ fun MainScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
     // Hedef, sistem penceresi acilmadan once kaydedildi; ekran bu arada yeniden kurulmus olabilir
     val receiver = LastReceiver.load(prefs)
     if (result.resultCode == Activity.RESULT_OK && data != null && receiver != null) {
+      // Kullanici pencereyi bir kez gecti: yonlendirme artik gosterilmez
+      prefs.edit { putBoolean(PREF_SHARE_HINT_DONE, true) }
       ScreenCaptureService.start(context, result.resultCode, data, receiver.target, receiver.name, receiver.id)
     }
   }
   // Izinler reddedilse de yansitma calisir: bildirim izni yoksa "Durdur" bildirimi gorunmez,
   // ses izni (RECORD_AUDIO) yoksa yalnizca goruntu gonderilir
+  // Android'in paylasim penceresinden once tek cumlelik yonlendirme: ilk basarili baslatmaya kadar
+  var shareHint by rememberSaveable { mutableStateOf(false) }
+  fun askProjection() {
+    if (needsShareHint(Build.VERSION.SDK_INT, prefs.getBoolean(PREF_SHARE_HINT_DONE, false))) {
+      shareHint = true
+    } else {
+      projectionLauncher.launch(projectionManager.createScreenCaptureIntent())
+    }
+  }
   val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-    projectionLauncher.launch(projectionManager.createScreenCaptureIntent())
+    askProjection()
   }
   // Ses izni penceresinden once kisa aciklama gosterilir; bekleyen izinler "Devam"da istenir
   var audioDisclosure by rememberSaveable { mutableStateOf(false) }
@@ -190,7 +201,7 @@ fun MainScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
       if (Manifest.permission.RECORD_AUDIO in missing) prefs.edit { putBoolean(PREF_AUDIO_ASKED, true) }
       permissionLauncher.launch(missing.toTypedArray())
     } else {
-      projectionLauncher.launch(projectionManager.createScreenCaptureIntent())
+      askProjection()
     }
   }
   fun connect(receiver: LastReceiver) {
@@ -271,6 +282,7 @@ fun MainScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
             onPair = ::startPinPairing,
           )
           AddTvSection(
+            showQr = target != HomeTarget.None,
             searching = found.isEmpty(),
             searchError = (browseState as? ReceiverBrowser.State.Failed)?.errorCode,
             onScanQr = ::scanQr,
@@ -331,6 +343,15 @@ fun MainScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
       onDismiss = { audioDisclosure = false },
     )
   }
+  if (shareHint) {
+    ShareHintDialog(
+      onContinue = {
+        shareHint = false
+        projectionLauncher.launch(projectionManager.createScreenCaptureIntent())
+      },
+      onDismiss = { shareHint = false },
+    )
+  }
   cameraProblem?.let { problem -> CameraProblemDialog(problem, onDismiss = { cameraProblem = null }) }
   QrResultDialog(
     state = qrState,
@@ -358,3 +379,4 @@ private const val SCREENSAVER_POLL_MS = 2_000L
 private const val PREFS_NAME = "sender"
 private const val PREF_MODE = "playback_mode"
 private const val PREF_AUDIO_ASKED = "audio_permission_asked"
+private const val PREF_SHARE_HINT_DONE = "share_hint_done"

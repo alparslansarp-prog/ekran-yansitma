@@ -26,3 +26,9 @@ internal fun AudioDisclosureDialog(onContinue: () -> Unit, onDismiss: () -> Unit
     dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.audio_disclosure_cancel)) } },
   )
 }
+
+/**
+ * Paylasim penceresinden once yonlendirme gerekli mi? Android 14'ten (API 34) beri pencere "Tek bir uygulamayi
+ * paylas" ile acilir; kullanici pencereyi bir kez basariyla gecince yonlendirme yinelenmez.
+ */
+internal fun needsShareHint(sdkInt: Int, doneBefore: Boolean): Boolean = sdkInt >= 34 && !doneBefore

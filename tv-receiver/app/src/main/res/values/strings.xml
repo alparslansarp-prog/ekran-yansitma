@@ -45,8 +45,9 @@
     <string name="waiting_title">Telefonunuzu bu TV\'ye yansıtın</string>
     <string name="waiting_step_1">Telefona Google Play\'den Feyluno\'yu kurun</string>
     <string name="waiting_step_2">Telefonu bu TV ile aynı Wi-Fi\'ya bağlayın</string>
-    <string name="waiting_step_3">Soldaki kodu okutun ya da listeden “%1$s” adını seçin</string>
-    <string name="waiting_step_3_no_name">Soldaki kodu okutun</string>
+    <string name="waiting_step_3">Soldaki kodu okutun ya da listeden bu TV\'yi seçin</string>
+    <string name="waiting_step_3_pin">Telefonda soldaki PIN\'i girin</string>
+    <string name="waiting_tv_name">Bu TV\'nin adı: %1$s</string>
     <string name="waiting_pin_note">Kameranız yoksa PIN, kodun yerinde görünür.</string>
     <string name="waiting_scan">Telefonla okutun</string>
     <string name="waiting_privacy">feyluno.com/gizlilik</string>

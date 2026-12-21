@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -35,6 +36,8 @@ import com.ekranyansitma.receiver.R
 import com.ekranyansitma.receiver.stream.SecureReceiver
 import com.ekranyansitma.receiver.ui.theme.Brand
 import com.ekranyansitma.receiver.ui.theme.Grotesk
+import com.ekranyansitma.receiver.ui.theme.Inter
+import com.ekranyansitma.receiver.ui.theme.TABULAR_FIGURES
 import kotlinx.coroutines.delay
 
 /**
@@ -85,9 +88,13 @@ internal fun WaitingScreen(
       Column(Modifier.padding(top = 28.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
         Step(1, stringResource(R.string.waiting_step_1))
         Step(2, stringResource(R.string.waiting_step_2))
-        Step(3, if (tvName != null) stringResource(R.string.waiting_step_3, tvName) else stringResource(R.string.waiting_step_3_no_name))
+        // PIN gosterilirken ucuncu adim PIN'i anlatir; PIN kaybolunca eski metne doner
+        Step(3, stringResource(if (pinPrompt != null) R.string.waiting_step_3_pin else R.string.waiting_step_3))
       }
       Text(stringResource(R.string.waiting_pin_note), color = Brand.SecondaryOnNavy, fontSize = 14.sp, modifier = Modifier.padding(top = 20.dp))
+      if (tvName != null) {
+        Text(stringResource(R.string.waiting_tv_name, tvName), color = Brand.SecondaryOnNavy, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
+      }
       warnings.forEach { Text(it, color = Brand.Turquoise, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp)) }
       techInfo.forEach { Text(it, color = Brand.SecondaryOnNavy, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
       Spacer(Modifier.weight(1f))
@@ -104,7 +111,7 @@ internal fun WaitingScreen(
 @Composable
 private fun Step(number: Int, text: String) {
   Row(verticalAlignment = Alignment.Top) {
-    Text("$number", color = Brand.Turquoise, fontFamily = Grotesk, fontWeight = FontWeight.Bold, fontSize = 26.sp, lineHeight = 30.sp, modifier = Modifier.width(36.dp))
+    Text("$number", color = Brand.Turquoise, fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 26.sp, lineHeight = 30.sp, modifier = Modifier.width(36.dp))
     Text(text, color = Brand.White, fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.Medium)
   }
 }
@@ -133,7 +140,14 @@ private fun PairingBox(qrText: String?, pinPrompt: SecureReceiver.PinPrompt?, pi
       when {
         pinPrompt != null -> {
           // Odadan okunabilsin diye buyuk
-          Text(pinPrompt.pin.chunked(3).joinToString(" "), color = Brand.Navy, fontFamily = Grotesk, fontWeight = FontWeight.Bold, fontSize = 56.sp)
+          Text(
+            pinPrompt.pin.chunked(3).joinToString(" "),
+            color = Brand.Navy,
+            fontFamily = Inter,
+            fontWeight = FontWeight.Bold,
+            fontSize = 56.sp,
+            style = TextStyle(fontFeatureSettings = TABULAR_FIGURES),
+          )
           if (pinPrompt.attemptsLeft < PinGate.MAX_ATTEMPTS) {
             Text(
               stringResource(R.string.receiver_pin_attempts, pinPrompt.attemptsLeft),
@@ -148,7 +162,13 @@ private fun PairingBox(qrText: String?, pinPrompt: SecureReceiver.PinPrompt?, pi
           val qrSize = if (lockSeconds > 0) BOX_DP - 64 else BOX_DP - 24
           QrCode(qrText, stringResource(R.string.receiver_qr_description), Modifier.size(qrSize.dp))
           if (lockSeconds > 0) {
-            Text(stringResource(R.string.waiting_pin_locked, lockSeconds), color = Brand.Warning, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text(
+              stringResource(R.string.waiting_pin_locked, lockSeconds),
+              color = Brand.Warning,
+              fontSize = 15.sp,
+              fontWeight = FontWeight.SemiBold,
+              style = TextStyle(fontFeatureSettings = TABULAR_FIGURES),
+            )
           }
         }
       }
