@@ -48,3 +48,11 @@ Not: bu yalnız **gelen** postayı yönlendirir. destek@ adresinden yanıt yazma
 ## Sonra bana söyleyin
 
 Sayfa açılınca haber verin: adresi kontrol ederim ve mağaza belgelerine "yayında" yazarım.
+
+## Durum (21 Aralık 2026)
+
+- feyluno.com Cloudflare'de etkin; Pages projesi `feyluno`; https://feyluno.com/gizlilik yayında (dışarıdan kontrol edildi).
+- http → https ve `/gizlilik.html` → `/gizlilik` yönlendirmeleri çalışıyor. Ana sayfa yok (404); `www` ve feyluno.com.tr açılmıyor.
+- **Önerilen ayar:** Cloudflare "Email Address Obfuscation" kapatılsın. Açıkken sayfaya bir betik ekleniyor ve
+  JavaScript'siz okuyanlar destek adresi yerine "[email protected]" görüyor.
+- E-posta yönlendirme henüz yapılmadı: destek@feyluno.com → altayturkalparslan@gmail.com (bölüm C).

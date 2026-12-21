@@ -163,6 +163,9 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
   kaydırır (bkz. protokol 6.3); şu ana kadar hiç görülmedi, olursa kaydı var.
 
 - [ ] **FAZ 10 (mağaza öncesi):** gizlilik politikasının (site/gizlilik.html, KVKK maddeleri) hukuki incelemesi.
+  Avukata sorulacak iki nokta (proje sahibi, 21 Aralık 2026):
+  1. Yurt dışına aktarımın (Cloudflare, Google) KVKK 9. madde kapsamındaki dayanağı.
+  2. Cloudflare'in tuttuğu teknik kayıtların (IP adresi vb.) saklama süresi ve metinde nasıl yazılacağı.
 - [x] Uzun Film oturumunda "ses ~200 ms önde" görünümü: ölçüm hatasıydı, düzeltildi (19 Aralık;
   docs/test-sonuclari/2026-12-19-film-senkron-uzun-oturum.md).
 - [ ] **FAZ 8 (ses):** 44 dk Film oturumunda ses kesinti sayacı 1 → 20 (13'ü durağan bölüm ve sonrasında; aynı belge).
