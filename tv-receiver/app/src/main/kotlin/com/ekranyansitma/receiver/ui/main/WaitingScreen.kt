@@ -91,9 +91,12 @@ internal fun WaitingScreen(
         // PIN gosterilirken ucuncu adim PIN'i anlatir; PIN kaybolunca eski metne doner
         Step(3, stringResource(if (pinPrompt != null) R.string.waiting_step_3_pin else R.string.waiting_step_3))
       }
-      Text(stringResource(R.string.waiting_pin_note), color = Brand.SecondaryOnNavy, fontSize = 14.sp, modifier = Modifier.padding(top = 20.dp))
+      // PIN zaten ekrandayken "PIN, kodun yerinde gorunur" notu gereksiz
+      if (pinPrompt == null) {
+        Text(stringResource(R.string.waiting_pin_note), color = Brand.SecondaryOnNavy, fontSize = 14.sp, modifier = Modifier.padding(top = 20.dp))
+      }
       if (tvName != null) {
-        Text(stringResource(R.string.waiting_tv_name, tvName), color = Brand.SecondaryOnNavy, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
+        Text(stringResource(R.string.waiting_tv_name, tvName), color = Brand.SecondaryOnNavy, fontSize = 14.sp, modifier = Modifier.padding(top = if (pinPrompt == null) 6.dp else 20.dp))
       }
       warnings.forEach { Text(it, color = Brand.Turquoise, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp)) }
       techInfo.forEach { Text(it, color = Brand.SecondaryOnNavy, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }

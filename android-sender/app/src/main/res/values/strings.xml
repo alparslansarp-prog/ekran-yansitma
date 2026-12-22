@@ -57,13 +57,17 @@
     <string name="receivers_item_new">Yeni TV</string>
     <string name="receivers_item_hidden">Eşleşmiş, şu an ağda görünmüyor</string>
     <string name="receivers_incompatible">Sürümü farklı: iki uygulamayı da güncelleyin</string>
-    <string name="pin_paired">Eşleşti. Yansıtmak için Yansıt\'a basın.</string>
+    <string name="pin_paired">Yansıtmak için Yansıt\'a basın.</string>
+    <string name="pair_done_title">Eşleşti</string>
     <string name="limits_text">Film ve dizi uygulamalarının korumalı videoları ile bazı banka ekranları TV\'de siyah görünür. Bazı uygulamalar sesini paylaşmaz; o uygulamaların sesi TV\'ye gitmez.</string>
 
     <!-- Ana ekran, yeni duzen (21 Aralik 2026) -->
     <string name="home_label_ready">HAZIR TV</string>
     <string name="home_label_paired">EŞLEŞMİŞ TV</string>
     <string name="home_label_running">YANSITILIYOR</string>
+    <string name="home_label_waiting">BAĞLANTI BEKLENİYOR</string>
+    <string name="home_searching">TV aranıyor</string>
+    <string name="home_try_anyway">Yine de bağlanmayı dene</string>
     <string name="home_status_ready">Eşleşmiş · aynı Wi-Fi ağında</string>
     <string name="home_mirror">Yansıt</string>
     <string name="home_step_1">TV\'ye Feyluno TV\'yi kurun</string>
@@ -95,8 +99,11 @@
     <string name="link_tv_screensaver">TV ekran koruyucuda: kumandada Tamam (OK) tuşuna basın.</string>
     <string name="pin_tv_screensaver">TV ekran koruyucuda. PIN\'i görmek için kumandada Tamam (OK) tuşuna basın.</string>
     <string name="settings_privacy">Gizlilik politikası</string>
+    <string name="settings_help">Yansıtırken açılan pencerede “Tüm ekranı paylaş”ı seçin; yoksa TV\'de yalnızca tek bir uygulama görünür.</string>
+    <string name="settings_version">Sürüm %1$s (%2$d)</string>
     <string name="audio_on">Ses: gönderiliyor</string>
     <string name="audio_off_permission">Ses: kapalı. Ses izni verilmedi; yalnızca görüntü gidiyor. İzni telefonun uygulama ayarlarından verebilirsiniz.</string>
+    <string name="audio_open_settings">Ayarları aç</string>
     <string name="audio_off_error">Ses: açılamadı; yalnızca görüntü gidiyor. Yansıtmayı durdurup yeniden bağlanın.</string>
 
     <!-- Kullanici istemeden durma -->

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -170,6 +171,8 @@ internal fun QrScanDialog(onResult: (String) -> Unit, onError: (String) -> Unit,
   Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
     Box(Modifier.fillMaxSize().background(Color.Black)) {
       QrScanner(onResult = onResult, onError = onError, modifier = Modifier.fillMaxSize())
+      // Hedef cercevesi yalniz yol gosterir; kod goruntunun her yerinde okunur
+      Box(Modifier.align(Alignment.Center).size(240.dp).border(3.dp, Brand.Turquoise, RoundedCornerShape(24.dp)))
       Text(
         stringResource(R.string.qr_scan_instruction),
         color = Brand.White,
@@ -218,7 +221,7 @@ internal fun QrResultDialog(state: QrPairingController.State, onRescan: () -> Un
       Text(
         when (state) {
           is QrPairingController.State.Connecting -> stringResource(R.string.pin_title, state.name)
-          is QrPairingController.State.Done -> stringResource(R.string.pin_title, state.paired.name)
+          is QrPairingController.State.Done -> stringResource(R.string.pair_done_title)
           else -> stringResource(R.string.qr_failed_title)
         },
       )
@@ -275,7 +278,7 @@ internal fun PinDialog(state: PinPairingController.State, onSubmit: (String) -> 
   val finished = state is PinPairingController.State.Paired || state is PinPairingController.State.Failed
   AlertDialog(
     onDismissRequest = onDismiss,
-    title = { Text(stringResource(R.string.pin_title, name)) },
+    title = { Text(if (state is PinPairingController.State.Paired) stringResource(R.string.pair_done_title) else stringResource(R.string.pin_title, name)) },
     text = {
       Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         when (state) {
@@ -289,7 +292,16 @@ internal fun PinDialog(state: PinPairingController.State, onSubmit: (String) -> 
               Text(stringResource(R.string.pin_tv_screensaver), color = Brand.Warning, fontWeight = FontWeight.SemiBold)
             }
             Text(stringResource(R.string.pin_instruction))
-            PinBoxes(pin, onChange = { typed -> pin = typed.filter(Char::isDigit).take(PIN_LENGTH) })
+            PinBoxes(
+              pin,
+              onChange = { typed ->
+                val clean = typed.filter(Char::isDigit).take(PIN_LENGTH)
+                // Altinci hane girilince kendiliginden denenir; "Esles" dugmesi de durur
+                val completed = clean.length == PIN_LENGTH && pin.length < PIN_LENGTH
+                pin = clean
+                if (completed) onSubmit(clean)
+              },
+            )
           }
           PinPairingController.State.Idle -> Unit
         }

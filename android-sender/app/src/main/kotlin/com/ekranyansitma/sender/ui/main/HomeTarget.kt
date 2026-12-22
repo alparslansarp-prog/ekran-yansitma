@@ -3,6 +3,7 @@ package com.ekranyansitma.sender.ui.main
 import com.ekranyansitma.protocol.pairing.PairingRecords
 import com.ekranyansitma.sender.discovery.FoundReceiver
 import com.ekranyansitma.sender.discovery.ReceiverList
+import com.ekranyansitma.sender.stream.LinkStatus
 
 /** Ana ekranin ust alaninda one cikan TV (birim testli; Android'den bagimsiz). */
 internal sealed interface HomeTarget {
@@ -31,3 +32,9 @@ internal sealed interface HomeTarget {
     }
   }
 }
+
+/**
+ * Yansitma surerken TV'ye baglanti yok mu (ilk baglanti kurulurken, TV uygulamasi kapaliyken, Wi-Fi kopukken)?
+ * Oyleyse ust baslik "YANSITILIYOR" yerine "BAGLANTI BEKLENIYOR" olur.
+ */
+internal fun linkWaiting(link: LinkStatus?): Boolean = link?.connected != true

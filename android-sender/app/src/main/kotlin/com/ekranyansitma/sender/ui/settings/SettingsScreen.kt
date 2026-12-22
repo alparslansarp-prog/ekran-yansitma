@@ -93,9 +93,24 @@ fun SettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         val uriHandler = LocalUriHandler.current
         // Tarayici yoksa openUri hata atar
         OutlineAction(stringResource(R.string.settings_privacy), onClick = { runCatching { uriHandler.openUri(PRIVACY_URL) } })
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+          Text(stringResource(R.string.settings_help), color = Brand.SecondaryOnLight, style = MaterialTheme.typography.bodyMedium)
+          VersionLine()
+        }
       }
     }
   }
+}
+
+@Composable
+private fun VersionLine() {
+  val context = LocalContext.current
+  val info = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0) }.getOrNull() } ?: return
+  Text(
+    stringResource(R.string.settings_version, info.versionName.orEmpty(), info.longVersionCode),
+    color = Brand.SecondaryOnLight,
+    style = MaterialTheme.typography.bodySmall,
+  )
 }
 
 @Composable

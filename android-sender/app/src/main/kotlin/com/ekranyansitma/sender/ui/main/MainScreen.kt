@@ -243,7 +243,9 @@ fun MainScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
       val runningState = state as? CaptureState.Running
       when {
         runningState != null -> {
-          HomeHeading(stringResource(R.string.home_label_running), runningState.receiver, status = null)
+          // Baglanti yokken (TV kapali, Wi-Fi kopuk, ilk baglanti) baslik uyariyla celismesin
+          val label = if (linkWaiting(link)) R.string.home_label_waiting else R.string.home_label_running
+          HomeHeading(stringResource(label), runningState.receiver, status = null)
           HomeMainButton(stringResource(R.string.capture_stop), R.drawable.ic_stop, onClick = { ScreenCaptureService.stop(context) })
           RunningStatus(runningState, link, playbackMode)
         }
@@ -253,7 +255,10 @@ fun MainScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
         }
         target is HomeTarget.Hidden -> {
           HomeHeading(stringResource(R.string.home_label_paired), target.receiver.name, stringResource(R.string.receivers_item_hidden))
-          HomeMainButton(stringResource(R.string.home_mirror), R.drawable.ic_tv, onClick = { connect(target.receiver) })
+          // TV agda yok: dugme soluk ve "TV araniyor"; TV bulununca hedef Ready olur ve dugme etkinlesir
+          HomeMainButton(stringResource(R.string.home_searching), R.drawable.ic_tv, onClick = {}, enabled = false)
+          // Kesif calismayan aglarda (QR ile eslesilen TV listede hic gorunmez) son bilinen adres denenebilsin
+          TryAnyway(onClick = { connect(target.receiver) })
         }
         else -> {
           HomeSteps()
@@ -270,9 +275,12 @@ fun MainScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(24.dp),
       ) {
         if (!running) StatusCard(shownState, onReconnect = reconnect, onRepair = repair)
-        ModeSegment(playbackMode) { mode ->
-          prefs.edit { putString(PREF_MODE, mode.name) }
-          CaptureSession.setPlaybackMode(mode)
+        // Eslesmis TV yokken mod secimi anlamsiz: ilk acilista TV listesi ve "PIN ile esles" kaydirmadan gorunsun
+        if (running || records.devices.isNotEmpty()) {
+          ModeSegment(playbackMode) { mode ->
+            prefs.edit { putString(PREF_MODE, mode.name) }
+            CaptureSession.setPlaybackMode(mode)
+          }
         }
         if (!running) {
           OtherReceivers(
@@ -283,7 +291,8 @@ fun MainScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
           )
           AddTvSection(
             showQr = target != HomeTarget.None,
-            searching = found.isEmpty(),
+            // Eslesmis TV agda yokken durum ust alanda yaziyor; uzun metin yinelenmez
+            searching = found.isEmpty() && target !is HomeTarget.Hidden,
             searchError = (browseState as? ReceiverBrowser.State.Failed)?.errorCode,
             onScanQr = ::scanQr,
             onPin = { newReceivers.singleOrNull()?.let(::startPinPairing) ?: run { choosingPinTarget = true } },

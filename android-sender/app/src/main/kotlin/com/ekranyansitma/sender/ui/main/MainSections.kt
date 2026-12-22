@@ -77,6 +77,17 @@ internal fun AddTvSection(showQr: Boolean, searching: Boolean, searchError: Int?
   }
 }
 
+/** Eslesmis TV bir sure agda gorunmezse: son bilinen adresle baglanmayi deneme dugmesi. */
+@Composable
+internal fun TryAnyway(onClick: () -> Unit) {
+  var shown by remember { mutableStateOf(false) }
+  LaunchedEffect(Unit) {
+    delay(TRY_ANYWAY_AFTER_MS)
+    shown = true
+  }
+  if (shown) OutlineAction(stringResource(R.string.home_try_anyway), onClick)
+}
+
 /** "PIN ile esles": agda birden cok yeni TV varsa (veya hic yoksa) hangisiyle eslesilecegi sorulur. */
 @Composable
 internal fun PinTargetDialog(receivers: List<FoundReceiver>, onPick: (FoundReceiver) -> Unit, onDismiss: () -> Unit) {
@@ -162,3 +173,4 @@ internal fun DebugSection(running: Boolean, initialTarget: String, onConnect: (S
 }
 
 private const val SEARCH_HINT_AFTER_MS = 10_000L
+private const val TRY_ANYWAY_AFTER_MS = 8_000L

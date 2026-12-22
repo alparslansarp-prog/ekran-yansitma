@@ -1,5 +1,9 @@
 package com.ekranyansitma.sender.ui.main
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -58,6 +62,9 @@ internal fun RunningStatus(state: CaptureState.Running, link: LinkStatus?, mode:
     if (link?.connected == true || state.audio != AudioStatus.ON) {
       Text(StatusTexts.audio(context, state.audio), color = Brand.Navy, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
     }
+    if (state.audio == AudioStatus.NO_PERMISSION) {
+      OutlineAction(stringResource(R.string.audio_open_settings), onClick = { openAppSettings(context) })
+    }
   }
 }
 
@@ -85,6 +92,13 @@ internal fun StatusCard(state: CaptureState, onReconnect: (() -> Unit)?, onRepai
       }
     }
   }
+}
+
+/** Telefonun bu uygulamaya ait ayar sayfasi (izinler oradan verilir). */
+private fun openAppSettings(context: Context) {
+  val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+  runCatching { context.startActivity(intent) }
 }
 
 @Composable

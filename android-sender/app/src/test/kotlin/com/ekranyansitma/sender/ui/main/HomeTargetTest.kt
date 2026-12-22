@@ -4,6 +4,7 @@ import com.ekranyansitma.protocol.Discovery
 import com.ekranyansitma.protocol.Protocol
 import com.ekranyansitma.protocol.pairing.PairingRecords
 import com.ekranyansitma.sender.discovery.FoundReceiver
+import com.ekranyansitma.sender.stream.LinkStatus
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -45,5 +46,15 @@ class HomeTargetTest {
   fun `surumu uyumsuz TV one cikmaz`() {
     val old = found("a", version = Protocol.VERSION + 1)
     assertEquals(HomeTarget.None, HomeTarget.pick(listOf(old), paired("a"), lastId = "a", hidden = null))
+  }
+
+  @Test
+  fun `baglanti yokken baslik bekleme durumunu gosterir`() {
+    assertEquals(true, linkWaiting(null))
+    assertEquals(true, linkWaiting(LinkStatus(connected = false)))
+    assertEquals(true, linkWaiting(LinkStatus(connected = false, screensaver = true)))
+    assertEquals(false, linkWaiting(LinkStatus(connected = true)))
+    // Ekran koruyucu acikken baglanti vardir: baslik "YANSITILIYOR" kalir, uyari ayrica gosterilir
+    assertEquals(false, linkWaiting(LinkStatus(connected = true, screensaver = true)))
   }
 }

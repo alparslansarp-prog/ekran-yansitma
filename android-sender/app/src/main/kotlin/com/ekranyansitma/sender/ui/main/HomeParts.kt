@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -95,9 +96,10 @@ internal fun HomeHeading(label: String, name: String, status: String?) {
 
 /** 176 dp lacivert yuvarlak ana dugme; cevresinde 10 dp yari saydam lacivert halka. */
 @Composable
-internal fun HomeMainButton(label: String, iconRes: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun HomeMainButton(label: String, iconRes: Int, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
   Box(
-    modifier.size(196.dp).background(Brand.Navy.copy(alpha = 0.16f), CircleShape),
+    // Devre disiyken soluk: basilamayacagi gorunsun
+    modifier.size(196.dp).alpha(if (enabled) 1f else DISABLED_ALPHA).background(Brand.Navy.copy(alpha = 0.16f), CircleShape),
     contentAlignment = Alignment.Center,
   ) {
     Column(
@@ -105,13 +107,13 @@ internal fun HomeMainButton(label: String, iconRes: Int, onClick: () -> Unit, mo
         .size(176.dp)
         .clip(CircleShape)
         .background(Brand.Navy)
-        .clickable(role = Role.Button, onClick = onClick),
+        .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.Center,
     ) {
       Icon(painterResource(iconRes), contentDescription = null, tint = Brand.Turquoise, modifier = Modifier.size(48.dp))
       Spacer(Modifier.height(8.dp))
-      Text(label, color = Brand.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+      Text(label, color = Brand.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
     }
   }
 }
@@ -181,3 +183,5 @@ internal fun OutlineAction(text: String, onClick: () -> Unit, modifier: Modifier
     Text(text, color = Brand.Navy, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
   }
 }
+
+private const val DISABLED_ALPHA = 0.45f

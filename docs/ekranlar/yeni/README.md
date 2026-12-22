@@ -40,6 +40,13 @@ QR tek kullanımlık ve 5 dakikalıktır, TV uygulaması çekimden sonra yeniden
 | tv-06-pin-kilidi | PIN kilidi geri sayımı (QR açık) |
 | tv-07-eslesmis-cihazlar, tv-08-silme-onayi, tv-09-eslesmis-cihazlar-bos | Eşleşmiş cihazlar paneli |
 
+## 22 Aralık 2026 eki
+
+Gönderici `9490a550…`, alıcı `e36df816…` ile yenilendi: tel-01, tel-02, tel-03, tel-04, tel-10, tel-20,
+tel-23, tel-26, tel-28, tel-29, tv-04. Yeni: `tel-01b-ilk-acilis-buyuk-yazi` (yazı tipi 1,3 kat),
+`tel-01c-ilk-acilis-hareketle-gezinme`, `tel-02c-ana-ekran-hareketle-gezinme`,
+`tel-29b-tv-agda-yok-yine-de-dene`. Diğer görüntüler 21 Aralık derlemesinden.
+
 ## Alınamayanlar
 
 Ekran kilidiyle durma, devralma ("… tarafından devralındı"), çözücü hatası, ekran koruyucu uyarısı,
