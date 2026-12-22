@@ -93,6 +93,11 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
 - **TV görüntü çözücüsü hatası (21 Aralık 2026):** Grundig'de 14 gün açık kaldıktan sonra `MI_VIDEO_Start Failed`;
   yeniden başlatınca düzeldi, neden bilinmiyor. Yinelenirse: TV ne kadardır açık, öncesinde hangi uygulama çalıştı not et.
   Telefonda "TV görüntüyü gösteremiyor" uyarısı yok (protokole A→G mesajı gerekir); FAZ 8'de değerlendir.
+- [ ] **KAPALI TESTTEN ÖNCE (karar bekliyor): ekran koruyucuda alıcı donuyor (22 Aralık 2026).** TV ekran
+  koruyucudayken bir oturum kapanırsa Android alıcı sürecini ~40 sn içinde donduruyor; kapı ve mDNS yayını açık
+  kaldığı için telefon TV'yi "Hazır" görüyor, "Yansıt" uyarısız "TV'ye bağlanılıyor…"da kalıyor (TLS el sıkışmasında
+  zaman aşımı yok). Kumandada tuş çözüyor. Seçenekler A/B/C:
+  docs/test-sonuclari/2026-12-22-tam-tur-ve-magaza-gorselleri.md, bölüm 6. Kod değiştirilmedi.
 - [ ] **KAPALI TESTTEN ÖNCE: ekran koruyucu uyarısı** (proje sahibinin 19 Aralık kararı, A seçeneği). TV ekran
   koruyucudayken bağlanan telefon "kumandada bir tuşa basın" uyarısını yalnız o durumda göstersin. Metin onayı
   bekliyor; ad, kimlik ve simgeyle aynı APK turuna girecek.

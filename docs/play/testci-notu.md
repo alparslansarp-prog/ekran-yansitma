@@ -33,7 +33,7 @@ Katılmak için
 Denemenizi istediklerim
 1. TV'de alıcıyı, telefonda uygulamayı açın. TV listede görünüyor mu?
 2. QR kodu okutarak veya TV'deki PIN'i girerek eşleşin.
-3. "Bağlan"a basın. Görüntü ve ses TV'ye geliyor mu?
+3. "Yansıt"a basın. Görüntü ve ses TV'ye geliyor mu?
 4. Bir video açın ("Film" modu) ve bir oyun ya da fotoğraf galerisi deneyin ("Oyun / sunum" modu).
 5. Telefonu yatay ve dikey çevirin.
 6. "Durdur"a basın. Yansıtma hemen duruyor mu?

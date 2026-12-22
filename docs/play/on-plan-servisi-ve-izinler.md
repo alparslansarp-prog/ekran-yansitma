@@ -13,7 +13,7 @@ Alıcıda ön plan servisi yok; bu beyan yalnız gönderici için doldurulur.
 **Açıklama metni (Türkçe):**
 
 > Uygulama, kullanıcının telefon ekranını ve cihazda çalan sesi aynı Wi-Fi ağındaki kendi Android TV'sine yansıtır.
-> Ön plan servisi yalnızca kullanıcı "Bağlan"a basıp Android'in ekran paylaşımı onayını verdikten sonra başlar ve
+> Ön plan servisi yalnızca kullanıcı "Yansıt"a basıp Android'in ekran paylaşımı onayını verdikten sonra başlar ve
 > yansıtma sürdüğü sürece çalışır. Kullanıcı başka uygulamaya geçtiğinde yansıtmanın sürmesi işlevin kendisidir
 > (TV'de gösterilecek olan diğer uygulamalardır); bu yüzden iş ertelenemez ve arka plan işiyle yapılamaz. Servis
 > çalışırken "Durdur" düğmeli kalıcı bir bildirim gösterilir. Kullanıcı "Durdur"a bastığında, ekran kilitlendiğinde
@@ -22,7 +22,7 @@ Alıcıda ön plan servisi yok; bu beyan yalnız gönderici için doldurulur.
 **Açıklama metni (İngilizce; form İngilizce isterse):**
 
 > The app mirrors the user's phone screen and device audio to the user's own Android TV on the same Wi-Fi network.
-> The foreground service starts only after the user taps "Connect" and accepts Android's screen-sharing consent
+> The foreground service starts only after the user taps "Yansıt" (Mirror) and accepts Android's screen-sharing consent
 > dialog, and runs only while mirroring is active. Mirroring must continue while the user switches to other apps,
 > because those apps are what is shown on the TV; the work cannot be deferred or done as background work. A
 > persistent notification with a "Stop" button is shown while the service runs. The service stops immediately when
@@ -35,12 +35,18 @@ kısa görüntüsü. Play, ön plan servisini başlatan **uygulama içi adımlar
 
 | Sn | Görüntü | Gösterilen |
 | --- | --- | --- |
-| 0–10 | TV'de alıcı açık, bekleme ekranı | İkinci cihaz gerektiği |
-| 10–25 | Telefonda uygulama açılır, TV listede görünür | Uygulama içi başlangıç noktası |
-| 25–35 | "Bağlan"a basılır; Android'in ekran paylaşımı onay penceresi çıkar, onaylanır | Kullanıcı onayı |
-| 35–45 | Bildirim çekmecesi açılır: "Durdur" düğmeli yansıtma bildirimi | Ön plan servisi bildirimi |
+| 0–10 | TV'de Feyluno TV açık, bekleme ekranı | İkinci cihaz gerektiği |
+| 10–20 | Telefonda Feyluno açılır; üstte "HAZIR TV" ve TV'nin adı, ortada büyük "Yansıt" düğmesi | Uygulama içi başlangıç noktası |
+| 20–35 | "Yansıt"a basılır; (ilk kullanımda "Tüm ekranı paylaşın" yönlendirmesi → "Devam"); Android'in ekran paylaşımı penceresinde "Tüm ekranı paylaş" seçilip onaylanır | Kullanıcı onayı |
+| 35–45 | Uygulamada "YANSITILIYOR" ve "Durdur"; bildirim çekmecesi açılır: "Durdur" düğmeli yansıtma bildirimi | Ön plan servisi bildirimi |
 | 45–65 | Ana ekrana dönülür, başka bir uygulama açılır (galeri gibi); TV aynı görüntüyü gösterir | Servisin neden ön planda olması gerektiği |
 | 65–80 | Bildirimdeki "Durdur"a basılır; bildirim kaybolur, TV bekleme ekranına döner | Servisin durduğu |
+
+Yeni arayüze göre güncellendi (22 Aralık 2026). Çekim öncesi hazırlık: telefon TV ile **önceden eşleşmiş** olsun
+(PIN görünmesin); yönlendirme penceresinin görünmesi isteniyorsa uygulama verisi temizlenip yeniden eşleşilir,
+istenmiyorsa bir kez yansıtıp durdurmak yeter. TV bekleme ekranında QR kodu görünür: tek kullanımlık ve 5 dakikada
+yenilendiği için sakınca yok, ama çekimi yüklemeden önce TV uygulamasını bir kez kapatıp açın (kod geçersizleşir).
+Telefonda "Rahatsız Etme" açık olsun.
 
 Videoda görünmemesi gerekenler: PIN ve QR (eşleşme çekimden önce yapılmış olsun), kişisel bildirimler (Rahatsız Etme
 açık), ev ağı adı. Video YouTube'a "liste dışı" yüklenip bağlantısı forma yazılır; yüklemeyi siz yaparsınız.
@@ -75,14 +81,14 @@ telefonda çalan sesi TV'ye aktarmak için gerekli; mikrofon kullanılmaz."
 > Bu uygulama iki parçalıdır: Android telefon/tablet için gönderici ve Android TV / Google TV için alıcı. Tek başına
 > bir parça yalnızca bekleme ekranını gösterir. Giriş veya hesap yoktur. Deneme için: iki uygulamayı aynı Wi-Fi
 > ağındaki bir telefona ve bir Android TV'ye kurun, TV'de alıcıyı açın, telefonda TV'yi seçip TV'de görünen 6 haneli
-> PIN'i girin ve "Bağlan"a basın. Uçtan uca kullanım videosu: [bağlantı].
+> PIN'i girin ve "Yansıt"a basın. Uçtan uca kullanım videosu: [bağlantı].
 
 İngilizcesi:
 
 > This app has two parts: a sender for Android phones/tablets and a receiver for Android TV / Google TV. Each part
 > alone shows only a waiting screen. There is no login or account. To test: install both apps on a phone and an
 > Android TV on the same Wi-Fi network, open the receiver on the TV, select the TV in the phone app, enter the
-> 6-digit PIN shown on the TV and tap "Connect". End-to-end video: [link].
+> 6-digit PIN shown on the TV and tap "Yansıt" (Mirror). End-to-end video: [link].
 
 Alıcı için ek: TV kalite incelemesinde (3h, TV-G5) incelemecinin gönderici olmadan uygulamayı deneyememesi ret
 nedeni olabilir. Notta gönderici uygulamanın mağaza bağlantısı da verilmeli; bu yüzden gönderici önce yayında

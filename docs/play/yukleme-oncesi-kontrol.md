@@ -95,12 +95,17 @@ Console gösterecek; kapalı test için hepsi doldurulur.
 
 ## F. Kapalı testten önce eksikler
 
+**22 Aralık 2026:** yeni paket sürümü **0.9.1 / versionCode 2** (iki uygulama); 0.9.0-1 paketleri yüklenmeyecek, B
+bölümü 0.9.1 için yinelenir (klasör `C:\Yayinlar\Feyluno\0.9.1-2\`). Görsel taslakları `docs/play/gorseller/`
+altında hazır, **onay bekliyor, hiçbiri yüklenmedi**. Yüklemeden önce açık bulgu: ekran koruyucuda alıcının donması
+(docs/test-sonuclari/2026-12-22-tam-tur-ve-magaza-gorselleri.md, bölüm 6).
+
 | Eksik | Kim |
 |---|---|
-| Öne çıkan görsel 1024×500 (iki uygulama) | Claude taslak, onay sizde |
-| Telefon ekran görüntüleri (en az 2) | Claude cihazdan alır |
-| TV ekran görüntüsü 1920×1080 (PIN ve QR görünmeden) | Claude cihazdan alır |
-| TV banner'ı 1280×720 | Claude (mevcut çizimden) |
+| Öne çıkan görsel 1024×500 (iki uygulama) | taslak hazır, onay sizde |
+| Telefon ekran görüntüleri (en az 2) | 4 taslak hazır (A37'den), onay sizde |
+| TV ekran görüntüsü 1920×1080 (PIN ve QR görünmeden) | 1 taslak hazır (TV'den), onay sizde |
+| TV banner'ı 1280×720 | taslak hazır, onay sizde |
 | 12+ testçiyi gruba eklemek (feyluno-testileri@googlegroups.com); 14 gün kesintisiz (uygulama başına) | Proje sahibi |
 
 Hazır: 512×512 simge (docs/marka/play-simge-512.png), mağaza metinleri (magaza-sayfasi.md).

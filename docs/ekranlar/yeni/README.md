@@ -47,8 +47,12 @@ tel-23, tel-26, tel-28, tel-29, tv-04. Yeni: `tel-01b-ilk-acilis-buyuk-yazi` (ya
 `tel-01c-ilk-acilis-hareketle-gezinme`, `tel-02c-ana-ekran-hareketle-gezinme`,
 `tel-29b-tv-agda-yok-yine-de-dene`. Diğer görüntüler 21 Aralık derlemesinden.
 
+Gönderici `9034210b…` (0.9.1) ile eklendi: `tel-31-tv-ekran-koruyucuda` (TV ekran koruyucudayken bağlanınca
+uyarı), `tel-32-tv-donmus-baglaniliyor` (alıcı donmuşken "TV'ye bağlanılıyor…"; bulgu:
+docs/test-sonuclari/2026-12-22-tam-tur-ve-magaza-gorselleri.md).
+
 ## Alınamayanlar
 
-Ekran kilidiyle durma, devralma ("… tarafından devralındı"), çözücü hatası, ekran koruyucu uyarısı,
+Ekran kilidiyle durma, devralma ("… tarafından devralındı"; başka birinin cihaz adı göründüğü için), çözücü hatası,
 "TV aranıyor…" (kısa sürdüğü için) ve Android'in kendi pencereleri (izin, paylaşım) bu turda çekilmedi.
 Eski arayüzdeki karşılıkları `docs/ekranlar/telefon/` ve `docs/ekranlar/tv/` altında.

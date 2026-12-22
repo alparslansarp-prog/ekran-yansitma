@@ -102,7 +102,7 @@
     <string name="settings_help">Yansıtırken açılan pencerede “Tüm ekranı paylaş”ı seçin; yoksa TV\'de yalnızca tek bir uygulama görünür.</string>
     <string name="settings_version">Sürüm %1$s (%2$d)</string>
     <string name="audio_on">Ses: gönderiliyor</string>
-    <string name="audio_off_permission">Ses: kapalı. Ses izni verilmedi; yalnızca görüntü gidiyor. İzni telefonun uygulama ayarlarından verebilirsiniz.</string>
+    <string name="audio_off_permission">Ses: kapalı. Ses izni verilmedi; yalnızca görüntü gidiyor. İzni telefonun uygulama ayarlarından verin, sonra yansıtmayı durdurup yeniden başlatın.</string>
     <string name="audio_open_settings">Ayarları aç</string>
     <string name="audio_off_error">Ses: açılamadı; yalnızca görüntü gidiyor. Yansıtmayı durdurup yeniden bağlanın.</string>
 

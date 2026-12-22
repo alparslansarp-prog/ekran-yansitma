@@ -25,7 +25,7 @@ Nasıl kullanılır
 1. TV'de alıcı uygulamayı açın.
 2. Telefonda bu uygulamayı açın; TV listede kendiliğinden görünür.
 3. İlk seferde TV'deki QR kodu okutun ya da TV'de görünen 6 haneli PIN'i girin.
-4. "Bağlan"a basın. Durdurmak için uygulamadaki veya bildirimdeki "Durdur"a basın.
+4. "Yansıt"a basın. Durdurmak için uygulamadaki veya bildirimdeki "Durdur"a basın.
 
 Özellikler
 • Ekran ve cihazda çalan ses birlikte yansıtılır.
@@ -67,7 +67,7 @@ kurmanız gerekir. Telefon ve TV aynı Wi-Fi ağında olmalıdır.
 Nasıl kullanılır
 1. TV'de bu uygulamayı açın. Ekranda bir QR kod görünür.
 2. Telefondaki uygulamada TV'nizi seçin; QR kodu okutun veya TV'de görünen 6 haneli PIN'i girin.
-3. Telefonda "Bağlan"a basın.
+3. Telefonda "Yansıt"a basın.
 
 Gizlilik
 • Görüntü ve ses yalnızca evinizdeki ağ üzerinden gelir; internete gönderilmez, kaydedilmez.
@@ -91,7 +91,10 @@ Bilmeniz gerekenler
 | TV ekran görüntüsü | en az 1, 1920×1080 | — | **zorunlu** (TV kalite maddesi TV-G4) |
 | TV banner'ı | 1280×720 | — | **zorunlu** |
 
-Ekran görüntülerini marka adı ve simge kesinleşince cihazlardan alabilirim (TV'de PIN ve QR görünmeyecek şekilde).
+**22 Aralık 2026: taslaklar hazır, `docs/play/gorseller/` (üretici `uret.py`; hiçbiri yüklenmedi, onay bekliyor).**
+Öne çıkan görsel iki uygulama için, TV banner'ı 1280×720, telefon ekran görüntüleri 1080×1920 (dört adet: gerçek
+cihaz görüntüsü küçültülüp üst yazıyla çerçevelendi; ham görüntü 1080×2340 olduğundan Play'in 2:1 sınırını aşıyor),
+TV ekran görüntüsü 1920×1080 (`tv-1-yansitma.png`: gerçek TV'den, telefon yansıtılırken; PIN ve QR yok).
 
 ## Kararlar (16 Aralık 2026)
 
