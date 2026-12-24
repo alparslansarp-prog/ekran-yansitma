@@ -45,12 +45,14 @@ internal fun RunningStatus(state: CaptureState.Running, link: LinkStatus?, mode:
     link?.let {
       // Sorun varsa (TV'ye ulasilamiyor, ekran koruyucu) metin beyaz kutuda ve uyari renginde: turkuazda kaybolmasin
       val warning = it.screensaver || (!it.connected && it.problem != null)
+      val text = StatusTexts.link(context, it)
       Text(
-        StatusTexts.link(context, it),
+        text,
         color = if (warning) Brand.Warning else Brand.Navy,
         style = MaterialTheme.typography.bodyLarge,
         fontWeight = FontWeight.SemiBold,
-        textAlign = TextAlign.Center,
+        // Oneri listesi (madde isaretli satirlar) ortalaninca daginik duruyor; liste varsa sola hizali
+        textAlign = if ('\n' in text) TextAlign.Start else TextAlign.Center,
         modifier = if (warning) Modifier.background(Brand.White, RoundedCornerShape(14.dp)).padding(horizontal = 16.dp, vertical = 12.dp) else Modifier,
       )
     }
