@@ -127,13 +127,11 @@ Bilmeniz gerekenler
 | --- | --- | --- |
 | Uygulama kategorisi | Araçlar | Araçlar |
 | Etiketler | (isteğe bağlı; boş bırakılabilir) | (boş) |
-| E-posta adresi (herkese görünür) | `magaza-sayfasi.md` → "Kararlar"daki destek adresi | aynı |
+| E-posta adresi (herkese görünür) | `destek@feyluno.com` | `destek@feyluno.com` |
 | Telefon | boş | boş |
 | Web sitesi | `https://feyluno.com` | `https://feyluno.com` |
 
-Destek adresi kararı (17 Aralık 2026): şimdilik mevcut kişisel adresiniz; ileride `destek@feyluno.com`.
-`destek@feyluno.com` 21 Aralık'ta kuruldu ve mevcut adrese yönleniyor: mağazada kişisel adres yerine bunu
-göstermek isterseniz bu alana `destek@feyluno.com` yazın (karar sizde).
+Destek adresi `destek@feyluno.com` (24 Aralık 2026; iki uygulama için Play Console'da kaydedildi).
 
 ## 4. Uygulama içeriği (Politika → Uygulama içeriği)
 
@@ -169,7 +167,7 @@ This app has two parts: a sender for Android phones/tablets and a receiver for A
 
 | Soru konusu | Cevap |
 | --- | --- |
-| E-posta adresi | destek adresiniz |
+| E-posta adresi | `destek@feyluno.com` |
 | Kategori | Yardımcı uygulama / araç (oyun değil) |
 | Şiddet, cinsellik, kaba dil, uyuşturucu, kumar | Hayır |
 | Kullanıcıların birbirleriyle iletişimi veya içerik paylaşımı | Hayır |
@@ -235,7 +233,7 @@ Alıcıda ön plan servisi yoktur; bu beyan alıcı için çıkmaz.
 | Alan | Değer |
 | --- | --- |
 | Testçi listesi (Google Grubu) | `feyluno-testileri@googlegroups.com` |
-| Geri bildirim adresi | destek adresiniz |
+| Geri bildirim adresi | `destek@feyluno.com` |
 | Sürüm adı | paketten gelir (`0.9.2`, sürüm kodu 3; kod değişirse artar) |
 | Sürüm notu | `testci-notu.md` |
 

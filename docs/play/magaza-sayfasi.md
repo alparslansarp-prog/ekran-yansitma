@@ -105,7 +105,7 @@ Eklendi: `tv-2-bekleme.png` (QR geçersiz), `telefon-4.png` (TV'deki PIN ekranı
 
 - Mağaza dili uygulamanın arayüz diliyle aynı: uygulama yalnız Türkçe olduğu için **mağaza da yalnız Türkçe**.
 - Hedef yaş **18+**, kategori **Araçlar**.
-- Destek e-postası: **altayturkalparslan@gmail.com** (17 Aralık 2026; mağazada herkese görünür). İleride destek@feyluno.com.
+- Destek e-postası: **destek@feyluno.com** (24 Aralık 2026, proje sahibi; Play Console'da iki uygulama için kaydedildi; mağazada herkese görünür). Önceki karar (17 Aralık) kişisel adresti.
 - Gizlilik politikası adresi (iki uygulama için): **https://feyluno.com/gizlilik**
 - Web sitesi: **https://feyluno.com**
 

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feyluno: Telefonunuzu TV'ye yansıtın</title>
+<meta name="description" content="Feyluno, Android telefon veya tabletinizin ekranını aynı Wi-Fi'deki Android TV ya da Google TV'ye sesiyle yansıtır. Arada sunucu yoktur.">
+<meta name="theme-color" content="#29F8DE">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='109 133 1035 975'%3E%3Crect x='109' y='133' width='1035' height='975' rx='200' fill='%2329F8DE'/%3E%3Cpath fill='%23020459' fill-rule='evenodd' d='M433,370 L1094,208 L1094,727 L900,778 L901,711 L1030,676 L1031,287 L497,419 L497,516 L433,532 Z M159,626 L846,465 Q874,459 874,492 L874,892 L159,1033 Z M489,610 L795,551 L746,637 L513,684 L513,736 L718,696 L669,782 L513,812 L512,881 L397,956 L395,723 C395,668 432,622 489,610 Z'/%3E%3C/svg%3E">
+<style>
+  @font-face { font-family: "Space Grotesk"; src: url("fonts/space_grotesk.ttf") format("truetype"); font-weight: 300 700; font-display: swap; }
+  @font-face { font-family: "Inter"; src: url("fonts/inter.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+  :root { --turkuaz: #29F8DE; --lacivert: #020459; --ikincil: #474C7C; --segment: #EEF1F7; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Inter, system-ui, sans-serif; color: var(--lacivert); background: #fff; line-height: 1.55; }
+  h1, h2 { font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-weight: 700; line-height: 1.12; }
+  a { color: inherit; }
+  .ic { max-width: 62rem; margin: 0 auto; padding: 0 1.5rem; }
+
+  header { background: var(--turkuaz); padding: 1.5rem 0 4.5rem; }
+  .marka { display: flex; align-items: center; gap: .7rem; font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.5rem; }
+  .marka svg { width: 2.6rem; height: auto; }
+  .tanitim { margin-top: 4rem; max-width: 40rem; }
+  .tanitim h1 { font-size: clamp(2.4rem, 7vw, 4.2rem); }
+  .tanitim p { margin-top: 1.4rem; font-size: 1.2rem; max-width: 34rem; }
+  .magaza { display: flex; flex-wrap: wrap; gap: .9rem; margin-top: 2.2rem; }
+  .dugme { display: inline-flex; flex-direction: column; justify-content: center; min-width: 15rem; padding: .85rem 1.4rem; border-radius: 1rem; background: var(--lacivert); color: #fff; text-decoration: none; }
+  .dugme b { font-size: 1.05rem; font-weight: 600; }
+  .dugme span { font-size: .85rem; color: #C5CAF5; }
+  .dugme.yakinda { opacity: .55; cursor: default; }
+
+  main { margin-top: -2rem; background: #fff; border-radius: 2rem 2rem 0 0; padding: 3.5rem 0 1rem; }
+  section + section { margin-top: 3.5rem; }
+  h2 { font-size: 1.9rem; }
+  .adimlar { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.2rem; margin-top: 1.6rem; }
+  .adimlar li { background: var(--segment); border-radius: 1.4rem; padding: 1.5rem; }
+  .adimlar .no { display: inline-flex; align-items: center; justify-content: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--lacivert); color: var(--turkuaz); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .adimlar b { display: block; margin-top: 1rem; font-size: 1.1rem; }
+  .adimlar p { margin-top: .4rem; color: var(--ikincil); }
+  .bilgi { margin-top: 1.2rem; padding-left: 1.2rem; color: var(--ikincil); }
+  .bilgi li { margin-top: .5rem; }
+  .bilgi b { color: var(--lacivert); }
+
+  footer { margin-top: 4rem; background: var(--lacivert); color: #fff; padding: 2.2rem 0; }
+  footer .ic { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; align-items: center; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 1.5rem; }
+  footer a { color: var(--turkuaz); }
+  footer small { color: #C5CAF5; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="ic">
+    <div class="marka">
+      <svg viewBox="159 208 935 825" aria-hidden="true"><path fill="#020459" fill-rule="evenodd" d="M433,370 L1094,208 L1094,727 L900,778 L901,711 L1030,676 L1031,287 L497,419 L497,516 L433,532 Z M159,626 L846,465 Q874,459 874,492 L874,892 L159,1033 Z M489,610 L795,551 L746,637 L513,684 L513,736 L718,696 L669,782 L513,812 L512,881 L397,956 L395,723 C395,668 432,622 489,610 Z M833,488 a16.5,16 0 1,0 33,0 a16.5,16 0 1,0 -33,0 Z M841,347 C933,342 1004,406 1009,492 L975,494 C972,427 916,374 841,379 Z M841,407 C896,403 941,443 943,496 L911,498 C908,462 879,435 841,438 Z"/></svg>
+      Feyluno
+    </div>
+    <div class="tanitim">
+      <h1>Telefonunuzu TV'ye yansıtın</h1>
+      <p>Android telefonunuzun veya tabletinizin ekranını, aynı Wi-Fi'deki Android TV ya da Google TV'nizde sesiyle birlikte görün.</p>
+      <!-- PLAY BAGLANTILARI (YER TUTUCU): uygulamalar yayinlaninca her dugmede
+           <span class="dugme yakinda" ...> yerine <a class="dugme" href="https://play.google.com/store/apps/details?id=..."> kullanin
+           ve alt satiri "Google Play'den indirin" yapin.
+           Telefon: id=com.feyluno.sender   TV: id=com.feyluno.receiver -->
+      <div class="magaza">
+        <span class="dugme yakinda" aria-disabled="true"><b>Feyluno</b><span>Telefon ve tablet · Google Play'de yakında</span></span>
+        <span class="dugme yakinda" aria-disabled="true"><b>Feyluno TV</b><span>Android TV · Google Play'de yakında</span></span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="ic">
+    <section>
+      <h2>Nasıl çalışır</h2>
+      <ol class="adimlar">
+        <li><span class="no">1</span><b>İki uygulamayı kurun</b><p>TV'ye Feyluno TV'yi, telefona ya da tablete Feyluno'yu kurun.</p></li>
+        <li><span class="no">2</span><b>Aynı Wi-Fi'ya bağlanın</b><p>Telefon ve TV aynı ağda olsun. TV'de Feyluno TV'yi açın.</p></li>
+        <li><span class="no">3</span><b>Eşleşin ve yansıtın</b><p>İlk seferde TV'deki QR kodu okutun ya da 6 haneli PIN'i girin, sonra “Yansıt”a basın.</p></li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Bilmeniz gerekenler</h2>
+      <ul class="bilgi">
+        <li><b>Görüntü evinizden çıkmaz.</b> Ekran ve ses doğrudan telefonunuzdan TV'nize, şifreli olarak gider. Arada sunucu yoktur; hesap ve reklam yoktur.</li>
+        <li><b>Yalnızca eşleştirdiğiniz cihaz bağlanır.</b> Eşleşme TV ekranındaki QR kod ya da PIN ile yapılır.</li>
+        <li><b>İki mod.</b> “Film” ses ve görüntüyü eşzamanlı verir; “Oyun / sunum” görüntü gecikmesini azaltır.</li>
+        <li><b>Korumalı içerik yansıtılamaz.</b> Film ve dizi uygulamalarının korumalı videoları ile bazı banka ekranları TV'de siyah görünür.</li>
+        <li><b>Gerekenler.</b> Telefon veya tablette Android 10 ve üzeri; Android TV / Google TV'de Android 11 ve üzeri.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="ic">
+    <nav>
+      <a href="/gizlilik">Gizlilik politikası</a>
+      <a href="mailto:destek@feyluno.com">destek@feyluno.com</a>
+    </nav>
+    <small>© 2026 Feyluno</small>
+  </div>
+</footer>
+
+</body>
+</html>

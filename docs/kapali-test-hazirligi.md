@@ -116,7 +116,7 @@ Tek şifre: PKCS12 dosyasında dosya şifresi ile anahtar şifresi aynıdır; de
 
 1. `allowBackup` kapalı; bulut yedeği ve cihaz aktarımı hariç. **Yapıldı.**
 2. Ses izni penceresinden önce açıklama. **Yapıldı.**
-3. Mağaza dili yalnız Türkçe, hedef yaş 18+, kategori Araçlar. Destek e-postası verildi (17 Aralık, magaza-sayfasi.md).
+3. Mağaza dili yalnız Türkçe, hedef yaş 18+, kategori Araçlar. Destek e-postası destek@feyluno.com (24 Aralık, magaza-sayfasi.md).
 4. Play Console açılınca: alıcı **iç test kanalında Android TV'ye dağıtılabiliyor mu** doğrulanacak; elle APK son çare.
 
 ## 5a. https App Link (kapalı testten sonra, üretimden önce; henüz uygulanmadı)
