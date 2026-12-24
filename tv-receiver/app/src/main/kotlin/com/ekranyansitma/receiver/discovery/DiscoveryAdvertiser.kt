@@ -51,6 +51,21 @@ class DiscoveryAdvertiser(private val context: Context, private val port: Int) {
     }
   }
 
+  private var screensaver = false
+  /** Eski kayit sistemden silinince yeniden kaydedilsin (TXT degisti). */
+  private var restartAfterUnregister = false
+
+  /** DENEME: ekran koruyucu durumu TXT `ss` ile duyurulur; degisince yayin yenilenir. */
+  @Synchronized
+  fun setScreensaver(active: Boolean) {
+    if (screensaver == active) return
+    screensaver = active
+    if (listener == null) return
+    Log.i(TAG, "Ekran koruyucu=$active: yayin yenileniyor")
+    restartAfterUnregister = true
+    stop()
+  }
+
   @Synchronized
   fun start() {
     if (listener != null) return
@@ -60,12 +75,12 @@ class DiscoveryAdvertiser(private val context: Context, private val port: Int) {
       serviceName = Discovery.instanceName(displayName, id)
       serviceType = Protocol.SERVICE_TYPE
       port = this@DiscoveryAdvertiser.port
-      Discovery.txt(id, displayName).forEach { (key, value) -> setAttribute(key, value) }
+      Discovery.txt(id, displayName, screensaver = screensaver).forEach { (key, value) -> setAttribute(key, value) }
     }
     val l = object : NsdManager.RegistrationListener {
       override fun onServiceRegistered(registered: NsdServiceInfo) {
         handler.removeCallbacks(timeout)
-        Log.i(TAG, "Yayinda: \"${registered.serviceName}\" ${Protocol.SERVICE_TYPE} port $port")
+        Log.i(TAG, "Yayinda: \"${registered.serviceName}\" ${Protocol.SERVICE_TYPE} port $port ss=$screensaver")
         _state.value = State.Advertised(displayName)
       }
 
@@ -78,6 +93,8 @@ class DiscoveryAdvertiser(private val context: Context, private val port: Int) {
 
       override fun onServiceUnregistered(unregistered: NsdServiceInfo) {
         Log.i(TAG, "Yayin durdu")
+        val again = synchronized(this@DiscoveryAdvertiser) { restartAfterUnregister.also { restartAfterUnregister = false } }
+        if (again) start()
       }
 
       override fun onUnregistrationFailed(info: NsdServiceInfo, errorCode: Int) {

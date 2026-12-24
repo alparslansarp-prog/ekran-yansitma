@@ -91,7 +91,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
   DisposableEffect(controller, lifecycleOwner) {
     var receiver: StreamReceiver? = null
     val main = Handler(Looper.getMainLooper())
-    val screensaver = Screensaver(context) { receiver?.setScreensaver(it) }.apply { start() }
+    val screensaver = Screensaver(context) { receiver?.setScreensaver(it); advertiser.setScreensaver(it) }.apply { start() }
     val services = BackgroundShutdown(
       BackgroundShutdown.DELAY_MS,
       scheduler = { delayMs, action ->

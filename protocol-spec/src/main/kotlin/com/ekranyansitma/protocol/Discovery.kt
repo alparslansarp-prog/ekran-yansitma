@@ -13,6 +13,8 @@ object Discovery {
   const val TXT_ID = "id"
   /** Gorunen ad (v1.0.2). Servis adi benzersiz olsun diye ekli oldugundan ad ayrica tasinir. */
   const val TXT_NAME = "n"
+  /** Alici ekran koruyucuda (DENEME): yalniz "1" iken yayinlanir; yoksa ekran koruyucuda degil ya da bilinmiyor. */
+  const val TXT_SCREENSAVER = "ss"
 
   /** Servis adina eklenen kimlik onekinin uzunlugu: "Salon TV (3bfa)". */
   const val ID_SUFFIX_CHARS = 4
@@ -27,18 +29,20 @@ object Discovery {
     /** Alicinin kalici kimligi (kucuk harfli UUID). Ayni TV'yi IP degisse de tanimak icin. */
     val id: String,
     val version: Int,
+    val screensaver: Boolean = false,
   ) {
     /** Farkli surumdeki alici listede gosterilir ama baglanilmaz ("guncelleyin" denir). */
     val compatible: Boolean get() = version == Protocol.VERSION
   }
 
   /** Alicinin yayinlayacagi TXT alanlari; [displayName] [serviceName] ile temizlenmis olmali. */
-  fun txt(id: String, displayName: String, version: Int = Protocol.VERSION): Map<String, String> {
+  fun txt(id: String, displayName: String, version: Int = Protocol.VERSION, screensaver: Boolean = false): Map<String, String> {
     require(isValidId(id)) { "Gecersiz alici kimligi: $id" }
     require(displayName.isNotBlank() && displayName.toByteArray(Charsets.UTF_8).size <= MAX_NAME_BYTES) {
       "Gecersiz gorunen ad: $displayName"
     }
-    return mapOf(TXT_VERSION to version.toString(), TXT_ID to id, TXT_NAME to displayName)
+    val base = mapOf(TXT_VERSION to version.toString(), TXT_ID to id, TXT_NAME to displayName)
+    return if (screensaver) base + (TXT_SCREENSAVER to "1") else base
   }
 
   /**
@@ -63,7 +67,7 @@ object Discovery {
     val version = txt[TXT_VERSION]?.toString(Charsets.UTF_8)?.toIntOrNull()?.takeIf { it > 0 } ?: return null
     val id = txt[TXT_ID]?.toString(Charsets.UTF_8) ?: return null
     if (!isValidId(id)) return null
-    return Receiver(name, id, version)
+    return Receiver(name, id, version, screensaver = txt[TXT_SCREENSAVER]?.toString(Charsets.UTF_8) == "1")
   }
 
   /**

@@ -133,7 +133,7 @@ class ReceiverBrowser(context: Context) {
       _receivers.update { ReceiverList.remove(it, info.serviceName) }
       return
     }
-    Log.i(TAG, "Cozuldu: \"${receiver.name}\" $host:${info.port} surum=${receiver.version}")
+    Log.i(TAG, "Cozuldu: \"${receiver.name}\" $host:${info.port} surum=${receiver.version} ss=${receiver.screensaver}")
     _receivers.update { ReceiverList.upsert(it, FoundReceiver(info.serviceName, receiver, host, info.port)) }
   }
 
