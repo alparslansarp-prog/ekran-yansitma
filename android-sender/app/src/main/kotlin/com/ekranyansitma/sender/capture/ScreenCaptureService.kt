@@ -183,6 +183,7 @@ class ScreenCaptureService : Service() {
         when (state.problem) {
           LinkProblem.NOT_PAIRED -> StopReason.NOT_PAIRED
           LinkProblem.VERSION -> StopReason.VERSION
+          LinkProblem.TV_NOT_RESPONDING -> StopReason.TV_NOT_RESPONDING
           else -> StopReason.ERROR
         },
         state.detail,

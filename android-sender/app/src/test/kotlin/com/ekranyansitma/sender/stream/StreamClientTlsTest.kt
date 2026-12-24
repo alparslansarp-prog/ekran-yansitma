@@ -118,6 +118,44 @@ class StreamClientTlsTest {
     assertTrue(awaitState(5_000) { it == StreamSender.State.Connected } != null)
   }
 
+  /** Donmus alici gibi: TCP baglantisi kurulur (cekirdek kuyruga alir) ama kimse kabul etmez, el sikisma baslamaz. */
+  private fun frozenServer(): ServerSocket = ServerSocket().apply {
+    reuseAddress = true
+    bind(InetSocketAddress("127.0.0.1", port))
+    closeables += this
+  }
+
+  @Test
+  fun `ilk baglantida el sikismaya yanit gelmezse suresiz beklenmez, TV yanit vermiyor diye durur`() {
+    frozenServer()
+    client.start(ControlMessage.Start(1920, 1080, 60, 8_000_000, audio = true))
+
+    val failed = awaitState(8_000) { it is StreamSender.State.Failed } as StreamSender.State.Failed?
+    assertTrue("5 sn'lik zaman asimi sonunda hata bildirilmeli", failed != null)
+    assertEquals(LinkProblem.TV_NOT_RESPONDING, failed!!.problem)
+    assertEquals("kullanici yeniden denemeli: kendiliginden surmez", false, failed.retrying)
+    assertEquals(null, awaitState(2_000) { it == StreamSender.State.Connecting })
+  }
+
+  @Test
+  fun `oturum acildiktan sonra el sikisma zaman asimi yeniden denenir, alici donunce baglanir`() {
+    var real = server(receiverId)
+    client.start(ControlMessage.Start(1920, 1080, 60, 8_000_000, audio = true))
+    serveSession(real, "t1").forEach { it.close() }
+    real.close()
+    assertTrue(awaitState(5_000) { it == StreamSender.State.Connected } != null)
+
+    val frozen = frozenServer()
+    val failed = awaitState(9_000) { it is StreamSender.State.Failed && it.problem == LinkProblem.TV_NOT_RESPONDING }
+    assertTrue("zaman asimi TV_NOT_RESPONDING olarak bildirilmeli", failed != null)
+    assertEquals(true, (failed as StreamSender.State.Failed).retrying)
+    frozen.close()
+
+    real = server(receiverId)
+    serveSession(real, "t2")
+    assertTrue(awaitState(8_000) { it == StreamSender.State.Connected } != null)
+  }
+
   private fun load(name: String): Identity {
     val password = "testtest".toCharArray()
     val ks = KeyStore.getInstance("PKCS12")

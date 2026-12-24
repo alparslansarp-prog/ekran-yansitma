@@ -18,6 +18,7 @@ object StatusTexts {
       LinkProblem.TV_APP_CLOSED -> context.getString(R.string.link_tv_app_closed)
       LinkProblem.WRONG_TV -> context.getString(R.string.link_wrong_tv)
       LinkProblem.LOST -> context.getString(R.string.link_lost)
+      LinkProblem.TV_NOT_RESPONDING -> context.getString(R.string.link_tv_not_responding)
       else -> context.getString(R.string.link_unreachable)
     }
     // Wi-Fi yoksa veya TV uygulamasi kapaliysa ne yapilacagi zaten belli; genel liste kafa karistirir
@@ -30,6 +31,7 @@ object StatusTexts {
     StopReason.SYSTEM -> context.getString(R.string.stopped_system)
     StopReason.NOT_PAIRED -> context.getString(R.string.stopped_not_paired, receiver)
     StopReason.VERSION -> context.getString(R.string.stopped_version)
+    StopReason.TV_NOT_RESPONDING -> context.getString(R.string.stopped_tv_not_responding)
     StopReason.ERROR -> context.getString(R.string.stopped_error, detail ?: context.getString(R.string.error_unknown))
   }
 

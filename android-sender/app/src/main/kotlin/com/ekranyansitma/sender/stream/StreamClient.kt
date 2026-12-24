@@ -172,6 +172,16 @@ class StreamClient(
         Log.w(TAG, "Kalici hata: ${e.message}")
         notifyFailed(e.message, e.problem, retrying = false)
         return
+      } catch (e: HandshakeTimeoutException) {
+        if (closed) return
+        Log.w(TAG, "TV el sikismaya ${HANDSHAKE_TIMEOUT_MS} ms icinde yanit vermedi (ilk baglanti=$takeover)")
+        // Kullanicinin baslattigi baglanti: suresiz beklemek yerine durulur, ne yapacagi soylenir.
+        // Oturum bir kez acildiysa (Wi-Fi donusu vb.) kendiliginden yeniden baglanma surer.
+        if (takeover) {
+          notifyFailed(e.message, LinkProblem.TV_NOT_RESPONDING, retrying = false)
+          return
+        }
+        notifyFailed(e.message, LinkProblem.TV_NOT_RESPONDING)
       } catch (e: IOException) {
         if (!closed) {
           Log.w(TAG, "Baglanti hatasi: ${e.message}")
@@ -415,9 +425,15 @@ class StreamClient(
     override fun connect(host: String, port: Int, network: LocalNetwork): Socket {
       val plain = tcpSocket(host, port, network)
       try {
+        // Zaman asimi olmadan, baglantiyi kabul etmeyen (donmus) alicida el sikisma suresiz bekler
+        plain.soTimeout = HANDSHAKE_TIMEOUT_MS
         val secure = Tls.configure(context.socketFactory.createSocket(plain, host, port, true) as SSLSocket)
         val started = System.nanoTime()
-        secure.startHandshake()
+        try {
+          secure.startHandshake()
+        } catch (e: SocketTimeoutException) {
+          throw HandshakeTimeoutException()
+        }
         Log.i(TAG, "TLS: ${secure.session.protocol} ${secure.session.cipherSuite} el sikisma " +
           "${(System.nanoTime() - started) / 1_000_000} ms, alici ${Tls.shortFingerprint(Tls.peerFingerprint(secure))}")
         return secure

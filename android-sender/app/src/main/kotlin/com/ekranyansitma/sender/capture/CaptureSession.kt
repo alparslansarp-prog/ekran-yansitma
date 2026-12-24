@@ -68,6 +68,9 @@ enum class StopReason {
   /** TV'de eslesme silinmis. */
   NOT_PAIRED,
 
+  /** Ilk baglantida TV el sikismaya yanit vermedi (cogunlukla ekran koruyucuda donmus alici). */
+  TV_NOT_RESPONDING,
+
   /** TV'deki uygulamanin surumu farkli. */
   VERSION,
 

@@ -2,6 +2,7 @@
 
     <string name="capture_stop">Durdur</string>
     <string name="capture_reconnect">Yeniden bağlan</string>
+    <string name="capture_retry">Yeniden dene</string>
     <string name="capture_state_replaced">Yansıtma %1$s tarafından devralındı.</string>
     <string name="transport_name">Bağlantı yöntemi: %1$s</string>
     <string name="mode_current_film">Mod: Film</string>
@@ -68,6 +69,7 @@
     <string name="home_label_waiting">BAĞLANTI BEKLENİYOR</string>
     <string name="home_searching">TV aranıyor</string>
     <string name="home_try_anyway">Yine de bağlanmayı dene</string>
+    <string name="home_try_anyway_help">Bazı modemler TV\'yi listede göstermez. TV açık ve aynı Wi-Fi\'daysa yine de bağlanabilirsiniz.</string>
     <string name="home_status_ready">Eşleşmiş · aynı Wi-Fi ağında</string>
     <string name="home_mirror">Yansıt</string>
     <string name="home_step_1">TV\'ye Feyluno TV\'yi kurun</string>
@@ -95,7 +97,8 @@
     <string name="link_lost">Bağlantı koptu, yeniden bağlanılıyor…</string>
     <string name="link_unreachable">TV\'ye ulaşılamıyor, yeniden deneniyor…</string>
     <string name="link_wrong_tv">Bu adresteki cihaz eşleştiğiniz TV değil; güvenlik için bağlanılmadı. Yansıtmayı durdurup TV\'yi listeden yeniden seçin.</string>
-    <string name="link_advice">• TV açık mı ve Feyluno TV uygulaması TV ekranında mı?\n• Telefon ve TV aynı Wi-Fi ağında mı? Modemin 2,4 GHz ve 5 GHz için ayrı ağı varsa ikisini de aynısına bağlayın.\n• Sorun sürerse TV\'nin Wi-Fi\'ını kapatıp açın.</string>
+    <string name="link_advice">• TV açık mı ve Feyluno TV uygulaması TV ekranında mı?\n• Telefon ve TV aynı Wi-Fi ağında mı? Modemin 2,4 GHz ve 5 GHz için ayrı ağı varsa ikisini de aynısına bağlayın.\n• TV ekran koruyucudaysa kumandada bir tuşa basın.\n• Sorun sürerse TV\'nin Wi-Fi\'ını kapatıp açın.</string>
+    <string name="link_tv_not_responding">TV yanıt vermiyor. TV ekran koruyucudaysa kumandada bir tuşa basın; yansıtma kendiliğinden devam eder.</string>
     <string name="link_tv_screensaver">TV ekran koruyucuda: kumandada Tamam (OK) tuşuna basın.</string>
     <string name="pin_tv_screensaver">TV ekran koruyucuda. PIN\'i görmek için kumandada Tamam (OK) tuşuna basın.</string>
     <string name="settings_privacy">Gizlilik politikası</string>
@@ -112,6 +115,7 @@
     <string name="stopped_screen_locked">Ekran kilitlendiği için Android yansıtmayı durdurdu. Sürdürmek için yeniden bağlanın. Uzun süre izleyecekseniz telefonun ekran kapanma süresini uzatın.</string>
     <string name="stopped_system">Ekran paylaşımı telefondan durduruldu (durum çubuğundan veya başka bir ekran kaydı başladığı için).</string>
     <string name="stopped_not_paired">%1$s bu telefonu artık tanımıyor; eşleşme TV\'den silinmiş. Yeniden eşleşin.</string>
+    <string name="stopped_tv_not_responding">TV yanıt vermiyor. TV ekran koruyucudaysa kumandada bir tuşa basın, sonra yeniden deneyin.</string>
     <string name="stopped_version">TV\'deki uygulamanın sürümü farklı. İki uygulamayı da güncelleyin.</string>
     <string name="stopped_error">Yansıtma sürdürülemedi (%1$s).</string>
     <string name="error_unknown">bilinmeyen hata</string>

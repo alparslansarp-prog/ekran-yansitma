@@ -29,6 +29,7 @@ import com.ekranyansitma.sender.R
 import com.ekranyansitma.sender.capture.AudioStatus
 import com.ekranyansitma.sender.capture.CaptureState
 import com.ekranyansitma.sender.capture.StatusTexts
+import com.ekranyansitma.sender.capture.StopReason
 import com.ekranyansitma.sender.stream.LinkStatus
 import com.ekranyansitma.sender.ui.theme.Brand
 
@@ -88,7 +89,7 @@ internal fun StatusCard(state: CaptureState, onReconnect: (() -> Unit)?, onRepai
       if (onRepair != null) {
         Button(onClick = onRepair, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.repair)) }
       } else {
-        ReconnectButton(onReconnect)
+        ReconnectButton(onReconnect, if (state.reason == StopReason.TV_NOT_RESPONDING) R.string.capture_retry else R.string.capture_reconnect)
       }
     }
   }
@@ -102,9 +103,9 @@ private fun openAppSettings(context: Context) {
 }
 
 @Composable
-private fun ReconnectButton(onReconnect: (() -> Unit)?) {
+private fun ReconnectButton(onReconnect: (() -> Unit)?, label: Int = R.string.capture_reconnect) {
   if (onReconnect == null) return
-  Button(onClick = onReconnect, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.capture_reconnect)) }
+  Button(onClick = onReconnect, modifier = Modifier.fillMaxWidth()) { Text(stringResource(label)) }
 }
 
 @Composable

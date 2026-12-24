@@ -11,6 +11,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -85,7 +86,10 @@ internal fun TryAnyway(onClick: () -> Unit) {
     delay(TRY_ANYWAY_AFTER_MS)
     shown = true
   }
-  if (shown) OutlineAction(stringResource(R.string.home_try_anyway), onClick)
+  if (shown) {
+    OutlineAction(stringResource(R.string.home_try_anyway), onClick)
+    Text(stringResource(R.string.home_try_anyway_help), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+  }
 }
 
 /** "PIN ile esles": agda birden cok yeni TV varsa (veya hic yoksa) hangisiyle eslesilecegi sorulur. */
