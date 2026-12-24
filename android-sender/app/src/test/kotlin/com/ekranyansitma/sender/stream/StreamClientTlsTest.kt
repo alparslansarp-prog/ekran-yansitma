@@ -156,6 +156,21 @@ class StreamClientTlsTest {
     assertTrue(awaitState(8_000) { it == StreamSender.State.Connected } != null)
   }
 
+  /**
+   * 24 Aralik 2026, tablet -> TV: el sikisma icin konan 5 sn'lik zaman asimi sokette kaldi; medya baglantisinin
+   * kapanma izleyicisi (hic veri gelmeyen okuma) 5 sn'de bir zaman asimina ugrayip oturumu kopardi.
+   * JVM'in TLS katmani bunu gostermedigi icin sozlesme dogrudan sinanir.
+   */
+  @Test
+  fun `el sikisma zaman asimi baglayicinin dondurdugu sokette kalmaz`() {
+    val real = server(receiverId)
+    val accepted = thread { runCatching { (real.accept() as javax.net.ssl.SSLSocket).also { closeables += it }.startHandshake() } }
+    val socket = StreamClient.TlsConnector(clientContext).connect("127.0.0.1", port, LocalNetwork.Default)
+    closeables += socket
+    accepted.join(3_000)
+    assertEquals("oturum soketinde okuma zaman asimi olmamali", 0, socket.soTimeout)
+  }
+
   private fun load(name: String): Identity {
     val password = "testtest".toCharArray()
     val ks = KeyStore.getInstance("PKCS12")

@@ -434,6 +434,8 @@ class StreamClient(
         } catch (e: SocketTimeoutException) {
           throw HandshakeTimeoutException()
         }
+        // Zaman asimi yalniz el sikisma icindi: medya baglantisinda gondericiye veri gelmez, sure dolunca kopardi
+        secure.soTimeout = 0
         Log.i(TAG, "TLS: ${secure.session.protocol} ${secure.session.cipherSuite} el sikisma " +
           "${(System.nanoTime() - started) / 1_000_000} ms, alici ${Tls.shortFingerprint(Tls.peerFingerprint(secure))}")
         return secure
