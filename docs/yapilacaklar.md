@@ -103,7 +103,8 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
 - [x] **D yapıldı (24 Aralık 2026, 0.9.3, protokol v1.1.1):** ekran koruyucu durumu mDNS TXT `ss`; telefon ana
   ekranında "TV ekran koruyucuda: kumandada Tamam (OK) tuşuna basın." Bilgi bayat kalabilir (docs/protokol.md
   bölüm 2). Tablet → Grundig TV'de denendi (docs/test-sonuclari/2026-12-24-siyah-ekran-ve-d.md).
-- [ ] **0.9.3 turu yeni TV ile (Beko Google TV, Android 14; yeni modem):** PIN, QR (kamerayla), "Durdur" (bildirim
+- [ ] **Beko / ev ağı turundan açık kalanlar (24 Aralık 2026, docs/test-sonuclari/2026-12-24-beko-ev-agi-turu.md):** A37'den gönderim yavaş (kök neden yok; A37 → tablet alıcı denemesiyle ayrılacak); TV modemce bantlar arasında taşınırken 25–50 sn ağdan düşüyor; A37 Wi-Fi serisi 8/10; bant birleşimleri ölçümü eksik; kamerayla QR, dinleme, panelde doğrulama; görseller. Öneriler (onay bekliyor, yapılmadı): göndericide Wi-Fi düşük gecikme kilidi denemesi; öneri listesini sola hizalama.
+- [x] **0.9.3 turu yeni TV ile yapıldı (aşağıdaki liste; sonuçlar yukarıdaki raporda):** PIN, QR (kamerayla), "Durdur" (bildirim
   dahil), Wi-Fi kapat-aç, gecikme (Oyun / sunum ve Film), dinleme, "Yeniden dene" düğmesi, A metninin görünüşü,
   ekran koruyucu + siyah ekran; telefon (A37) ve tabletle. Ardından telefon görselleri.
 - [ ] **Telefon turu 0.9.2 ile yapılmadı (24 Aralık; 0.9.3 turuna devredildi):** Redmi Note 15 Pro `adb install`'ı reddetti ("USB üzerinden
