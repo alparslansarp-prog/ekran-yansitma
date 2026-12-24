@@ -89,4 +89,14 @@ class DiscoveryTest {
     assertEquals(15, emoji.codePointCount(0, emoji.length))
     assertTrue(emoji.toByteArray(Charsets.UTF_8).size <= Discovery.MAX_NAME_BYTES)
   }
+
+  @Test
+  fun `ekran koruyucu yalniz aciksa yayinlanir ve okunur`() {
+    assertNull(Discovery.txt(id, "Salon TV")[Discovery.TXT_SCREENSAVER])
+    assertEquals("1", Discovery.txt(id, "Salon TV", screensaver = true)[Discovery.TXT_SCREENSAVER])
+    assertEquals(true, assertNotNull(Discovery.parse("TV", bytes(Discovery.txt(id, "Salon TV", screensaver = true)))).screensaver)
+    assertEquals(false, assertNotNull(Discovery.parse("TV", bytes(Discovery.txt(id, "Salon TV")))).screensaver)
+    // Eski alici alani yayinlamaz; taninmayan deger "bilinmiyor" sayilir
+    assertEquals(false, assertNotNull(Discovery.parse("TV", bytes(Discovery.txt(id, "Salon TV") + ("ss" to "evet")))).screensaver)
+  }
 }

@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
+import kotlin.concurrent.thread
 
 /**
  * Baglantidan gelen kareleri, ekran yuzeyi hazir oldugunda kod cozucuye iletir.
@@ -100,10 +101,14 @@ class ReceiverController(
     get() = rendered.get()
 
   fun attachSurface(newSurface: Surface) {
-    synchronized(lock) {
+    val restarted = synchronized(lock) {
       surface = newSurface
-      lastConfig?.let { startDecoder(it) }
+      lastConfig?.let { startDecoder(it) } != null
     }
+    // Yeni kod cozucu anahtar kare gelmeden cizemez; gonderici duragan ekranda hic kare uretmez (olculdu,
+    // 24 Aralik 2026: TV'de ana ekrana cikip donunce veya ekran koruyucudan cikinca 40+ sn siyah ekran).
+    // Cagri arayuz is parcacigindan gelir; ag islemi orada yapilamaz.
+    if (restarted) thread(name = "ReceiverController-keyframe") { keyframeRequester() }
   }
 
   fun detachSurface() {

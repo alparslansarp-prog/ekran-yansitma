@@ -86,11 +86,10 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
 
 ## Bilinen ve ertelenen konular
 
-- [ ] **KAPALI TESTTEN ÖNCE (öneri): ekran koruyucudan çıkınca siyah ekran.** 24 Aralık 2026'da yeniden üretildi
-  (tablet → TV, 0.9.2): içerik durağansa kumandaya basıldıktan sonra TV en az 42 sn siyah; kaydırılan içerikte 2 sn
-  içinde görüntü var. Yalnız TV ekran görüntüsünde; panelde gözle doğrulanmadı. Kök neden araştırılmadı; "yüzey
-  yeniden oluşunca anahtar kare" maddesiyle birlikte ele alınacak
-  (docs/test-sonuclari/2026-12-24-el-sikisma-zaman-asimi-ve-tablet-turu.md, bölüm 5).
+- [x] **Ekran koruyucudan / ana ekrandan dönünce siyah ekran: giderildi (24 Aralık 2026, 0.9.3).** Kök neden: alıcı,
+  görüntü yüzeyi yeniden oluşunca anahtar kare istemiyordu; durağan ekranda gönderici kare üretmediği için görüntü
+  gelmiyordu. Alıcı artık `keyframe` istiyor. Tablet → Grundig TV'de önce/sonra ölçüldü; panelde gözle ve telefonla
+  doğrulanmadı (docs/test-sonuclari/2026-12-24-siyah-ekran-ve-d.md).
 
 - **TV görüntü çözücüsü hatası (21 Aralık 2026):** Grundig'de 14 gün açık kaldıktan sonra `MI_VIDEO_Start Failed`;
   yeniden başlatınca düzeldi, neden bilinmiyor. Yinelenirse: TV ne kadardır açık, öncesinde hangi uygulama çalıştı not et.
@@ -101,10 +100,13 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
 - **B yapılmayacak (proje sahibi, 24 Aralık 2026):** alıcıda ön plan servisiyle donmayı önlemek. Gerekçe: Android
   14+ uygulamanın TV'yi ekran koruyucudan uyandırmasına izin vermiyor; bağlantı kurulsa bile kullanıcı kumandaya
   basmak zorunda. B kullanıcının işini değiştirmiyor ve alıcıya ek Play beyanı (ön plan servisi) getiriyor.
-- [ ] **D (onay bekliyor): ekran koruyucu durumu mDNS TXT `ss` ile.** Cihazda denendi, çalışıyor (alıcı donmuşken
-  de görünüyor); telefon "Yansıt"tan önce uyarabilir. Protokol v1.1.1 (geriye uyumlu), iki uygulama değişir,
-  ~80–100 satır. Deneme dalı `d-ekran-koruyucu-txt`. Ayrıntı: aynı rapor, bölüm 4.
-- [ ] **Telefon turu 0.9.2 ile yapılmadı (24 Aralık):** Redmi Note 15 Pro `adb install`'ı reddetti ("USB üzerinden
+- [x] **D yapıldı (24 Aralık 2026, 0.9.3, protokol v1.1.1):** ekran koruyucu durumu mDNS TXT `ss`; telefon ana
+  ekranında "TV ekran koruyucuda: kumandada Tamam (OK) tuşuna basın." Bilgi bayat kalabilir (docs/protokol.md
+  bölüm 2). Tablet → Grundig TV'de denendi (docs/test-sonuclari/2026-12-24-siyah-ekran-ve-d.md).
+- [ ] **0.9.3 turu yeni TV ile (Beko Google TV, Android 14; yeni modem):** PIN, QR (kamerayla), "Durdur" (bildirim
+  dahil), Wi-Fi kapat-aç, gecikme (Oyun / sunum ve Film), dinleme, "Yeniden dene" düğmesi, A metninin görünüşü,
+  ekran koruyucu + siyah ekran; telefon (A37) ve tabletle. Ardından telefon görselleri.
+- [ ] **Telefon turu 0.9.2 ile yapılmadı (24 Aralık; 0.9.3 turuna devredildi):** Redmi Note 15 Pro `adb install`'ı reddetti ("USB üzerinden
   yükle" kapalı). Telefon (A37 ya da ayarı açılmış Redmi) gelince: PIN, QR, "Durdur", Wi-Fi, gecikme, dinleme;
   telefon ekran görüntüleri (telefon-1 Film modunda, tv-1 yatay, demo modlu durum çubuğu).
 - [ ] **KAPALI TESTTEN ÖNCE: ekran koruyucu uyarısı** (proje sahibinin 19 Aralık kararı, A seçeneği). TV ekran

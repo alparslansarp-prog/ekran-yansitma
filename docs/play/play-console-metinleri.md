@@ -10,6 +10,28 @@ kutunun içini olduğu gibi kopyalayın. İki uygulama ayrı ayrı oluşturulur:
 Formlardaki soruların güncel metni Play Console'da farklı çıkabilir; bir soru aşağıdakilere uymuyorsa cevaplamadan
 bana gösterin.
 
+## Durum (24 Aralık 2026, proje sahibinin bildirimi)
+
+İki uygulama için Play Console'da **girildi ve kaydedildi:**
+
+| Bölüm | Durum |
+| --- | --- |
+| 1. Uygulama oluşturma (ad, dil, uygulama, ücretsiz) | **girildi** |
+| 2a / 2b. Mağaza metinleri (ad, kısa ve tam açıklama) | **girildi** |
+| 2c. Görseller | **girilmedi** (telefon görselleri A37 ile çekilecek; onaysız yükleme yok) |
+| 3. Kategori (Araçlar), e-posta `destek@feyluno.com`, web sitesi | **girildi** |
+| 4a. Gizlilik politikası adresi | **girildi** |
+| 4c. Reklamlar: yok | **girildi** |
+| 4d. İçerik derecelendirmesi | **girildi**; sonuç PEGI 3 / tüm yaşlar |
+| 4e. Hedef kitle: 18 ve üzeri | **girildi** |
+| 4f. Veri güvenliği: veri toplanmıyor | **girildi** |
+| 4g. Reklam kimliği: kullanılmıyor | **girildi** (manifest doğrulaması aşağıda) |
+| 4b, 4g'nin kalanı, 4h | on beyanın parçası olarak **girildi** (proje sahibi: "on beyan kaydedildi") |
+| 5. Test kanalı, paket yükleme | **yapılmadı**; tur temiz çıkıp onay verilince |
+
+Reklam kimliği doğrulaması (24 Aralık 2026, sürüm 0.9.3): iki uygulamanın release birleştirilmiş manifestinde
+`com.google.android.gms.permission.AD_ID` izni **yok** (ayrıntı: `docs/test-sonuclari/2026-12-24-siyah-ekran-ve-d.md`).
+
 ---
 
 ## 1. Uygulama oluşturma (her uygulama için)
@@ -117,8 +139,8 @@ Bilmeniz gerekenler
 | --- | --- | --- | --- |
 | Uygulama simgesi 512×512 | `docs/marka/play-simge-512.png` | aynı dosya | onaylı |
 | Öne çıkan görsel 1024×500 | `one-cikan-gorsel-telefon.png` | `one-cikan-gorsel-tv.png` | onaylı |
-| Telefon ekran görüntüleri | `telefon-0…4` | — | 2 ve 3 onaylı; 0, 1, 4 yeniden çekim / onay bekliyor |
-| TV ekran görüntüleri 1920×1080 | — | `tv-1-yansitma.png`, `tv-2-bekleme.png` | tv-1 yeniden çekilecek; tv-2 onay bekliyor |
+| Telefon ekran görüntüleri | `telefon-0…4` | — | 2, 3 ve 4 onaylı (4 yeniden düzenlendi); 0 ve 1 telefonla yeniden çekilecek |
+| TV ekran görüntüleri 1920×1080 | — | `tv-1-yansitma.png`, `tv-2-bekleme.png` | tv-2 onaylı; tv-1 telefonla yeniden çekilecek |
 | TV banner'ı 1280×720 | — | `tv-banner-1280x720.png` | onaylı |
 
 ## 3. Mağaza ayarları
@@ -234,7 +256,7 @@ Alıcıda ön plan servisi yoktur; bu beyan alıcı için çıkmaz.
 | --- | --- |
 | Testçi listesi (Google Grubu) | `feyluno-testileri@googlegroups.com` |
 | Geri bildirim adresi | `destek@feyluno.com` |
-| Sürüm adı | paketten gelir (`0.9.2`, sürüm kodu 3; kod değişirse artar) |
+| Sürüm adı | paketten gelir (`0.9.3`, sürüm kodu 4; kod değişirse artar) |
 | Sürüm notu | `testci-notu.md` |
 
 Paketleri (`.aab`) `gradlew playBundle` ile siz üretirsiniz; yüklemeden önce onay adımı:

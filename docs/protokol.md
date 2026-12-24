@@ -1,4 +1,4 @@
-# Feyluno Ekran Yansıtma Protokolü — v1.1.0
+# Feyluno Ekran Yansıtma Protokolü — v1.1.1
 
 Durum: **v1.0 YAYIMLANDI** (9 Aralık 2026, proje sahibinin FAZ 3 kapı onayıyla). Bölüm 8'deki 4 açık
 sorunun hepsi karara bağlandı. Bundan sonraki değişiklikler sürüm notuyla yapılır (bölüm 9).
@@ -36,11 +36,22 @@ Alıcı, Android `NsdManager` ile şu servisi yayınlar:
 | TXT `v` | Protokol sürümü, örn. `1` |
 | TXT `id` | Alıcının kalıcı kimliği (UUID, ilk açılışta üretilir) |
 | TXT `n` | Kullanıcının göreceği cihaz adı, örn. `Salon TV` (UTF-8, en fazla 63 bayt; v1.0.2) |
+| TXT `ss` | İsteğe bağlı (v1.1.1). Yalnız `1` değeriyle ve yalnız TV ekran koruyucudayken yayınlanır. Alan yoksa veya değeri başkaysa: ekran koruyucuda değil ya da bilinmiyor |
 
 Gönderici listede `n`'yi gösterir; `n` yoksa veya boşsa servis adını gösterir. Servis adı bilerek
 benzersizdir: Android 14 aynı cihazdaki iki servisin adı aynıysa, türleri farklı olsa da kaydı sessizce
 askıda bırakıyor (Grundig Google TV'de ölçüldü: TV'nin kumanda servisi `_androidtvremote2._tcp` cihaz
 adıyla yayında). Gönderici servis adının biçimine güvenmez, yalnızca gösterim için kullanır.
+
+**Ekran koruyucu ipucu (`ss`, v1.1.1):** alıcı, ekran koruyucu açılınca ve kapanınca kaydı silip yeni TXT ile
+yeniden kaydeder (Grundig Google TV'de ölçüldü: gönderici değişikliği ~1–2 sn'de görür, "kayboldu" olayı gelmez).
+Gönderici `ss=1` görürse "Yansıt"tan önce "TV ekran koruyucuda: kumandada Tamam (OK) tuşuna basın." uyarısını
+gösterir. **Bilgi bayat kalabilir ve yalnız ipucudur:** ekran koruyucudayken alıcı süreci sistemce dondurulabilir;
+ekran koruyucudan alıcı uygulamaya değil başka bir ekrana çıkılırsa (ölçüldü: ekran koruyucunun kendi ayar paneli)
+süreç donmuş kalır, yayını sistem servisi sürdürdüğü için `ss=1` olarak kalır. Tersi de olabilir: alıcı kaydı
+yenileyemeden dondurulursa `ss` hiç yayınlanmaz. Bu yüzden gönderici `ss`'ye göre hiçbir şeyi engellemez ("Yansıt"
+her durumda etkin kalır); kesin durum bağlantıda `hello_ack.screensaver` ile, alıcı yanıt vermiyorsa el sıkışma
+zaman aşımıyla anlaşılır.
 
 Keşif yalnızca "kim var" bilgisini verir; güven kurmaz. Güven eşleşmeyle kurulur (bölüm 3).
 
@@ -360,6 +371,11 @@ kamera ile "ekrandan ekrana" ölçümle doğrulanır.
    eklenir (docs/yapilacaklar.md).
 
 ## 9. Sürüm notları
+
+- **v1.1.1 (24 Aralık 2026):** keşifte isteğe bağlı TXT `ss` (TV ekran koruyucuda; bölüm 2). Geriye uyumlu ek: eski
+  gönderici alanı yok sayar, eski alıcı yayınlamaz. Kablodaki `v` alanı `1` kaldı. Bilgi bayat kalabilir (bölüm 2).
+  Aynı sürümde alıcı, görüntü yüzeyi yeniden oluşunca `keyframe` isteği gönderir (mesaj eskiden beri var; davranış
+  düzeltmesi: durağan ekranda gönderici kare üretmediği için yüzey yenilenince görüntü siyah kalıyordu).
 
 - **v1.1.0 (19 Aralık 2026):** ad Feyluno oldu ve ekran koruyucu bildirimi eklendi (proje sahibinin onayıyla).
   **Eski sürümlerle uyumsuz:** servis tipi `_feyluno._tcp`, QR şeması `feyluno://pair`, QR/PIN etiketleri, J-PAKE

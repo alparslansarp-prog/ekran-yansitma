@@ -250,7 +250,9 @@ fun MainScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
           RunningStatus(runningState, link, playbackMode)
         }
         target is HomeTarget.Ready -> {
-          HomeHeading(stringResource(R.string.home_label_ready), target.receiver.info.name, stringResource(R.string.home_status_ready))
+          // Ekran koruyucu bilgisi yalniz ipucu (bayat kalabilir): uyari gosterilir, "Yansit" etkin kalir
+          val status = if (target.receiver.info.screensaver) R.string.link_tv_screensaver else R.string.home_status_ready
+          HomeHeading(stringResource(R.string.home_label_ready), target.receiver.info.name, stringResource(status))
           HomeMainButton(stringResource(R.string.home_mirror), R.drawable.ic_tv, onClick = { connect(target.receiver.toLast(records)) })
         }
         target is HomeTarget.Hidden -> {

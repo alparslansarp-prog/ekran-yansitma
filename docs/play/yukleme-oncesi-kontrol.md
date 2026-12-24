@@ -95,7 +95,9 @@ Console gösterecek; kapalı test için hepsi doldurulur.
 
 ## F. Kapalı testten önce eksikler
 
-**24 Aralık 2026:** yeni paket sürümü **0.9.2 / versionCode 3** (iki uygulama); 0.9.0-1 ve 0.9.1-2 yüklenmeyecek,
+**24 Aralık 2026 (güncelleme): paket sürümü 0.9.3 / versionCode 4** (siyah ekran düzeltmesi + D, protokol v1.1.1; klasör `C:\Yayinlar\Feyluno\0.9.3-4\`). `playBundle` henüz çalıştırılmasın: 0.9.3 turu yeni TV (Beko) ve telefonla yapılmadı. Rapor: docs/test-sonuclari/2026-12-24-siyah-ekran-ve-d.md. Aşağıdaki paragraf 0.9.2 içindir.
+
+**24 Aralık 2026:** paket sürümü **0.9.2 / versionCode 3** (iki uygulama); 0.9.0-1 ve 0.9.1-2 yüklenmeyecek,
 B bölümü 0.9.2 için yinelenir (klasör `C:\Yayinlar\Feyluno\0.9.2-3\`). **`playBundle` henüz çalıştırılmasın:**
 telefon turu yapılmadı, D ve siyah ekran kararı bekliyor (kod değişirse sürüm kodu yeniden artar). Play Console'a
 yapıştırılacak metinler tek dosyada: `play-console-metinleri.md`. Görseller `docs/play/gorseller/`; durumları

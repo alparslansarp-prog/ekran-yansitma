@@ -118,11 +118,14 @@ def yan_yana(ad, tv_kaynak, telefon_kaynak, baslik):
 
 
 def tv_kart(ad, tv_kaynak, baslik, alt):
+    # TV ve alt yazi, basligin altinda kalan alanin ortasinda (alt yari bos kalmasin)
     govde = f"""
 <div style="width:1080px;height:1920px;background:{LACIVERT};display:flex;flex-direction:column;align-items:center">
   <h1 style="color:#fff;font-size:68px;line-height:1.15;text-align:center;margin-top:110px;height:240px;padding:0 70px">{baslik}</h1>
-  <div style="margin-top:260px">{tv_cerceve(tv_kaynak, 980)}</div>
-  <p style="color:{TURKUAZ};font-size:40px;font-weight:600;text-align:center;margin-top:90px;padding:0 90px;line-height:1.35">{alt}</p>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:110px">
+    {tv_cerceve(tv_kaynak, 1030)}
+    <p style="color:{TURKUAZ};font-size:44px;font-weight:600;text-align:center;margin-top:80px;padding:0 90px;line-height:1.35">{alt}</p>
+  </div>
 </div>"""
     png(sayfa(1080, 1920, govde), 1080, 1920, ad)
 
