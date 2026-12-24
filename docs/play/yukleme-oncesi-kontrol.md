@@ -95,6 +95,8 @@ Console gösterecek; kapalı test için hepsi doldurulur.
 
 ## F. Kapalı testten önce eksikler
 
+**25 Aralık 2026:** gönderici APK'sı değişti (öneri listesi sola hizalı): yerel release sha1 `da85f98f…`; alıcı aynı (`ddba3e9d…`). Sürüm 0.9.3 (4) değişmedi (Play'e hiç yüklenmedi). Kablolu TV turu: docs/test-sonuclari/2026-12-25-beko-ev-agi-kablolu-tv.md. **Durum: hazır değil**; engel iki modda dinleme onayı (Beko).
+
 **24 Aralık 2026 (güncelleme): paket sürümü 0.9.3 / versionCode 4** (siyah ekran düzeltmesi + D, protokol v1.1.1; klasör `C:\Yayinlar\Feyluno\0.9.3-4\`). `playBundle` henüz çalıştırılmasın: 0.9.3 turu yeni TV (Beko) ve telefonla yapılmadı. Rapor: docs/test-sonuclari/2026-12-24-siyah-ekran-ve-d.md. Aşağıdaki paragraf 0.9.2 içindir.
 
 **24 Aralık 2026:** paket sürümü **0.9.2 / versionCode 3** (iki uygulama); 0.9.0-1 ve 0.9.1-2 yüklenmeyecek,
