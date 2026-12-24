@@ -95,17 +95,18 @@ Console gösterecek; kapalı test için hepsi doldurulur.
 
 ## F. Kapalı testten önce eksikler
 
-**22 Aralık 2026:** yeni paket sürümü **0.9.1 / versionCode 2** (iki uygulama); 0.9.0-1 paketleri yüklenmeyecek, B
-bölümü 0.9.1 için yinelenir (klasör `C:\Yayinlar\Feyluno\0.9.1-2\`). Görsel taslakları `docs/play/gorseller/`
-altında hazır, **onay bekliyor, hiçbiri yüklenmedi**. Yüklemeden önce açık bulgu: ekran koruyucuda alıcının donması
-(docs/test-sonuclari/2026-12-22-tam-tur-ve-magaza-gorselleri.md, bölüm 6).
+**24 Aralık 2026:** yeni paket sürümü **0.9.2 / versionCode 3** (iki uygulama); 0.9.0-1 ve 0.9.1-2 yüklenmeyecek,
+B bölümü 0.9.2 için yinelenir (klasör `C:\Yayinlar\Feyluno\0.9.2-3\`). **`playBundle` henüz çalıştırılmasın:**
+telefon turu yapılmadı, D ve siyah ekran kararı bekliyor (kod değişirse sürüm kodu yeniden artar). Play Console'a
+yapıştırılacak metinler tek dosyada: `play-console-metinleri.md`. Görseller `docs/play/gorseller/`; durumları
+aşağıda. Rapor: docs/test-sonuclari/2026-12-24-el-sikisma-zaman-asimi-ve-tablet-turu.md.
 
 | Eksik | Kim |
 |---|---|
-| Öne çıkan görsel 1024×500 (iki uygulama) | taslak hazır, onay sizde |
-| Telefon ekran görüntüleri (en az 2) | 4 taslak hazır (A37'den), onay sizde |
-| TV ekran görüntüsü 1920×1080 (PIN ve QR görünmeden) | 1 taslak hazır (TV'den), onay sizde |
-| TV banner'ı 1280×720 | taslak hazır, onay sizde |
+| Öne çıkan görsel 1024×500 (iki uygulama) | **onaylandı (24 Aralık)** |
+| Telefon ekran görüntüleri (en az 2) | telefon-2 ve -3 onaylı; -0 (yan yana taslak) ve -4 (TV PIN) onay bekliyor; -1 yeniden çekilecek (telefon gerekli) |
+| TV ekran görüntüsü 1920×1080 | tv-2 (bekleme, QR geçersiz) onay bekliyor; tv-1 yatay içerikle yeniden çekilecek (telefon gerekli) |
+| TV banner'ı 1280×720 | **onaylandı (24 Aralık)** |
 | 12+ testçiyi gruba eklemek (feyluno-testileri@googlegroups.com); 14 gün kesintisiz (uygulama başına) | Proje sahibi |
 
 Hazır: 512×512 simge (docs/marka/play-simge-512.png), mağaza metinleri (magaza-sayfasi.md).

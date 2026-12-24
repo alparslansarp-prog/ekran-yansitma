@@ -5,6 +5,7 @@ Calistirma: python docs/play/gorseller/uret.py   (ciktilar bu klasore yazilir)
 - one-cikan-gorsel-telefon.png / -tv.png : 1024x500
 - tv-banner-1280x720.png
 - telefon-1..4.png : 1080x1920; gercek cihaz goruntusu (docs/ekranlar/yeni/) + ust yazi.
+- telefon-0-yan-yana-taslak.png : TV + telefon ayni icerikle (ilk gorsel adayi)
   Cihaz goruntusu 1080x2340 (oran 2,17); Play en fazla 2:1 kabul ettigi icin goruntu kucultulup
   cerceveye yerlestirilir, icerigi degistirilmez.
 """
@@ -95,6 +96,37 @@ def telefon(no, kaynak, baslik):
     png(sayfa(1080, 1920, govde), 1080, 1920, f"telefon-{no}.png")
 
 
+def tv_cerceve(kaynak, genislik):
+    """16:9 TV goruntusu, ince cerceve ve ayakla."""
+    yukseklik = genislik * 9 // 16
+    return f"""
+<div style="display:flex;flex-direction:column;align-items:center">
+  <img src="{kaynak.as_uri()}" style="width:{genislik}px;height:{yukseklik}px;border:10px solid #0B0E2E;border-radius:14px;background:#000;box-shadow:0 24px 60px rgba(0,0,0,.45)">
+  <div style="width:{genislik // 3}px;height:14px;background:#0B0E2E;border-radius:0 0 10px 10px"></div>
+</div>"""
+
+
+def yan_yana(ad, tv_kaynak, telefon_kaynak, baslik):
+    # Ilk gorsel: TV ve telefon ayni icerigi gosterirken; ikisi de gercek cihaz goruntusu
+    govde = f"""
+<div style="width:1080px;height:1920px;background:{LACIVERT};display:flex;flex-direction:column;align-items:center;position:relative">
+  <h1 style="color:#fff;font-size:76px;line-height:1.12;text-align:center;margin-top:120px;padding:0 60px">{baslik}</h1>
+  <div style="margin-top:110px">{tv_cerceve(tv_kaynak, 980)}</div>
+  <img src="{telefon_kaynak.as_uri()}" style="position:absolute;left:345px;top:900px;width:390px;height:845px;border-radius:34px;border:8px solid {TURKUAZ};box-shadow:0 24px 60px rgba(0,0,0,.55)">
+</div>"""
+    png(sayfa(1080, 1920, govde), 1080, 1920, ad)
+
+
+def tv_kart(ad, tv_kaynak, baslik, alt):
+    govde = f"""
+<div style="width:1080px;height:1920px;background:{LACIVERT};display:flex;flex-direction:column;align-items:center">
+  <h1 style="color:#fff;font-size:68px;line-height:1.15;text-align:center;margin-top:110px;height:240px;padding:0 70px">{baslik}</h1>
+  <div style="margin-top:260px">{tv_cerceve(tv_kaynak, 980)}</div>
+  <p style="color:{TURKUAZ};font-size:40px;font-weight:600;text-align:center;margin-top:90px;padding:0 90px;line-height:1.35">{alt}</p>
+</div>"""
+    png(sayfa(1080, 1920, govde), 1080, 1920, ad)
+
+
 def main():
     one_cikan("one-cikan-gorsel-telefon.png", "Feyluno", "Telefonunuzu TV'ye yansıtın")
     one_cikan("one-cikan-gorsel-tv.png", "Feyluno TV", "Telefon ekranını bu TV'de görün")
@@ -102,7 +134,12 @@ def main():
     telefon(1, "tel-02-ana-ekran.png", "Tek dokunuşla TV'ye yansıtın")
     telefon(2, "tel-06-yansitma-film.png", "Film ya da oyun: modu siz seçin")
     telefon(3, "tel-01-ilk-acilis.png", "QR ya da PIN ile eşleşin")
-    telefon(4, "tel-03b-pin-yazarken.png", "Yalnızca eşleşen cihaz bağlanır")
+    # telefon-4: klavyeli PIN ekrani yerine TV'deki PIN ekrani (goruntudeki PIN gecersiz)
+    tv_kart("telefon-4.png", EKRANLAR / "tv-04-pin.png", "Yalnızca eşleşen cihaz bağlanır",
+            "PIN yalnızca TV ekranında görünür")
+    # TASLAK (onay bekliyor): ilk gorsel adayi; son surumle ve yatay icerikle yeniden cekilecek
+    yan_yana("telefon-0-yan-yana-taslak.png", KLASOR / "tv-1-yansitma.png", EKRANLAR / "tel-06-yansitma-film.png",
+             "Telefonunuzdaki her şey, TV'de")
 
 
 if __name__ == "__main__":

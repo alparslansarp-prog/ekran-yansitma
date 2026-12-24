@@ -96,6 +96,11 @@ Bilmeniz gerekenler
 cihaz görüntüsü küçültülüp üst yazıyla çerçevelendi; ham görüntü 1080×2340 olduğundan Play'in 2:1 sınırını aşıyor),
 TV ekran görüntüsü 1920×1080 (`tv-1-yansitma.png`: gerçek TV'den, telefon yansıtılırken; PIN ve QR yok).
 
+**24 Aralık 2026:** "Bağlan" → "Yansıt" onaylandı. Öne çıkan görseller, TV banner'ı, telefon-2 ve telefon-3 onaylandı.
+Eklendi: `tv-2-bekleme.png` (QR geçersiz), `telefon-4.png` (TV'deki PIN ekranı), `telefon-0-yan-yana-taslak.png`
+(yeni ilk görsel taslağı). Yeniden çekilecek (telefon gerekli): telefon-1 (Film modu), tv-1 (yatay içerik), durum
+çubuğu demo modla. Yapıştırılacak metinler: `play-console-metinleri.md`.
+
 ## Kararlar (16 Aralık 2026)
 
 - Mağaza dili uygulamanın arayüz diliyle aynı: uygulama yalnız Türkçe olduğu için **mağaza da yalnız Türkçe**.

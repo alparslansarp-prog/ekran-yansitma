@@ -86,18 +86,27 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
 
 ## Bilinen ve ertelenen konular
 
-- [ ] **Ekran koruyucudan çıkınca siyah ekran (21 Aralık 2026, bir kez, yalnız ekran görüntüsünde):** telefon ekranı
-  durağanken TV en az 40 sn siyah kaldı, telefonda ekran değişince görüntü geldi (docs/ekranlar/README.md). Panelde
-  gözle doğrulanacak; "yüzey yeniden oluşunca anahtar kare" maddesiyle birlikte ele alınacak.
+- [ ] **KAPALI TESTTEN ÖNCE (öneri): ekran koruyucudan çıkınca siyah ekran.** 24 Aralık 2026'da yeniden üretildi
+  (tablet → TV, 0.9.2): içerik durağansa kumandaya basıldıktan sonra TV en az 42 sn siyah; kaydırılan içerikte 2 sn
+  içinde görüntü var. Yalnız TV ekran görüntüsünde; panelde gözle doğrulanmadı. Kök neden araştırılmadı; "yüzey
+  yeniden oluşunca anahtar kare" maddesiyle birlikte ele alınacak
+  (docs/test-sonuclari/2026-12-24-el-sikisma-zaman-asimi-ve-tablet-turu.md, bölüm 5).
 
 - **TV görüntü çözücüsü hatası (21 Aralık 2026):** Grundig'de 14 gün açık kaldıktan sonra `MI_VIDEO_Start Failed`;
   yeniden başlatınca düzeldi, neden bilinmiyor. Yinelenirse: TV ne kadardır açık, öncesinde hangi uygulama çalıştı not et.
   Telefonda "TV görüntüyü gösteremiyor" uyarısı yok (protokole A→G mesajı gerekir); FAZ 8'de değerlendir.
-- [ ] **KAPALI TESTTEN ÖNCE (karar bekliyor): ekran koruyucuda alıcı donuyor (22 Aralık 2026).** TV ekran
-  koruyucudayken bir oturum kapanırsa Android alıcı sürecini ~40 sn içinde donduruyor; kapı ve mDNS yayını açık
-  kaldığı için telefon TV'yi "Hazır" görüyor, "Yansıt" uyarısız "TV'ye bağlanılıyor…"da kalıyor (TLS el sıkışmasında
-  zaman aşımı yok). Kumandada tuş çözüyor. Seçenekler A/B/C:
-  docs/test-sonuclari/2026-12-22-tam-tur-ve-magaza-gorselleri.md, bölüm 6. Kod değiştirilmedi.
+- [x] **Ekran koruyucuda alıcı donuyor (22 Aralık 2026): A + C yapıldı (24 Aralık, 0.9.2).** Göndericide TLS el
+  sıkışmasına 5 sn zaman aşımı, "TV yanıt vermiyor…" + "Yeniden dene", öneri listesine ekran koruyucu satırı
+  (docs/test-sonuclari/2026-12-24-el-sikisma-zaman-asimi-ve-tablet-turu.md). Tablet → TV'de denendi; telefonla denenmedi.
+- **B yapılmayacak (proje sahibi, 24 Aralık 2026):** alıcıda ön plan servisiyle donmayı önlemek. Gerekçe: Android
+  14+ uygulamanın TV'yi ekran koruyucudan uyandırmasına izin vermiyor; bağlantı kurulsa bile kullanıcı kumandaya
+  basmak zorunda. B kullanıcının işini değiştirmiyor ve alıcıya ek Play beyanı (ön plan servisi) getiriyor.
+- [ ] **D (onay bekliyor): ekran koruyucu durumu mDNS TXT `ss` ile.** Cihazda denendi, çalışıyor (alıcı donmuşken
+  de görünüyor); telefon "Yansıt"tan önce uyarabilir. Protokol v1.1.1 (geriye uyumlu), iki uygulama değişir,
+  ~80–100 satır. Deneme dalı `d-ekran-koruyucu-txt`. Ayrıntı: aynı rapor, bölüm 4.
+- [ ] **Telefon turu 0.9.2 ile yapılmadı (24 Aralık):** Redmi Note 15 Pro `adb install`'ı reddetti ("USB üzerinden
+  yükle" kapalı). Telefon (A37 ya da ayarı açılmış Redmi) gelince: PIN, QR, "Durdur", Wi-Fi, gecikme, dinleme;
+  telefon ekran görüntüleri (telefon-1 Film modunda, tv-1 yatay, demo modlu durum çubuğu).
 - [ ] **KAPALI TESTTEN ÖNCE: ekran koruyucu uyarısı** (proje sahibinin 19 Aralık kararı, A seçeneği). TV ekran
   koruyucudayken bağlanan telefon "kumandada bir tuşa basın" uyarısını yalnız o durumda göstersin. Metin onayı
   bekliyor; ad, kimlik ve simgeyle aynı APK turuna girecek.
