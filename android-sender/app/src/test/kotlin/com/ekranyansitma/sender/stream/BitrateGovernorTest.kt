@@ -52,4 +52,36 @@ class BitrateGovernorTest {
     assertEquals(1f, g.tick(60_000 * ms)!!, 1e-6f)
     assertNull(g.tick(61_000 * ms))
   }
+
+  /** Her anahtar kare yazmayi 30 ms'den uzun bloke eder (olcum: 45-130 ms); aradaki kareler sorunsuzdur. */
+  private fun runWithKeyframes(intervalSec: Int, totalSec: Int = 120): List<Float> {
+    val g = BitrateGovernor()
+    val scales = mutableListOf<Float>()
+    val frameUs = 1_000_000L / 60
+    var t = 0L
+    while (t < totalSec * 1_000_000L) {
+      val keyframe = t % (intervalSec * 1_000_000L) < frameUs
+      g.onVideoWrite(t, ageUs = 20 * ms, writeUs = if (keyframe) 100 * ms else 2 * ms)
+      g.tick(t)
+      scales += g.scale
+      t += frameUs
+    }
+    return scales
+  }
+
+  @Test
+  fun `duzenli gelen buyuk anahtar karelerle en alt degerde kalmaz`() {
+    val scales = runWithKeyframes(com.ekranyansitma.sender.capture.EncoderConfig.DEFAULT_KEYFRAME_INTERVAL_SEC)
+    val steady = scales.drop(scales.size / 2)
+    // Her anahtar kareden once tam hiza donmus olmali; ortalama da tam hiza yakin
+    assertEquals(1f, steady.max(), 1e-6f)
+    org.junit.Assert.assertTrue("en dusuk ${steady.min()}", steady.min() >= 0.69f)
+    org.junit.Assert.assertTrue("ortalama ${steady.average()}", steady.average() > 0.8)
+  }
+
+  @Test
+  fun `2 sn aralikla en alt degere cakilirdi (eski davranisin kaydi)`() {
+    val steady = runWithKeyframes(intervalSec = 2).let { it.drop(it.size / 2) }
+    assertEquals(0.25f, steady.max(), 1e-6f)
+  }
 }

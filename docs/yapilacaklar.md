@@ -34,6 +34,13 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
   10 dk, Oyun / sunum modunda; sonuç tablosu ölçütlerle karşılaştırmalı.
 
 ## FAZ 8: Film modunda ağ takılmasıyla gelen ses kesintileri
+
+- [ ] **Ses için ayrı bağlantı (performans fazı; proje sahibinin 25 Aralık 2026 kararı: şimdi yapılmayacak).** Ses ve görüntü tek TCP
+  bağlantısından tek sırayla gidiyor: büyük bir karenin yazılması (ölçüm: 45–130 ms) arkasındaki sesi bekletiyor, ses kuyruğa
+  ~117 ms yaşında geldiği ve 150 ms'de atıldığı için ses karelerinin %0,2–0,7'si atılıyor, TV'de 150 sn'de 14–19 kısa kesinti
+  sayılıyor (0.9.4, docs/test-sonuclari/2026-12-25-anahtar-kare-araligi-ve-tur.md). Tam çözüm ses için ayrı bağlantı (protokol
+  değişikliği). Daha küçük seçenek, o da şimdi yapılmayacak: ses atma kuralını gevşetmek (yaşı kuyruğa girişten ölçmek ya da
+  Film modunda sınırı alıcının tamponuna göre yükseltmek).
 - [ ] **Film modunda ağ takılmaları ses kesintisine ve geçici gecikme artışına yol açıyor** (15 Aralık 2026, ofis, A37 → Grundig
   TV, düzeltmeli alıcı; docs/test-sonuclari/2026-12-15-faz4-ofis-tv-testleri.md). 10 dk'da iki takılma: görüntü gecikmesi
   ~210 ms'den 452 ve 338 ms'ye çıktı, ~1 dk'da geri indi; toplam 5 ses kesintisi, hepsi takılma anlarında. Uyarlanır tampon
@@ -103,7 +110,7 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
 - [x] **D yapıldı (24 Aralık 2026, 0.9.3, protokol v1.1.1):** ekran koruyucu durumu mDNS TXT `ss`; telefon ana
   ekranında "TV ekran koruyucuda: kumandada Tamam (OK) tuşuna basın." Bilgi bayat kalabilir (docs/protokol.md
   bölüm 2). Tablet → Grundig TV'de denendi (docs/test-sonuclari/2026-12-24-siyah-ekran-ve-d.md).
-- [ ] **Beko / ev ağı, kablolu TV sonrası açık kalanlar (25 Aralık 2026, docs/test-sonuclari/2026-12-25-beko-ev-agi-kablolu-tv.md):** (1) bit hızı ayarı anahtar karelere tepki verip 8 yerine 2,7–3,1 Mbit/sn'de kalıyor ve ses karelerinin %0,5–1'i atılıyor (A37 ve tablet; 19 Aralık ofis kaydında da var; Wi-Fi bağlantısı, TV ve modem değil); öneriler belgede bölüm 3, **karar proje sahibinde, kod değişmedi**; (2) iki modda dinleme (Beko), kamerayla QR, panelde siyah ekran kontrolü proje sahibinde; (3) 2,4 GHz bant birleşimleri ölçülmedi (modem tek ağ adı); (4) telefon-1 onay bekliyor, telefon-0 ve tv-1 proje sahibinin yatay içeriğini bekliyor. Kapananlar: TV kabloya alınınca ağdan düşme görülmedi; A37 Wi-Fi 10/10; ana ekranda bildirimden "Durdur" geçti; gönderici Wi-Fi kilidi denendi, fark yok, alınmadı (`WAKE_LOCK` isterdi).
+- [ ] **0.9.4 sonrası açık kalanlar (25 Aralık 2026, docs/test-sonuclari/2026-12-25-anahtar-kare-araligi-ve-tur.md):** (1) iki modda dinleme (Beko, 0.9.4), kamerayla QR, panelde siyah ekran kontrolü proje sahibinde; `playBundle` dinleme onayını bekliyor; (2) ses kareleri hâlâ atılıyor (%0,2–0,7; Film'de 150 sn'de 14–19 kesinti): çözüm FAZ 8 maddesinde, şimdi yapılmayacak; (3) bit hızı ayarı büyük kareleri hâlâ sıkışma sayıyor (seçenek 3; şimdilik gerekli görülmedi, karar proje sahibinde); (4) 2,4 GHz bant birleşimleri ölçülmedi; (5) telefon-1 "Oturma Odası" adı ve temiz durum çubuğuyla yeniden çekilecek (TV adı değişince, USB kablosu çekilince; A37'de kablosuz adb hazır), telefon-0 ve tv-1 proje sahibinin yatay içeriğini bekliyor. Kapananlar: anahtar kare aralığı 2 → 10 sn (bit hızı 2,7–3,1 → 6,0–6,3 Mbit/sn), tam tur A37 + tablet → Beko (kablo) temiz.
 - [x] **0.9.3 turu yeni TV ile yapıldı (aşağıdaki liste; sonuçlar yukarıdaki raporda):** PIN, QR (kamerayla), "Durdur" (bildirim
   dahil), Wi-Fi kapat-aç, gecikme (Oyun / sunum ve Film), dinleme, "Yeniden dene" düğmesi, A metninin görünüşü,
   ekran koruyucu + siyah ekran; telefon (A37) ve tabletle. Ardından telefon görselleri.

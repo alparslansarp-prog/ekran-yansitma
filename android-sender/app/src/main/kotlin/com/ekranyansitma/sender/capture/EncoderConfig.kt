@@ -13,7 +13,15 @@ data class EncoderConfig(
     const val DEFAULT_FPS = 60
     const val DEFAULT_BITRATE = 8_000_000
     const val DEFAULT_MAX_LONG_EDGE = 1920
-    const val DEFAULT_KEYFRAME_INTERVAL_SEC = 2
+    /**
+     * Duzenli anahtar kare araligi. TCP'de kare kaybolmaz; anahtar kare gereken her durumda (ilk baglanti, yeniden
+     * baglanma, dondurme, alicida yuzeyin yenilenmesi, bayat kare atma) ayrica hemen istenir. Bu aralik yalnizca
+     * guvenlik agi: alici fark edilmeyen bir cozme hatasina dusse en gec bu surede duzelir.
+     * Eskiden 2 sn'ydi: 100-270 KB'lik anahtar kareler her 2 sn'de yazmayi 30 ms'den uzun bloke ediyor,
+     * BitrateGovernor'in 3 sn'lik toparlanma suresi hic dolmuyor ve bit hizi en alt degerde kaliyordu
+     * (docs/test-sonuclari/2026-12-25-beko-ev-agi-kablolu-tv.md). 10 sn: tek dususten (0,7) tam hiza donus 6 sn.
+     */
+    const val DEFAULT_KEYFRAME_INTERVAL_SEC = 10
 
     /** Kodlayicilar genelde 16'nin katlari olan boyutlarda en guvenilir calisir. */
     private const val ALIGNMENT = 16
