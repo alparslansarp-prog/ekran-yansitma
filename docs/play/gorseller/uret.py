@@ -134,7 +134,7 @@ def main():
     one_cikan("one-cikan-gorsel-telefon.png", "Feyluno", "Telefonunuzu TV'ye yansıtın")
     one_cikan("one-cikan-gorsel-tv.png", "Feyluno TV", "Telefon ekranını bu TV'de görün")
     tv_banner()
-    telefon(1, "tel-36-ana-ekran-film-oturma-odasi.png", "Tek dokunuşla TV'ye yansıtın")
+    telefon(1, "tel-37-ana-ekran-film-oturma-odasi-temiz.png", "Tek dokunuşla TV'ye yansıtın")
     telefon(2, "tel-06-yansitma-film.png", "Film ya da oyun: modu siz seçin")
     telefon(3, "tel-01-ilk-acilis.png", "QR ya da PIN ile eşleşin")
     # telefon-4: klavyeli PIN ekrani yerine TV'deki PIN ekrani (goruntudeki PIN gecersiz)

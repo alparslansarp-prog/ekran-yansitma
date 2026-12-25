@@ -15,8 +15,8 @@ android {
     minSdk = 29
     targetSdk = 36
     // Play'e her yuklemede versionCode bir artar (ayni numara ikinci kez yuklenemez). 0.9.x: kapali test.
-    versionCode = 5
-    versionName = "0.9.4"
+    versionCode = 6
+    versionName = "0.9.5"
   }
 
   signingConfigs {

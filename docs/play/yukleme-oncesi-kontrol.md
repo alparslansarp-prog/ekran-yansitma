@@ -95,6 +95,8 @@ Console gösterecek; kapalı test için hepsi doldurulur.
 
 ## F. Kapalı testten önce eksikler
 
+**25 Aralık 2026 (ikinci güncelleme): paket sürümü 0.9.5 / versionCode 6** (Film'de ses atma sınırı 150 → 400 ms; Oyun / sunum 150 ms, karar bekliyor). Yerel release: gönderici sha1 `489edabb…`, alıcı `85afed30…`. Tam tur A37 + tablet → Beko (kablo) temiz, 3 yanlış PIN dahil: docs/test-sonuclari/2026-12-25-ses-atma-siniri.md. **Durum: hazır değil**; engeller Oyun / sunum sınırı kararı ve iki modda dinleme onayı. `playBundle` çıktısı için klasör önerisi: `C:\Yayinlar\Feyluno\0.9.5-6\` (Oyun / sunum sınırı değişirse sürüm kodu yeniden artar). Aşağıdaki paragraf 0.9.4 içindir.
+
 **25 Aralık 2026 (güncelleme): paket sürümü 0.9.4 / versionCode 5** (anahtar kare aralığı 2 → 10 sn; öneri listesi sola hizalı). Yerel release: gönderici sha1 `d59070c2…`, alıcı `f48263f5…`. Tam tur A37 + tablet → Beko (kablo) temiz: docs/test-sonuclari/2026-12-25-anahtar-kare-araligi-ve-tur.md. **Durum: hazır değil**; tek engel 0.9.4'ün iki modda dinleme onayı. `playBundle` çıktısı için klasör önerisi: `C:\Yayinlar\Feyluno\0.9.4-5\`.
 
 **25 Aralık 2026:** gönderici APK'sı değişti (öneri listesi sola hizalı): yerel release sha1 `da85f98f…`; alıcı aynı (`ddba3e9d…`). Sürüm 0.9.3 (4) değişmedi (Play'e hiç yüklenmedi). Kablolu TV turu: docs/test-sonuclari/2026-12-25-beko-ev-agi-kablolu-tv.md. **Durum: hazır değil**; engel iki modda dinleme onayı (Beko).

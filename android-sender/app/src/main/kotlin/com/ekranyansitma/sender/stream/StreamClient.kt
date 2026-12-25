@@ -35,8 +35,8 @@ import kotlin.concurrent.thread
  * saniye `ping` gonderdiginden kontrol baglantisi [CONTROL_IDLE_TIMEOUT_MS] sessiz kalirsa kopmus sayilir.
  *
  * Gecikme birikmesine karsi (docs/test-sonuclari/2026-12-09-faz3-gecikme-tablet-wifi.md): TCP gonderme
- * tamponu [SEND_BUFFER_BYTES] ile kucuk tutulur, [MAX_FRAME_AGE_US]'den eski kareler atilir ve anahtar
- * kare istenir: gecikmenin birikmesindense kisa bir donma tercih edilir.
+ * tamponu [SEND_BUFFER_BYTES] ile kucuk tutulur, [FrameAgeLimits]'teki sinirdan eski kareler atilir (goruntude
+ * anahtar kare istenir): gecikmenin birikmesindense kisa bir donma tercih edilir. Ses siniri moda gore ayridir.
  *
  * Ses onceligi (docs/test-sonuclari/2026-12-10-ses-oncelik-bit-hizi.md): ses, bekleyen goruntunun onune
  * gecer ([PriorityMediaQueue]); cekirdek tamponu kucuk oldugu icin ses ag takilmasinda goruntunun
@@ -336,14 +336,15 @@ class StreamClient(
           governor.tick(now)?.let { applyBitrate(it, "ag duzeldi") }
           val frame = queue.poll(POLL_TIMEOUT_MS) ?: continue
           val ageUs = nowUs() - frame.ptsUs
-          if (frame.type == MediaFrameType.VIDEO_FRAME && ageUs > MAX_FRAME_AGE_US) {
+          val stale = FrameAgeLimits.isStale(frame.type, ageUs, playbackMode)
+          if (stale && frame.type == MediaFrameType.VIDEO_FRAME) {
             stats.onStaleVideoDrop(1 + queue.videoSize())
             dropStale(ageUs)
             governor.onStaleDrop(nowUs())?.let { applyBitrate(it, "bayat kare") }
             continue
           }
           // Bayat ses de atilir (gecikme birikmesin); anahtar kare gerekmez, sadece o 20 ms kaybolur
-          if (frame.type == MediaFrameType.AUDIO_FRAME && ageUs > MAX_FRAME_AGE_US) {
+          if (stale) {
             stats.onAudioDropped()
             continue
           }
@@ -472,9 +473,6 @@ class StreamClient(
      * 64 KB, 50 Mbit/sn'den fazlasina yeter.
      */
     private const val SEND_BUFFER_BYTES = 32 * 1024
-    /** Yakalamadan bu kadar sonra hala gonderilmemis kare gostermeye degmez. */
-    private const val MAX_FRAME_AGE_US = 150_000L
-
     /** Kucuk gonderme tamponlu, Nagle'siz TCP baglantisi (tampon connect'ten once ayarlanmali). */
     fun tcpSocket(host: String, port: Int, network: LocalNetwork = LocalNetwork.Default): Socket = Socket().apply {
       try {
