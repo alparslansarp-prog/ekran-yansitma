@@ -95,6 +95,20 @@ Console gösterecek; kapalı test için hepsi doldurulur.
 
 ## F. Kapalı testten önce eksikler
 
+**25 Aralık 2026 (dördüncü güncelleme): 0.9.5 / versionCode 6 imzalı paketleri üretildi ve kontrol edildi.** Proje sahibi commit `203d0ef`'ten üretti (kod `1b01c2b` ile aynı), iki `playBundle` da "Play paketi hazir" dedi; kopyalar `C:\Yayinlar\Feyluno\0.9.5-6\sender` ve `...\receiver` altında (`.aab` ve `mapping.txt`, derleme çıktılarıyla SHA-256 olarak aynı). Claude'un kontrolü:
+
+| | Gönderici | Alıcı |
+|---|---|---|
+| Paket kimliği | `com.feyluno.sender` | `com.feyluno.receiver` |
+| Sürüm | 0.9.5 / versionCode 6 | 0.9.5 / versionCode 6 |
+| minSdk / targetSdk | 29 / 36 | 30 / 36 |
+| `.aab` boyut, SHA-256 | 5 632 836 bayt, `906d673c…a13c2671` | 3 554 178 bayt, `ead76eab…b645a70f` |
+| Paketteki `classes.dex` | turu geçen APK (`489edabb…`) ile bayt bayt aynı | turu geçen APK (`85afed30…`) ile bayt bayt aynı |
+| `debuggable` / `testOnly` | yok | yok |
+| İzinler | FOREGROUND_SERVICE, FOREGROUND_SERVICE_MEDIA_PROJECTION, POST_NOTIFICATIONS, RECORD_AUDIO, INTERNET, ACCESS_NETWORK_STATE, CAMERA | INTERNET, ACCESS_NETWORK_STATE, WAKE_LOCK |
+
+İzinler kaynak manifestlerle ve denenen APK'larla aynı; beklenmeyen izin yok (AD_ID yok; her pakette AndroidX'in kendi imza korumalı `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` izni var). İmza `jarsigner -verify` ile doğrulandı: `CN=Alp Sarp, O=Fobe, L=Aydin, ST=Aydin, C=TR`, 4096 bit RSA, SHA-256 `0D:C9:7A:55:…:D6:7F` (B bölümündeki yükleme sertifikası). **Play'e yükleme proje sahibinin onayını bekliyor.**
+
 **25 Aralık 2026 (üçüncü güncelleme): 0.9.5 / versionCode 6 için `playBundle` HAZIR.** Proje sahibi A37 → Beko'da iki modda dinledi ve onayladı, QR'ı kamerayla okuttu, ekran koruyucudan dönüşü panelde gördü; Oyun / sunum sınırı 150 ms'de kalır (docs/test-sonuclari/2026-12-25-ses-atma-siniri.md, bölüm 6). Paket, kodu `1b01c2b` ile aynı olan temiz çalışma ağacından B bölümündeki komutlarla üretilir; klasör `C:\Yayinlar\Feyluno\0.9.5-6\`. Beklenen: `com.feyluno.sender` / `com.feyluno.receiver`, versionCode 6, versionName 0.9.5, yükleme sertifikası SHA-256 B bölümündeki değer (`0D:C9:7A:55:…:D6:7F`). Üretilen paketler yüklemeden önce açılıp kontrol edilir; **Play'e yükleme ayrıca onay ister.** Aşağıdaki paragraf karar öncesi durumdur.
 
 **25 Aralık 2026 (ikinci güncelleme): paket sürümü 0.9.5 / versionCode 6** (Film'de ses atma sınırı 150 → 400 ms; Oyun / sunum 150 ms, karar bekliyor). Yerel release: gönderici sha1 `489edabb…`, alıcı `85afed30…`. Tam tur A37 + tablet → Beko (kablo) temiz, 3 yanlış PIN dahil: docs/test-sonuclari/2026-12-25-ses-atma-siniri.md. **Durum: hazır değil**; engeller Oyun / sunum sınırı kararı ve iki modda dinleme onayı. `playBundle` çıktısı için klasör önerisi: `C:\Yayinlar\Feyluno\0.9.5-6\` (Oyun / sunum sınırı değişirse sürüm kodu yeniden artar). Aşağıdaki paragraf 0.9.4 içindir.
