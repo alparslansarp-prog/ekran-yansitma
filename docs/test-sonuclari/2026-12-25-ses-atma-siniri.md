@@ -125,7 +125,23 @@ Notlar:
 - telefon-1 yeniden üretildi: TV adı "Oturma Odası", durum çubuğunda USB ve bildirim simgesi yok
   (`docs/ekranlar/yeni/tel-37-ana-ekran-film-oturma-odasi-temiz.png`).
 
-## 6. Durum
+## 6. Proje sahibinin doğrulamaları (25 Aralık 2026; 0.9.5, A37 → Beko, TV kabloda)
 
-`playBundle`: **hazır değil.** Engeller: (1) Oyun / sunum sınırı için proje sahibinin kararı, (2) iki modda dinleme
-onayı. Film dinlenebilir durumda (0.9.5 A37, tablet ve Beko'da kurulu).
+| Konu | Sonuç |
+| --- | --- |
+| Film modunda dinleme (sınır 400 ms) | **Kabul.** Dudak ile ses uyuşuyor, kesinti rahatsız etmiyor. |
+| Oyun / sunum modunda dinleme (sınır 150 ms) | **Kabul edilebilir**, çok rahatsız edici değil. |
+| QR'ı telefonun kamerasıyla okutma | Eşleşti. |
+| Ekran koruyucudan dönüş (panelde gözle) | Görüntü geldi, sorun yok. |
+| telefon-1.png | Onaylandı. |
+
+Kararlar: Film sınırı 400 ms kalır. Oyun / sunum sınırı **150 ms'de kalır, değişiklik yok**; alıcı tarafındaki ara yol
+(takılma payını sınırlamak) **yapılmayacak**. Oyun / sunum'da sesin görüntünün ≈ 230 ms gerisinde olması ve ara ara
+kesilmesi performans fazına yazıldı (docs/yapilacaklar.md, FAZ 8; kalıcı çözüm ses için ayrı bağlantı).
+
+## 7. Durum
+
+`playBundle`: **hazır.** Sürüm 0.9.5 / versionCode 6; turu geçen kod commit `1b01c2b` (sonraki commit yalnız belge).
+Yerel release APK'ları (turda ve dinlemede kullanılan): gönderici sha1 `489edabb…`, alıcı `85afed30…`.
+Play'e yükleme ayrıca proje sahibinin onayını bekler. Açık kalanlar (paketi bekletmez): telefon-0 ve tv-1 görselleri,
+2,4 GHz bant birleşimleri, PIN kilidinin 5 dk basamağı.
