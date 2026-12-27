@@ -90,13 +90,16 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
 
 Redmi Note 13 Pro'da (Android 15, Play'den kurulu 0.9.5 / 6) görüldü: Ayarlar'dan değiştirilen cihaz adı Xiaomi'nin kendi alanına (`persist.sys.device_name`) yazılıyor; uygulamanın okuduğu `Settings.Global.DEVICE_NAME` model adında kalıyor (`DeviceName.kt`). TV'de "… bağlandı" bildiriminde ve eşleşmiş cihazlar listesinde model adı görünüyor. adb ile yazma Xiaomi'de ek güvenlik izni istiyor; açtırılmadı. **Kod değişmedi; karar proje sahibinde.**
 
-Seçenekler:
+**Düzeltme (27 Aralık, aynı gün):** ilk notta "ad uygulama içinden değiştirilebilsin" önerilmişti; bu zaten var (Ayarlar → "Görünen ad", `DeviceName.set`). Uygulamada eksik özellik yok. Kalan konu yalnız varsayılan ad:
 
-1. Ad uygulama içinden değiştirilebilsin (Ayarlar'da "Bu cihazın adı"; DataStore'da tutulur, boşsa bugünkü davranış). Bütün markalarda çalışır, ek izin istemez. Öneri bu.
-2. Okuma sırasına başka kaynaklar eklensin (ör. Bluetooth adı). İzin gerektirebilir ve Xiaomi'de onun da model adında kaldığı görüldü; tek başına çözmez.
-3. Olduğu gibi bırakılıp yardım metninde belirtilsin.
+1. Olduğu gibi kalsın: kullanıcı adı uygulamanın Ayarlar'ından değiştirir. Öneri bu.
+2. Varsayılan ad için başka kaynak da okunsun (ör. Bluetooth adı). İzin gerektirebilir; bu telefonda o da model adında kaldı, tek başına çözmez.
 
-Not: ad TV'de eşleşme sırasında kaydediliyorsa, ad değişince TV'deki kaydın nasıl güncelleneceği de karara bağlanmalı.
+Aynı turda görülen iki küçük arayüz konusu (kod değişmedi):
+
+- TV'de PIN ekranının üst satırı uzun adda kesiliyor ("Redmi Note 13 Pro eşleşmek ist…").
+- Telefon zaten eşleşmiş TV'den başka TV bulamayınca "PIN ile eşleş" penceresi "TV'de Feyluno TV uygulaması açık mı?" diye soruyor; TV açık ve eşleşmiş olduğu halde.
+- PIN alanında klavye "Şifreler" önerisi gösteriyor (alan parola alanı gibi algılanıyor).
 
 ## Proje sahibinin kararını bekleyen
 - [ ] **Evde tablet alıcıyla yeniden eşleşme gerekir:** 15 Aralık testlerinde telefon ve tablet göndericinin uygulama verisi
