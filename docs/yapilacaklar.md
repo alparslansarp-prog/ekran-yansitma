@@ -90,12 +90,11 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
 
 Redmi Note 13 Pro'da (Android 15, Play'den kurulu 0.9.5 / 6) görüldü: Ayarlar'dan değiştirilen cihaz adı Xiaomi'nin kendi alanına (`persist.sys.device_name`) yazılıyor; uygulamanın okuduğu `Settings.Global.DEVICE_NAME` model adında kalıyor (`DeviceName.kt`). TV'de "… bağlandı" bildiriminde ve eşleşmiş cihazlar listesinde model adı görünüyor. adb ile yazma Xiaomi'de ek güvenlik izni istiyor; açtırılmadı. **Kod değişmedi; karar proje sahibinde.**
 
-**Düzeltme (27 Aralık, aynı gün):** ilk notta "ad uygulama içinden değiştirilebilsin" önerilmişti; bu zaten var (Ayarlar → "Görünen ad", `DeviceName.set`). Uygulamada eksik özellik yok. Kalan konu yalnız varsayılan ad:
+**Düzeltme (27 Aralık, aynı gün):** ilk notta "ad uygulama içinden değiştirilebilsin" önerilmişti; bu zaten var: Ayarlar → "Görünen ad" (`DeviceName.set`). Cihazda denendi: ad "Telefonum" yapıldı ve kaydedildi. Uygulamada eksik özellik yok.
 
-1. Olduğu gibi kalsın: kullanıcı adı uygulamanın Ayarlar'ından değiştirir. Öneri bu.
-2. Varsayılan ad için başka kaynak da okunsun (ör. Bluetooth adı). İzin gerektirebilir; bu telefonda o da model adında kaldı, tek başına çözmez.
+Kalan iş (karar proje sahibinde): bu ayarın ilk kullanımda fark edilmesi. Xiaomi'de varsayılan ad model adında kaldığı için kullanıcı ayarı bilmezse TV'de model adı görünür. Seçenekler: ilk eşleşmede adı gösterip "Değiştir" sunmak; "Eşleşti" penceresine "TV'de görünen adınız: …" satırı eklemek; ya da olduğu gibi bırakmak.
 
-Aynı turda görülen iki küçük arayüz konusu (kod değişmedi):
+Aynı turda görülen üç küçük arayüz konusu (kod değişmedi):
 
 - TV'de PIN ekranının üst satırı uzun adda kesiliyor ("Redmi Note 13 Pro eşleşmek ist…").
 - Telefon zaten eşleşmiş TV'den başka TV bulamayınca "PIN ile eşleş" penceresi "TV'de Feyluno TV uygulaması açık mı?" diye soruyor; TV açık ve eşleşmiş olduğu halde.
