@@ -94,10 +94,11 @@ Redmi Note 13 Pro'da (Android 15, Play'den kurulu 0.9.5 / 6) görüldü: Ayarlar
 
 Kalan iş (karar proje sahibinde): bu ayarın ilk kullanımda fark edilmesi. Xiaomi'de varsayılan ad model adında kaldığı için kullanıcı ayarı bilmezse TV'de model adı görünür. Seçenekler: ilk eşleşmede adı gösterip "Değiştir" sunmak; "Eşleşti" penceresine "TV'de görünen adınız: …" satırı eklemek; ya da olduğu gibi bırakmak.
 
-Aynı turda görülen üç küçük arayüz konusu (kod değişmedi):
+Aynı turda görülen dört küçük arayüz konusu (kod değişmedi):
 
 - TV'de PIN ekranının üst satırı uzun adda kesiliyor ("Redmi Note 13 Pro eşleşmek ist…").
 - Telefon zaten eşleşmiş TV'den başka TV bulamayınca "PIN ile eşleş" penceresi "TV'de Feyluno TV uygulaması açık mı?" diye soruyor; TV açık ve eşleşmiş olduğu halde.
+- TV, cihaz adını eşleşme anında kaydediyor; telefonda "Görünen ad" değişince "… bağlandı" bildirimi yeni adı gösteriyor ama "Eşleşmiş cihazlar" listesinde eski ad kalıyor (Redmi → Beko, 0.9.5; yeniden eşleşmeden güncellenmiyor).
 - PIN alanında klavye "Şifreler" önerisi gösteriyor (alan parola alanı gibi algılanıyor).
 
 ## Proje sahibinin kararını bekleyen
