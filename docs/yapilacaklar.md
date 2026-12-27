@@ -86,6 +86,18 @@ TCP→UDP geçiş ölçütünü ölçmek için gerekli (docs/protokol.md bölüm
     `minSdk`'yi düşürüp düşürmemek ürün kararıdır (proje sahibine sorulur).
   - Donanım H.264 kod çözücüsü, düşük gecikme modu (`KEY_LOW_LATENCY`) desteği ve Wi-Fi bandı (yalnız 2,4 GHz olabilir).
 
+## 0.9.6 için: Xiaomi'de cihaz adı uygulamaya yansımıyor (27 Aralık 2026)
+
+Redmi Note 13 Pro'da (Android 15, Play'den kurulu 0.9.5 / 6) görüldü: Ayarlar'dan değiştirilen cihaz adı Xiaomi'nin kendi alanına (`persist.sys.device_name`) yazılıyor; uygulamanın okuduğu `Settings.Global.DEVICE_NAME` model adında kalıyor (`DeviceName.kt`). TV'de "… bağlandı" bildiriminde ve eşleşmiş cihazlar listesinde model adı görünüyor. adb ile yazma Xiaomi'de ek güvenlik izni istiyor; açtırılmadı. **Kod değişmedi; karar proje sahibinde.**
+
+Seçenekler:
+
+1. Ad uygulama içinden değiştirilebilsin (Ayarlar'da "Bu cihazın adı"; DataStore'da tutulur, boşsa bugünkü davranış). Bütün markalarda çalışır, ek izin istemez. Öneri bu.
+2. Okuma sırasına başka kaynaklar eklensin (ör. Bluetooth adı). İzin gerektirebilir ve Xiaomi'de onun da model adında kaldığı görüldü; tek başına çözmez.
+3. Olduğu gibi bırakılıp yardım metninde belirtilsin.
+
+Not: ad TV'de eşleşme sırasında kaydediliyorsa, ad değişince TV'deki kaydın nasıl güncelleneceği de karara bağlanmalı.
+
 ## Proje sahibinin kararını bekleyen
 - [ ] **Evde tablet alıcıyla yeniden eşleşme gerekir:** 15 Aralık testlerinde telefon ve tablet göndericinin uygulama verisi
   silindi (eski eşleşmeler ve cihaz adı ayarı gitti).
