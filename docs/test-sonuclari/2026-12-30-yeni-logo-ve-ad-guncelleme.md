@@ -43,3 +43,13 @@ Yerel release APK'ları (debug imzalı): gönderici sha1 `07dba4d3…`, alıcı 
 - Proje sahibi simgeyi, bildirim simgesini ve banner'ı onayladı; emülatör imajı indirilmeyecek, kare maskeye ve bildirim simgesine gerçek telefonda bakılacak.
 - İmzalı paketler üretildi ve kontrol edildi: temiz (docs/play/yukleme-oncesi-kontrol.md).
 - `docs/marka/` yeni logo kaynaklarıyla yenilendi (eski kaynaklar ve eski üretici silindi; `play-simge-512.png` ve `tv-banner-320x180.png` yeniden üretildi). `docs/play/gorseller/`: öne çıkan iki görsel ve `tv-banner-1280x720.png` yeni logoyla üretildi. Ekran görüntüsü içeren görseller (telefon-0…4, tv-1, tv-2) ve `docs/ekranlar/` eski sürümün ekranlarını gösteriyor; TV bekleme ekranı olanlarda eski işaret var, 0.9.6 cihazlara kurulunca yeniden çekilmeli.
+
+## Ek: Beko TV'de Play dahili testinden kurulum hatası (30 Aralık 2026, gece)
+
+- **Belirti:** Feyluno TV 0.9.6 (7) Play dahili testinden Beko TV'ye kurulamadı; Play "kurulum başlayacak" dedi, TV'de "yüklenemiyor" bildirimi çıktı.
+- **Neden (TV logcat'inden):** `INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package com.feyluno.receiver signatures do not match newer version`; Play'in kodu **6004**. Play paketi indirip doğrulamış, kurulum imza karşılaştırmasında durmuş.
+- **Kaynak:** 25 Aralık'ta adb ile kurulan yerel 0.9.5 (6) (debug imzalı, sha1 `85afed30…`) ana kullanıcıdan kaldırılmış, ama TV'nin ikinci profilinde kurulu kalmıştı; paket bu yüzden sistemden silinmemişti.
+- **Yapılan (proje sahibinin onayıyla):** yalnız `com.feyluno.receiver` bütün profillerden kaldırıldı (`adb uninstall`); TV'deki paket sayısı 180 → 179, başka uygulamaya ve veriye dokunulmadı. TV'deki eşleşme kaydı uygulamayla birlikte silindi.
+- **Sonuç:** proje sahibi Play'den yeniden kurdu; kurulum 9,5 sn'de bitti. TV'de 0.9.6 (7), kurulum kaynağı `com.android.vending`, imza Play uygulama imzalama sertifikası (SHA-256 `eafbd919…`). Uygulama henüz açılmadı; simge, banner ve ad güncellemesi bu notta **doğrulanmadı**.
+- **Cihaz:** Android 14 (API 34), `armeabi-v7a` (32 bit), 10 GB'ın 7,4 GB'ı boş.
+- **Ders:** adb ile kurulmuş yerel derleme olan cihaza Play'den kurmadan önce paket bütün profillerden kaldırılır (`pm list packages -u` ile bakılır); TV arayüzünden kaldırmak yalnız o kullanıcıdan kaldırır.
