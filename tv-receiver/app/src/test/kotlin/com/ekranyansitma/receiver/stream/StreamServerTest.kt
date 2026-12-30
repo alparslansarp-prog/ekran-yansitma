@@ -85,7 +85,7 @@ class StreamServerTest {
   private val clockMs = java.util.concurrent.atomic.AtomicLong(1_000_000)
 
   private fun startServer(authorized: Boolean = true, pairing: StreamServer.PairingHandler? = null): StreamServer {
-    val s = StreamServer(0, events, Plain, pairing, nowMs = { clockMs.get() }) { authorized }
+    val s = StreamServer(0, events, Plain, pairing, nowMs = { clockMs.get() }) { _, _ -> authorized }
     server = s
     s.start()
     val deadline = System.nanoTime() + 2_000_000_000L

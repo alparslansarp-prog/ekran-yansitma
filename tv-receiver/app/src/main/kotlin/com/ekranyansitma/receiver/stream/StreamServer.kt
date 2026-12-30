@@ -41,7 +41,8 @@ import kotlin.concurrent.thread
  *   reddedilir. Boylece iki gonderici birbirini dongu halinde dusuremez.
  * Gondericiden [CONTROL_IDLE_TIMEOUT_MS] boyunca hic mesaj (pong) gelmezse kontrol baglantisi kapatilir.
  *
- * [isAuthorized]: karsi tarafin parmak izi (sifresizde `null`) eslesmis mi. Eslesmemisse `hello_ack`
+ * [isAuthorized]: karsi tarafin parmak izi (sifresizde `null`) eslesmis mi; `hello`daki cihaz adi da verilir
+ * (eslesmis cihazin kayitli adi yenilensin diye, yetki kararini etkilemez). Eslesmemisse `hello_ack`
  * `paired=false` doner. [pairing] verildiyse ve baglanti TLS ise gonderici ardindan `pair_request`
  * ile PIN (bolum 3.3) veya QR (3.2) eslesmesi baslatabilir; sonuc ne olursa olsun baglanti kapatilir, gonderici
  * eslestiyse yeniden baglanir. Sifresiz (debug) baglantida eslesme hic onerilmez.
@@ -52,7 +53,7 @@ class StreamServer(
   private val serverSockets: ServerSocketProvider,
   private val pairing: PairingHandler? = null,
   private val nowMs: () -> Long = { System.nanoTime() / 1_000_000 },
-  private val isAuthorized: (fingerprint: String?) -> Boolean,
+  private val isAuthorized: (fingerprint: String?, deviceName: String) -> Boolean,
 ) : StreamReceiver {
 
   /** Eslesmemis gondericinin PIN veya QR eslesmesi (SecureReceiver). */
@@ -238,7 +239,7 @@ class StreamServer(
     val takeover = hello.takeover
     val out = BufferedOutputStream(socket.getOutputStream())
     // Eslesmek icin gelen cihaz taninsa bile oturum acamaz; yalnizca (yeniden) eslesebilir (v1.0.8)
-    val paired = !hello.pairing && isAuthorized(fingerprint)
+    val paired = !hello.pairing && isAuthorized(fingerprint, deviceName)
     try {
       writeControl(out, ControlMessage.HelloAck(Protocol.VERSION, paired, screensaver))
     } catch (e: IOException) {

@@ -474,8 +474,7 @@ class ScreenCaptureService : Service() {
       this, 1, Intent(this, ScreenCaptureService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE,
     )
     return NotificationCompat.Builder(this, CHANNEL_ID)
-      // Gecici sistem simgesi; FAZ 9'da uygulamanin kendi simgesiyle degisecek
-      .setSmallIcon(android.R.drawable.presence_video_online)
+      .setSmallIcon(R.drawable.ic_stat_feyluno)
       .setContentTitle(getString(R.string.capture_notification_title, receiverLabel()))
       .setContentText(text)
       .setStyle(NotificationCompat.BigTextStyle().bigText(text))
@@ -497,7 +496,7 @@ class ScreenCaptureService : Service() {
 
   private fun notifyStopped(text: String) {
     val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-      .setSmallIcon(android.R.drawable.presence_video_online)
+      .setSmallIcon(R.drawable.ic_stat_feyluno)
       .setContentTitle(getString(R.string.stopped_notification_title))
       .setContentText(text)
       .setStyle(NotificationCompat.BigTextStyle().bigText(text))

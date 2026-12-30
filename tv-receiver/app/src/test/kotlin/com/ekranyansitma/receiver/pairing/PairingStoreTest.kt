@@ -62,6 +62,17 @@ class PairingStoreTest {
   }
 
   @Test
+  fun `baglantida bildirilen yeni ad eslesme kaydina yazilir, eslesmemis cihaz kayit olusturmaz`() = runBlocking {
+    val store = PairingStore(MemoryDataStore()) { 7L }
+    store.pair("Redmi Note 13 Pro", fp)
+    store.recordConnection(fp, "Telefonum")
+    assertEquals("Telefonum", store.current().devices.single().name)
+    store.recordConnection(other, "Sahte")
+    assertEquals(1, store.current().devices.size)
+    assertFalse(store.isPairedBlocking(other))
+  }
+
+  @Test
   fun `serializer yazdigini aynen okur, bos dosya bos kayittir`() = runBlocking {
     val records = PairingRecords().pair("Telefon", fp, 5).recordConnection(fp, 6)
     val out = ByteArrayOutputStream()

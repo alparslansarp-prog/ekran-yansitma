@@ -77,15 +77,18 @@ object SecureReceiver {
           ControlMessage.PairMethod.QR -> pairWithQr(store, identity.fingerprint, request, out, fingerprint, name)
         }
       },
-    ) { fingerprint -> authorize(store, fingerprint) }
+    ) { fingerprint, name -> authorize(store, fingerprint, name) }
   }
 
-  /** Ag is parcacigindan cagrilir (StreamServer kontrol baglantisi). */
-  private fun authorize(store: PairingStore, fingerprint: String?): Boolean {
+  /**
+   * Ag is parcacigindan cagrilir (StreamServer kontrol baglantisi). [fingerprint] TLS istemci
+   * sertifikasindan gelir; [deviceName] yalnizca eslesmis parmak izi icin kayda yazilir (ad degismis olabilir).
+   */
+  private fun authorize(store: PairingStore, fingerprint: String?, deviceName: String): Boolean {
     val paired = store.isPairedBlocking(fingerprint)
     if (paired && fingerprint != null) {
       Log.i(TAG, "Eslesmis gonderici kabul edildi: ${Tls.shortFingerprint(fingerprint)}")
-      scope.launch { runCatching { store.recordConnection(fingerprint) }.onFailure { Log.w(TAG, "Gecmis yazilamadi", it) } }
+      scope.launch { runCatching { store.recordConnection(fingerprint, deviceName) }.onFailure { Log.w(TAG, "Gecmis yazilamadi", it) } }
     } else {
       // Tam parmak izi gizli degil; debug'da adb ile eslestirmek icin de kullanilir
       Log.w(TAG, "Eslesmemis gonderici, parmak izi: $fingerprint")

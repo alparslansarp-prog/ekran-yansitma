@@ -43,8 +43,9 @@ class PairingStore(private val dataStore: DataStore<PairingRecords>, private val
 
   suspend fun unpair(fingerprint: String): PairingRecords = dataStore.updateData { it.unpair(fingerprint) }
 
-  suspend fun recordConnection(fingerprint: String): PairingRecords =
-    dataStore.updateData { it.recordConnection(fingerprint, nowMs()) }
+  /** [name]: gondericinin bu baglantida bildirdigi ad; eslesme kaydindaki adi yeniler (yalniz eslesmis parmak izi icin). */
+  suspend fun recordConnection(fingerprint: String, name: String? = null): PairingRecords =
+    dataStore.updateData { it.recordConnection(fingerprint, nowMs(), name) }
 
   /** [PairingRecords]'i JSON olarak yazar/okur. */
   object RecordsSerializer : Serializer<PairingRecords> {

@@ -54,11 +54,16 @@ data class PairingRecords(
   /**
    * Basarili baglantiyi yazar: cihazin son baglanti ani guncellenir, gecmise kayit eklenir
    * (en eskiler silinerek en fazla [MAX_HISTORY]). Eslesmemis cihaz icin degisiklik yapmaz.
+   *
+   * [name]: karsi tarafin bu baglantida bildirdigi ad. Verilmisse ve bos degilse eslesme kaydindaki ad
+   * yenilenir (kullanici adini degistirmis olabilir). Cagiran, [fingerprint]'in TLS sertifikasindan
+   * geldiginden emin olmalidir: ad yalnizca kimligi dogrulanmis cihaz icin degisir, kayit eklenmez.
    */
-  fun recordConnection(fingerprint: String, nowMs: Long): PairingRecords {
+  fun recordConnection(fingerprint: String, nowMs: Long, name: String? = null): PairingRecords {
     val device = find(fingerprint) ?: return this
-    val updated = devices.map { if (it.fingerprint == fingerprint) it.copy(lastConnectedMs = nowMs) else it }
-    return copy(devices = updated, history = (history + ConnectionRecord(device.name, fingerprint, nowMs)).takeLast(MAX_HISTORY))
+    val shown = if (name.isNullOrBlank() || name.all { it.isISOControl() || it.isWhitespace() }) device.name else cleanName(name)
+    val updated = devices.map { if (it.fingerprint == fingerprint) it.copy(name = shown, lastConnectedMs = nowMs) else it }
+    return copy(devices = updated, history = (history + ConnectionRecord(shown, fingerprint, nowMs)).takeLast(MAX_HISTORY))
   }
 
   fun encode(): ByteArray = json.encodeToString(serializer(), this).encodeToByteArray()

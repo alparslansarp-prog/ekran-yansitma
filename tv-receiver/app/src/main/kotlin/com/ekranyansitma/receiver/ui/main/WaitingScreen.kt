@@ -68,7 +68,8 @@ internal fun WaitingScreen(
       Modifier.weight(LEFT_WEIGHT).fillMaxHeight().background(Brand.Turquoise).padding(start = 48.dp, end = 24.dp, top = 27.dp, bottom = 27.dp),
     ) {
       Row(Modifier.align(Alignment.TopStart), verticalAlignment = Alignment.CenterVertically) {
-        Image(painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, modifier = Modifier.size(56.dp))
+        // Acik (turkuaz) zemin icin isaret; kenar boslugu eski basligin hizasini korur
+        Image(painterResource(R.drawable.ic_feyluno_mark_on_light), contentDescription = null, modifier = Modifier.padding(start = 14.dp, end = 12.dp, top = 13.dp, bottom = 13.dp).size(30.dp))
         Text(stringResource(R.string.app_name), color = Brand.Navy, fontFamily = Grotesk, fontWeight = FontWeight.Bold, fontSize = 24.sp)
       }
       PairingBox(qrText, pinPrompt, pinLockedUntil, Modifier.align(Alignment.Center).padding(top = 40.dp))

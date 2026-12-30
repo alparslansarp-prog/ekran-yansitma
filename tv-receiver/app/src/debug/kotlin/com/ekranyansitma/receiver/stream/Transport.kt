@@ -18,7 +18,7 @@ object Transport {
 
   fun createReceiver(context: Context, listener: StreamReceiver.Listener): StreamReceiver? = MultiReceiver(
     listOf(
-      StreamServer(PLAIN_PORT, listener, DebugTcpServerSockets) { true },
+      StreamServer(PLAIN_PORT, listener, DebugTcpServerSockets) { _, _ -> true },
       SecureReceiver.create(context, listener),
     ),
   )

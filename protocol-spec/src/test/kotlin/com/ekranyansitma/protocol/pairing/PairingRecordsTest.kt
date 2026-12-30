@@ -63,6 +63,34 @@ class PairingRecordsTest {
   }
 
   @Test
+  fun `baglantida bildirilen ad eslesme kaydini gunceller`() {
+    val r = PairingRecords().pair("Redmi Note 13 Pro", fpA, 1).pair("Tablet", fpB, 2).recordConnection(fpA, 5, "Telefonum")
+    assertEquals("Telefonum", r.find(fpA)!!.name)
+    assertEquals("Telefonum", r.history.last().name)
+    assertEquals(1L, r.find(fpA)!!.pairedAtMs)
+    assertEquals(5L, r.find(fpA)!!.lastConnectedMs)
+    assertEquals("Tablet", r.find(fpB)!!.name)
+    assertEquals(2, r.devices.size)
+  }
+
+  @Test
+  fun `eslesmemis cihaz ad bildirerek kayit olusturamaz ve baskasinin adini degistiremez`() {
+    val r = PairingRecords().pair("Telefonum", fpA, 1)
+    assertEquals(r, r.recordConnection(fpB, 5, "Telefonum 2"))
+    assertFalse(r.recordConnection(fpB, 5, "Sahte").isPaired(fpB))
+  }
+
+  @Test
+  fun `bos ad kaydi degistirmez, ad temizlenir ve kisaltilir`() {
+    val r = PairingRecords().pair("Telefonum", fpA, 1)
+    assertEquals("Telefonum", r.recordConnection(fpA, 2).find(fpA)!!.name)
+    assertEquals("Telefonum", r.recordConnection(fpA, 2, null).find(fpA)!!.name)
+    assertEquals("Telefonum", r.recordConnection(fpA, 2, "  \n ").find(fpA)!!.name)
+    assertEquals("YeniAd", r.recordConnection(fpA, 2, " Yeni\nAd ").find(fpA)!!.name)
+    assertEquals(PairingRecords.MAX_NAME_CHARS, r.recordConnection(fpA, 2, "x".repeat(200)).find(fpA)!!.name.length)
+  }
+
+  @Test
   fun `ad temizlenir ve kisaltilir`() {
     val r = PairingRecords()
       .pair("  Oturma\nOdasi  ", fpA, 0)

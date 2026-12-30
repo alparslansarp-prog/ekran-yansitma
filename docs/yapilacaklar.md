@@ -98,7 +98,7 @@ Aynı turda görülen dört küçük arayüz konusu (kod değişmedi):
 
 - TV'de PIN ekranının üst satırı uzun adda kesiliyor ("Redmi Note 13 Pro eşleşmek ist…").
 - Telefon zaten eşleşmiş TV'den başka TV bulamayınca "PIN ile eşleş" penceresi "TV'de Feyluno TV uygulaması açık mı?" diye soruyor; TV açık ve eşleşmiş olduğu halde.
-- TV, cihaz adını eşleşme anında kaydediyor; telefonda "Görünen ad" değişince "… bağlandı" bildirimi yeni adı gösteriyor ama "Eşleşmiş cihazlar" listesinde eski ad kalıyor (Redmi → Beko, 0.9.5; yeniden eşleşmeden güncellenmiyor).
+- **YAPILDI (0.9.6, 30 Aralık; birim testiyle, cihazda denenmedi):** TV, cihaz adını eşleşme anında kaydediyor; telefonda "Görünen ad" değişince "… bağlandı" bildirimi yeni adı gösteriyor ama "Eşleşmiş cihazlar" listesinde eski ad kalıyor (Redmi → Beko, 0.9.5; yeniden eşleşmeden güncellenmiyor).
 - PIN alanında klavye "Şifreler" önerisi gösteriyor (alan parola alanı gibi algılanıyor).
 
 ## Proje sahibinin kararını bekleyen

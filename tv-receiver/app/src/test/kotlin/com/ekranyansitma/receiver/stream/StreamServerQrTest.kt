@@ -89,7 +89,7 @@ class StreamServerQrTest {
       pairing = { request, _, out, fingerprint, _ ->
         QrExchange.serveReceiver(request, out, gate, fingerprint, receiverId.fingerprint) { pairedRecords += fingerprint }
       },
-    ) { fingerprint -> fingerprint == knownSender }
+    ) { fingerprint, _ -> fingerprint == knownSender }
     server = s
     s.start()
     val deadline = System.nanoTime() + 2_000_000_000L
