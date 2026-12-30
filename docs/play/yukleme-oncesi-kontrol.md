@@ -95,6 +95,22 @@ Console gösterecek; kapalı test için hepsi doldurulur.
 
 ## F. Kapalı testten önce eksikler
 
+**30 Aralık 2026: 0.9.6 / versionCode 7 imzalı paketleri üretildi ve kontrol edildi: temiz.** Proje sahibi commit `4219259`'dan üretti (depo temizdi); `C:\Yayinlar\Feyluno\0.9.6-7\`, dosyalar 30 Aralık 21:14–21:15, kopyalar derleme çıktılarıyla SHA-256 olarak aynı.
+
+| | Gönderici | Alıcı |
+|---|---|---|
+| Paket adı | `com.feyluno.sender` | `com.feyluno.receiver` |
+| Sürüm | 0.9.6 / 7 | 0.9.6 / 7 |
+| `.aab` SHA-256 | `404f1d5f…0c65c2e9` (5 633 873 bayt) | `054e94f4…fc9fcbb0` (3 556 469 bayt) |
+| İmza | "jar verified"; sertifika SHA-256 `0D:C9:…:D6:7F`, 0.9.5 ile aynı | aynı |
+| Manifest, 0.9.5'e göre | yalnız sürüm satırı değişti | yalnız sürüm satırı değişti; dokunmatik ve leanback `required="false"` |
+| İzinler ve özellikler | 0.9.5 ile aynı, yeni yok | 0.9.5 ile aynı, yeni yok |
+| `debuggable` / `testOnly` | yok | yok |
+| Simge dosyaları | yeni logonun yol verisi var; 0.9.5 paketindeki eski logo yol verisi hiçbir dosyada yok | aynı (banner ve başlık işareti dahil) |
+| `classes.dex` | testleri geçen yerel APK (`07dba4d3…`) ile bayt bayt aynı | yerel APK (`8c32c663…`) ile bayt bayt aynı |
+
+0.9.6 gerçek cihazda denenmedi; iki cihaza Play dahili testinden kurulacak (adb ile kurulum yok). **Play'e yükleme proje sahibinin onayını bekliyor.**
+
 **25 Aralık 2026 (dördüncü güncelleme): 0.9.5 / versionCode 6 imzalı paketleri üretildi ve kontrol edildi.** Proje sahibi commit `203d0ef`'ten üretti (kod `1b01c2b` ile aynı), iki `playBundle` da "Play paketi hazir" dedi; kopyalar `C:\Yayinlar\Feyluno\0.9.5-6\sender` ve `...\receiver` altında (`.aab` ve `mapping.txt`, derleme çıktılarıyla SHA-256 olarak aynı). Claude'un kontrolü:
 
 | | Gönderici | Alıcı |

@@ -37,3 +37,9 @@ Yerel release APK'ları (debug imzalı): gönderici sha1 `07dba4d3…`, alıcı 
 - **Telefon emülatörü yok** (yalnız Google TV sistem imajı kurulu): kare maske ve bildirim simgesi emülatörde görülmedi.
 - Yerel önizleme (emülatör değil; uygulamalardaki vektör dosyalarından üretildi): `docs/marka/yeni-logo-onizleme.png` — yuvarlak, yumuşak kare, yuvarlatılmış kare, kare maske; temalı tek renk; bildirim simgesi; banner.
 - Gerçek telefona ve TV'ye kurulmadı (talimat). **Ad güncellemesi cihazda denenmedi; yalnız birim testiyle doğrulandı.**
+
+## Ek (30 Aralık akşamı)
+
+- Proje sahibi simgeyi, bildirim simgesini ve banner'ı onayladı; emülatör imajı indirilmeyecek, kare maskeye ve bildirim simgesine gerçek telefonda bakılacak.
+- İmzalı paketler üretildi ve kontrol edildi: temiz (docs/play/yukleme-oncesi-kontrol.md).
+- `docs/marka/` yeni logo kaynaklarıyla yenilendi (eski kaynaklar ve eski üretici silindi; `play-simge-512.png` ve `tv-banner-320x180.png` yeniden üretildi). `docs/play/gorseller/`: öne çıkan iki görsel ve `tv-banner-1280x720.png` yeni logoyla üretildi. Ekran görüntüsü içeren görseller (telefon-0…4, tv-1, tv-2) ve `docs/ekranlar/` eski sürümün ekranlarını gösteriyor; TV bekleme ekranı olanlarda eski işaret var, 0.9.6 cihazlara kurulunca yeniden çekilmeli.

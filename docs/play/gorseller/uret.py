@@ -23,21 +23,24 @@ FONTLAR = DEPO / "android-sender" / "app" / "src" / "main" / "res" / "font"
 TURKUAZ = "#29F8DE"
 LACIVERT = "#020459"
 
-SEKIL = (
-    "M433,370 L1094,208 L1094,727 L900,778 L901,711 L1030,676 L1031,287 L497,419 L497,516 L433,532 Z "
-    "M159,626 L846,465 Q874,459 874,492 L874,892 L159,1033 Z "
-    "M489,610 L795,551 L746,637 L513,684 L513,736 L718,696 L669,782 L513,812 L512,881 L397,956 L395,723 "
-    "C395,668 432,622 489,610 Z M833,488 a16.5,16 0 1,0 33,0 a16.5,16 0 1,0 -33,0 Z "
-    "M841,347 C933,342 1004,406 1009,492 L975,494 C972,427 916,374 841,379 Z "
-    "M841,407 C896,403 941,443 943,496 L911,498 C908,462 879,435 841,438 Z"
-)
+MARKA = DEPO / "docs" / "marka"
 
 
-def logo(boy, renk):
-    return (
-        f'<svg width="{boy}" height="{boy * 825 // 935}" viewBox="159 208 935 825">'
-        f'<path fill="{renk}" fill-rule="evenodd" d="{SEKIL}"/></svg>'
-    )
+def logo(boy, zemin="acik"):
+    """Feyluno isareti (docs/marka; acik ya da koyu zemin icin), kenar boslugu kirpilmis."""
+    svg = (MARKA / f"feyluno-isaret-{zemin}-zemin.svg").read_text(encoding="utf-8")
+    yollar = svg[svg.index("<path"):svg.rindex("</svg>")]
+    return f'<svg width="{boy}" height="{boy * 376 // 350}" viewBox="84 68 350 376">{yollar}</svg>'
+
+
+def banner_svg(genislik):
+    """Uygulamadaki TV banner'i (docs/marka/android/tv_banner.xml), buyutulmus."""
+    import re
+    govde = ""
+    for yol in re.finditer(r"<path(.*?)/>", (MARKA / "android" / "tv_banner.xml").read_text(encoding="utf-8"), re.S):
+        oz = dict(re.findall(r'android:(\w+)="([^"]*)"', yol.group(1)))
+        govde += f'<path fill="#{oz["fillColor"][-6:]}" fill-rule="evenodd" d="{oz["pathData"]}"/>'
+    return f'<svg width="{genislik}" height="{genislik * 180 // 320}" viewBox="0 0 320 180">{govde}</svg>'
 
 
 def sayfa(genislik, yukseklik, govde, stil=""):
@@ -68,7 +71,7 @@ def png(html, genislik, yukseklik, ad):
 def one_cikan(ad, baslik, alt):
     govde = f"""
 <div style="display:flex;width:1024px;height:500px">
-  <div style="width:400px;background:{TURKUAZ};display:flex;align-items:center;justify-content:center">{logo(250, LACIVERT)}</div>
+  <div style="width:400px;background:{TURKUAZ};display:flex;align-items:center;justify-content:center">{logo(250)}</div>
   <div style="flex:1;background:{LACIVERT};display:flex;flex-direction:column;justify-content:center;padding:0 56px">
     <h1 style="color:#fff;font-size:76px;line-height:1">{baslik}</h1>
     <p style="color:{TURKUAZ};font-size:31px;font-weight:600;margin-top:26px;line-height:1.3">{alt}</p>
@@ -78,12 +81,8 @@ def one_cikan(ad, baslik, alt):
 
 
 def tv_banner():
-    govde = f"""
-<div style="width:1280px;height:720px;background:{TURKUAZ};display:flex;align-items:center;justify-content:center;gap:56px">
-  {logo(360, LACIVERT)}
-  <h1 style="color:{LACIVERT};font-size:150px;line-height:1">Feyluno TV</h1>
-</div>"""
-    png(sayfa(1280, 720, govde), 1280, 720, "tv-banner-1280x720.png")
+    # Play'deki TV banner'i uygulamadaki banner ile ayni olmali
+    png(sayfa(1280, 720, banner_svg(1280)), 1280, 720, "tv-banner-1280x720.png")
 
 
 def telefon(no, kaynak, baslik):
