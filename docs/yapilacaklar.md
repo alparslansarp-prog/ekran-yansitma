@@ -101,6 +101,11 @@ Aynı turda görülen dört küçük arayüz konusu (kod değişmedi):
 - **YAPILDI (0.9.6, 30 Aralık; birim testiyle, cihazda denenmedi):** TV, cihaz adını eşleşme anında kaydediyor; telefonda "Görünen ad" değişince "… bağlandı" bildirimi yeni adı gösteriyor ama "Eşleşmiş cihazlar" listesinde eski ad kalıyor (Redmi → Beko, 0.9.5; yeniden eşleşmeden güncellenmiyor).
 - PIN alanında klavye "Şifreler" önerisi gösteriyor (alan parola alanı gibi algılanıyor).
 
+## 0.9.7 için (30–31 Aralık 2026 cihaz turundan)
+
+- **Feyluno TV telefona kurulursa uyarı (proje sahibinin isteği, 30 Aralık):** alıcı uygulama TV olmayan bir cihazda açılırsa "Bu uygulama TV içindir" uyarısı göstersin (telefona Feyluno kurulmalı). Yapılmadı; metin ve davranış (yalnız uyarı mı, devam edilebilsin mi; tablet alıcı kullanımı ne olacak) kararı proje sahibinde.
+- **"Eşleşmiş cihazlar" listesi odağı (gözlem):** liste açılınca odak ilk kaydın "Sil" düğmesinde başlıyor. Odağın "Kapat"ta başlaması yanlışlıkla silmeyi zorlaştırır. Yapılmadı.
+
 ## Proje sahibinin kararını bekleyen
 - [ ] **Evde tablet alıcıyla yeniden eşleşme gerekir:** 15 Aralık testlerinde telefon ve tablet göndericinin uygulama verisi
   silindi (eski eşleşmeler ve cihaz adı ayarı gitti).
