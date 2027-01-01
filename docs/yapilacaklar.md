@@ -104,7 +104,8 @@ Aynı turda görülen dört küçük arayüz konusu (kod değişmedi):
 ## 0.9.7 için (30–31 Aralık 2026 cihaz turundan)
 
 - **Feyluno TV telefona kurulursa uyarı (proje sahibinin isteği, 30 Aralık):** alıcı uygulama TV olmayan bir cihazda açılırsa "Bu uygulama TV içindir" uyarısı göstersin (telefona Feyluno kurulmalı). Yapılmadı; metin ve davranış (yalnız uyarı mı, devam edilebilsin mi; tablet alıcı kullanımı ne olacak) kararı proje sahibinde.
-- **"Eşleşmiş cihazlar" listesi odağı (gözlem):** liste açılınca odak ilk kaydın "Sil" düğmesinde başlıyor. Odağın "Kapat"ta başlaması yanlışlıkla silmeyi zorlaştırır. Yapılmadı.
+- **"Eşleşmiş cihazlar" listesi odağı (gözlem, düşük öncelik):** liste açılınca odak ilk kaydın "Sil" düğmesinde başlıyor. Onay penceresi var ve odağı "Vazgeç"te (1 Ocak'ta görüldü), yani iki kez Tamam silmiyor; odağın "Kapat"ta başlaması yine de daha temiz olur. Yapılmadı.
+- **2,4 GHz önerisi (proje sahibinin isteği, 1 Ocak 2027):** TV 2,4 GHz Wi-Fi'deyken uygulama "Daha akıcı görüntü için 5 GHz Wi-Fi veya kablo kullanın" önerisi göstersin. Gerekçe: aynı videoda TV 2,4 GHz'teyken karelerin %8,2'si atıldı ve 86 ses kesintisi oldu, 5 GHz'te %0,3 ve 3 (docs/test-sonuclari/2026-12-30-cihaz-turu-096.md). Yapılmadı. Karar gerektirenler: öneri nerede görünecek (TV bekleme ekranı, telefon, ikisi); TV'nin bandını telefona bildirmek keşif ya da protokol alanı ister; alıcının Wi-Fi frekansını okuması için gereken izin manifestte var mı bakılacak (yeni izin gerekirse ayrıca sorulur).
 
 ## Proje sahibinin kararını bekleyen
 - [ ] **Evde tablet alıcıyla yeniden eşleşme gerekir:** 15 Aralık testlerinde telefon ve tablet göndericinin uygulama verisi
