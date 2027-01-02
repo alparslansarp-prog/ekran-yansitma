@@ -58,3 +58,18 @@ Sayfa açılınca haber verin: adresi kontrol ederim ve mağaza belgelerine "yay
 - E-posta yönlendirme **kuruldu**: destek@feyluno.com → altayturkalparslan@gmail.com. MX (Cloudflare, 3 kayıt) ve SPF
   dışarıdan görüldü; deneme e-postası geldi (proje sahibi). Catch-all "Drop": başka adreslere gelen posta atılır.
 - Yapılmayan (yükleme için gerekmez): `www` ve feyluno.com.tr yönlendirmesi (bölüm D).
+
+## Durum (2 Ocak 2027): site genişletildi, YAYINLANMADI
+
+- Yeni ve değişen dosyalar: `site/index.html` (yeni logo, ürün görseli, güvenlik, ölçümler, sık sorulanlar),
+  `site/yansitma.html` (kurulum ve yardım), `site/404.html`, `site/css/site.css`, `site/img/`.
+  `site/gizlilik.html` **değişmedi** (SHA-256 `78834042…`, yayındakiyle aynı).
+- Yayında hâlâ yalnız `/gizlilik` var. Yükleme proje sahibinde: `feyluno` Pages projesine **klasörün tamamı**
+  yüklenir (`C:\Yayinlar\Feyluno\site-yukle`, `site/` ile aynı). Yalnız bir dosya yüklenirse `/gizlilik` 404 olur.
+- `404.html` neden var: Cloudflare Pages belgesine göre (Serving Pages) üst düzey `404.html` yoksa bulunamayan
+  adresler kök `index.html`'e düşer; `404.html` bu davranışı kapatır.
+- Ekran görüntüleri yalnız `C:\Yayinlar\Feyluno\magaza-gorselleri\yeni-yukle` içinden alındı ve küçültüldü; içlerindeki
+  tek QR `https://feyluno.com` (ZXing ile okundu). Çerez, analitik, betik ve dış kaynak yok.
+- Play düğmeleri "yakında" durumunda; uygulamalar herkese açılınca `index.html` içindeki açıklamaya göre bağlantıya
+  çevrilir. Kapalı test bağlantısı siteye konmaz.
+- Önizleme görüntüleri: `C:\Yayinlar\Feyluno\site-onizleme` (depoda değil).

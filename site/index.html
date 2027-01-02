@@ -6,102 +6,233 @@
 <title>Feyluno: Telefonunuzu TV'ye yansıtın</title>
 <meta name="description" content="Feyluno, Android telefon veya tabletinizin ekranını aynı Wi-Fi'deki Android TV ya da Google TV'ye sesiyle yansıtır. Arada sunucu yoktur.">
 <meta name="theme-color" content="#29F8DE">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='109 133 1035 975'%3E%3Crect x='109' y='133' width='1035' height='975' rx='200' fill='%2329F8DE'/%3E%3Cpath fill='%23020459' fill-rule='evenodd' d='M433,370 L1094,208 L1094,727 L900,778 L901,711 L1030,676 L1031,287 L497,419 L497,516 L433,532 Z M159,626 L846,465 Q874,459 874,492 L874,892 L159,1033 Z M489,610 L795,551 L746,637 L513,684 L513,736 L718,696 L669,782 L513,812 L512,881 L397,956 L395,723 C395,668 432,622 489,610 Z'/%3E%3C/svg%3E">
-<style>
-  @font-face { font-family: "Space Grotesk"; src: url("fonts/space_grotesk.ttf") format("truetype"); font-weight: 300 700; font-display: swap; }
-  @font-face { font-family: "Inter"; src: url("fonts/inter.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
-  :root { --turkuaz: #29F8DE; --lacivert: #020459; --ikincil: #474C7C; --segment: #EEF1F7; }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: Inter, system-ui, sans-serif; color: var(--lacivert); background: #fff; line-height: 1.55; }
-  h1, h2 { font-family: "Space Grotesk", Inter, system-ui, sans-serif; font-weight: 700; line-height: 1.12; }
-  a { color: inherit; }
-  .ic { max-width: 62rem; margin: 0 auto; padding: 0 1.5rem; }
-
-  header { background: var(--turkuaz); padding: 1.5rem 0 4.5rem; }
-  .marka { display: flex; align-items: center; gap: .7rem; font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.5rem; }
-  .marka svg { width: 2.6rem; height: auto; }
-  .tanitim { margin-top: 4rem; max-width: 40rem; }
-  .tanitim h1 { font-size: clamp(2.4rem, 7vw, 4.2rem); }
-  .tanitim p { margin-top: 1.4rem; font-size: 1.2rem; max-width: 34rem; }
-  .magaza { display: flex; flex-wrap: wrap; gap: .9rem; margin-top: 2.2rem; }
-  .dugme { display: inline-flex; flex-direction: column; justify-content: center; min-width: 15rem; padding: .85rem 1.4rem; border-radius: 1rem; background: var(--lacivert); color: #fff; text-decoration: none; }
-  .dugme b { font-size: 1.05rem; font-weight: 600; }
-  .dugme span { font-size: .85rem; color: #C5CAF5; }
-  .dugme.yakinda { opacity: .55; cursor: default; }
-
-  main { margin-top: -2rem; background: #fff; border-radius: 2rem 2rem 0 0; padding: 3.5rem 0 1rem; }
-  section + section { margin-top: 3.5rem; }
-  h2 { font-size: 1.9rem; }
-  .adimlar { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.2rem; margin-top: 1.6rem; }
-  .adimlar li { background: var(--segment); border-radius: 1.4rem; padding: 1.5rem; }
-  .adimlar .no { display: inline-flex; align-items: center; justify-content: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--lacivert); color: var(--turkuaz); font-weight: 700; font-variant-numeric: tabular-nums; }
-  .adimlar b { display: block; margin-top: 1rem; font-size: 1.1rem; }
-  .adimlar p { margin-top: .4rem; color: var(--ikincil); }
-  .bilgi { margin-top: 1.2rem; padding-left: 1.2rem; color: var(--ikincil); }
-  .bilgi li { margin-top: .5rem; }
-  .bilgi b { color: var(--lacivert); }
-
-  footer { margin-top: 4rem; background: var(--lacivert); color: #fff; padding: 2.2rem 0; }
-  footer .ic { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; align-items: center; }
-  footer nav { display: flex; flex-wrap: wrap; gap: 1.5rem; }
-  footer a { color: var(--turkuaz); }
-  footer small { color: #C5CAF5; }
-</style>
+<link rel="canonical" href="https://feyluno.com/">
+<link rel="icon" type="image/svg+xml" href="/img/feyluno-simge.svg">
+<link rel="icon" type="image/png" sizes="512x512" href="/img/feyluno-simge-512.png">
+<link rel="apple-touch-icon" href="/img/feyluno-simge-512.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Feyluno">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:url" content="https://feyluno.com/">
+<meta property="og:title" content="Feyluno: Telefonunuzu TV'ye yansıtın">
+<meta property="og:description" content="Android telefon veya tabletinizin ekranını, aynı Wi-Fi'deki Android TV ya da Google TV'de sesiyle birlikte görün. Arada sunucu yoktur.">
+<meta property="og:image" content="https://feyluno.com/img/paylasim.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Feyluno: bir TV ve bir telefon ekranında yansıtma uygulaması">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/css/site.css">
 </head>
 <body>
+<a class="atla" href="#icerik">İçeriğe geç</a>
 
-<header>
+<header class="ust">
   <div class="ic">
-    <div class="marka">
-      <svg viewBox="159 208 935 825" aria-hidden="true"><path fill="#020459" fill-rule="evenodd" d="M433,370 L1094,208 L1094,727 L900,778 L901,711 L1030,676 L1031,287 L497,419 L497,516 L433,532 Z M159,626 L846,465 Q874,459 874,492 L874,892 L159,1033 Z M489,610 L795,551 L746,637 L513,684 L513,736 L718,696 L669,782 L513,812 L512,881 L397,956 L395,723 C395,668 432,622 489,610 Z M833,488 a16.5,16 0 1,0 33,0 a16.5,16 0 1,0 -33,0 Z M841,347 C933,342 1004,406 1009,492 L975,494 C972,427 916,374 841,379 Z M841,407 C896,403 941,443 943,496 L911,498 C908,462 879,435 841,438 Z"/></svg>
-      Feyluno
+    <div class="cubuk">
+      <a class="marka" href="/" aria-current="page"><img src="/img/feyluno-isaret.svg" alt="" width="44" height="44">Feyluno</a>
+      <nav aria-label="Sayfa bölümleri">
+        <a href="#nasil">Nasıl çalışır</a>
+        <a href="#guvenlik">Güvenlik</a>
+        <a href="#sorular">Sık sorulanlar</a>
+        <a href="/yansitma">Kurulum ve yardım</a>
+      </nav>
     </div>
+
     <div class="tanitim">
-      <h1>Telefonunuzu TV'ye yansıtın</h1>
-      <p>Android telefonunuzun veya tabletinizin ekranını, aynı Wi-Fi'deki Android TV ya da Google TV'nizde sesiyle birlikte görün.</p>
-      <!-- PLAY BAGLANTILARI (YER TUTUCU): uygulamalar yayinlaninca her dugmede
-           <span class="dugme yakinda" ...> yerine <a class="dugme" href="https://play.google.com/store/apps/details?id=..."> kullanin
-           ve alt satiri "Google Play'den indirin" yapin.
-           Telefon: id=com.feyluno.sender   TV: id=com.feyluno.receiver -->
-      <div class="magaza">
-        <span class="dugme yakinda" aria-disabled="true"><b>Feyluno</b><span>Telefon ve tablet · Google Play'de yakında</span></span>
-        <span class="dugme yakinda" aria-disabled="true"><b>Feyluno TV</b><span>Android TV · Google Play'de yakında</span></span>
+      <div>
+        <h1>Telefonunuzu TV'ye yansıtın</h1>
+        <p class="ozet">Android telefonunuzun veya tabletinizin ekranını, aynı <span class="nb">Wi-Fi'deki</span> Android TV ya da Google TV'nizde sesiyle birlikte görün.</p>
+        <!-- PLAY BAGLANTILARI (YER TUTUCU): uygulamalar herkese acik yayinlaninca her dugmede
+             <div class="dugme yakinda"> yerine <a class="dugme dolu" href="https://play.google.com/store/apps/details?id=..."> kullanin.
+             Telefon: id=com.feyluno.sender   TV: id=com.feyluno.receiver
+             Kapali test baglantisi bu sayfaya KONMAZ. -->
+        <div class="magaza" role="group" aria-label="Uygulamalar henüz Google Play'de yayında değil">
+          <div class="dugme yakinda"><b>Feyluno</b><span>Telefon ve tablet için</span><span class="rozet">Google Play'de yakında</span></div>
+          <div class="dugme yakinda"><b>Feyluno TV</b><span>Android TV ve Google TV için</span><span class="rozet">Google Play'de yakında</span></div>
+        </div>
+        <p class="magaza-not">Uygulamalar henüz indirilemiyor. Yayınlandığında bu düğmeler Google Play'e götürecek.</p>
+      </div>
+
+      <div class="sahne">
+        <div class="tv"><img src="/img/tv-bekleme.png" width="1280" height="720" alt="TV'de Feyluno TV bekleme ekranı: solda telefonla okutulacak QR kod, sağda üç adımlık kurulum yönergesi."></div>
+        <div class="telefon"><img src="/img/telefon-yansitiliyor.png" width="540" height="960" alt="Telefonda Feyluno: “Yansıtılıyor, Oturma Odası” yazısı ve ortada büyük “Durdur” düğmesi."></div>
       </div>
     </div>
   </div>
 </header>
 
-<main>
+<main id="icerik" tabindex="-1">
   <div class="ic">
-    <section>
-      <h2>Nasıl çalışır</h2>
+
+    <section id="nasil" aria-labelledby="nasil-b">
+      <h2 id="nasil-b">Nasıl çalışır</h2>
       <ol class="adimlar">
-        <li><span class="no">1</span><b>İki uygulamayı kurun</b><p>TV'ye Feyluno TV'yi, telefona ya da tablete Feyluno'yu kurun.</p></li>
-        <li><span class="no">2</span><b>Aynı Wi-Fi'ya bağlanın</b><p>Telefon ve TV aynı ağda olsun. TV'de Feyluno TV'yi açın.</p></li>
-        <li><span class="no">3</span><b>Eşleşin ve yansıtın</b><p>İlk seferde TV'deki QR kodu okutun ya da 6 haneli PIN'i girin, sonra “Yansıt”a basın.</p></li>
+        <li>
+          <span class="no" aria-hidden="true">1</span>
+          <h3>İki uygulamayı kurun</h3>
+          <p>TV'ye Feyluno TV'yi, telefona ya da tablete Feyluno'yu kurun.</p>
+          <div class="gorsel"><div class="telefon"><img src="/img/telefon-tv-listesi.png" width="540" height="960" loading="lazy" alt="Telefonda Feyluno'nun ilk ekranı: üç adım, “QR tara” düğmesi ve ağda bulunan “Oturma Odası” adlı TV."></div></div>
+        </li>
+        <li>
+          <span class="no" aria-hidden="true">2</span>
+          <h3>Aynı <span class="nb">Wi-Fi'ya</span> bağlanın</h3>
+          <p>Telefon ve TV aynı ağda olsun. TV'de Feyluno TV'yi açın.</p>
+          <div class="gorsel"><div class="tv"><img src="/img/tv-bekleme.png" width="1280" height="720" loading="lazy" alt="TV'de Feyluno TV bekleme ekranı: QR kod ve kurulum adımları."></div></div>
+        </li>
+        <li>
+          <span class="no" aria-hidden="true">3</span>
+          <h3>Eşleşin ve yansıtın</h3>
+          <p>İlk seferde TV'deki QR kodu okutun ya da 6 haneli PIN'i girin, sonra “Yansıt”a basın.</p>
+          <div class="gorsel"><div class="telefon"><img src="/img/telefon-hazir.png" width="540" height="960" loading="lazy" alt="Telefonda Feyluno: “Hazır TV, Oturma Odası” yazısı, büyük “Yansıt” düğmesi ve Film ile Oyun / sunum modu seçimi."></div></div>
+        </li>
       </ol>
+      <p class="giris">Ayrıntılı anlatım ve sorun giderme: <a href="/yansitma">Kurulum ve yardım</a>.</p>
     </section>
 
-    <section>
-      <h2>Bilmeniz gerekenler</h2>
-      <ul class="bilgi">
-        <li><b>Görüntü evinizden çıkmaz.</b> Ekran ve ses doğrudan telefonunuzdan TV'nize, şifreli olarak gider. Arada sunucu yoktur; hesap ve reklam yoktur.</li>
-        <li><b>Yalnızca eşleştirdiğiniz cihaz bağlanır.</b> Eşleşme TV ekranındaki QR kod ya da PIN ile yapılır.</li>
-        <li><b>İki mod.</b> “Film” ses ve görüntüyü eşzamanlı verir; “Oyun / sunum” görüntü gecikmesini azaltır.</li>
-        <li><b>Korumalı içerik yansıtılamaz.</b> Film ve dizi uygulamalarının korumalı videoları ile bazı banka ekranları TV'de siyah görünür.</li>
-        <li><b>Gerekenler.</b> Telefon veya tablette Android 10 ve üzeri; Android TV / Google TV'de Android 11 ve üzeri.</li>
+    <section id="guvenlik" aria-labelledby="guvenlik-b">
+      <h2 id="guvenlik-b">Güvenlik ve gizlilik</h2>
+      <p class="giris">Feyluno'nun nasıl çalıştığını aşağıda açıkça yazıyoruz. Ayrıntılar <a href="/gizlilik">gizlilik politikasında</a>.</p>
+      <ul class="kartlar">
+        <li>
+          <h3>Görüntü yerel ağınızda kalır</h3>
+          <p>Ekran ve ses, telefonunuzdan TV'nize aynı <span class="nb">Wi-Fi</span> üzerinden doğrudan gider. Arada bizim ya da başkasının sunucusu yoktur.</p>
+        </li>
+        <li>
+          <h3>Bağlantı şifrelidir</h3>
+          <p>Telefon ile TV arasındaki bağlantı TLS 1.3 ile şifrelenir.</p>
+        </li>
+        <li>
+          <h3>Yalnızca eşleştirdiğiniz cihaz bağlanır</h3>
+          <p>Eşleşme, TV ekranındaki QR kod ya da 6 haneli PIN ile yapılır. Üç yanlış PIN'den sonra PIN girişi bir süre kilitlenir. Eşleşmeyi telefondan ya da TV'den silebilirsiniz.</p>
+        </li>
+        <li>
+          <h3>Hesap, reklam ve analitik yok</h3>
+          <p>Uygulamalar hesap açtırmaz; reklam, kullanım analitiği ve çökme raporu içermez.</p>
+        </li>
+        <li>
+          <h3>Kayıt yapılmaz</h3>
+          <p>Uygulamalar ekranınızı ve sesinizi kaydetmez. Cihazda yalnızca eşleşme kaydı (cihaz adı, sertifika parmak izi, tarihler) tutulur.</p>
+        </li>
+        <li>
+          <h3>Yansıtmayı siz başlatır, siz durdurursunuz</h3>
+          <p>Android her yansıtmada onayınızı ister. “Durdur” düğmesi ya da bildirim, yansıtmayı hemen bitirir.</p>
+        </li>
       </ul>
     </section>
+
+    <section id="denedik" aria-labelledby="denedik-b">
+      <h2 id="denedik-b">Gerçek cihazlarda denedik</h2>
+      <p class="giris">Aşağıdakiler kendi cihazlarımızda, evdeki ağda ölçtüğümüz sonuçlardır; tahmin değildir. Sonuçlar başka telefon, TV ve modemlerde farklı çıkabilir.</p>
+      <table class="olcum">
+        <thead>
+          <tr><th scope="col">Telefon / tablet</th><th scope="col">TV ve ağ</th><th scope="col">Film modu</th><th scope="col">Oyun / sunum modu</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Redmi Note 15 Pro<small>Android 15 · 5 GHz <span class="nb">Wi-Fi</span></small></th>
+            <td data-baslik="TV ve ağ">Beko Google TV<small>Android TV 14 · aynı ağda 5 GHz <span class="nb">Wi-Fi</span></small></td>
+            <td data-baslik="Film modu">10 dakikada kopma yok; karelerin %0,3'ü atıldı, 3 ses kesintisi<small>Gecikme yaklaşık 460 ms</small></td>
+            <td data-baslik="Oyun / sunum modu">3 dakikada kopma yok<small>Görüntü gecikmesi yaklaşık 77 ms (medyan)</small></td>
+          </tr>
+          <tr>
+            <th scope="row">Redmi Note 15 Pro<small>Android 15 · 5 GHz <span class="nb">Wi-Fi</span></small></th>
+            <td data-baslik="TV ve ağ">Beko Google TV<small>Android TV 14 · 2,4 GHz <span class="nb">Wi-Fi</span></small></td>
+            <td data-baslik="Film modu">10 dakikada kopma yok, ama karelerin %8,2'si atıldı ve 86 ses kesintisi oldu<small>Gecikme yaklaşık 550 ms</small></td>
+            <td data-baslik="Oyun / sunum modu">Ölçülmedi</td>
+          </tr>
+          <tr>
+            <th scope="row">Samsung Galaxy A37 5G<small>Android 17 · <span class="nb">Wi-Fi</span></small></th>
+            <td data-baslik="TV ve ağ">Beko Google TV<small>Android TV 14 · modeme kabloyla bağlı</small></td>
+            <td data-baslik="Film modu">Yaklaşık 2 dakikada 2 ses kesintisi<small>Gecikme yaklaşık 360 ms (medyan)</small></td>
+            <td data-baslik="Oyun / sunum modu">Görüntü gecikmesi yaklaşık 50 ms (medyan)</td>
+          </tr>
+          <tr>
+            <th scope="row">Samsung Galaxy Tab S10+<small>Android 17 · <span class="nb">Wi-Fi</span></small></th>
+            <td data-baslik="TV ve ağ">Beko Google TV<small>Android TV 14 · modeme kabloyla bağlı</small></td>
+            <td data-baslik="Film modu">Yaklaşık 2 dakikada 4 ses kesintisi<small>Gecikme yaklaşık 345 ms (medyan)</small></td>
+            <td data-baslik="Oyun / sunum modu">Görüntü gecikmesi 50–54 ms (üç ölçümün medyanları)</td>
+          </tr>
+        </tbody>
+      </table>
+      <ul class="dipnot">
+        <li>Gecikme, uygulamanın kendi ölçümüdür: telefondaki yakalamadan TV'nin görüntüyü ekrana vermesine kadar geçen süre. TV panelinin kendi gecikmesi buna dahil değildir.</li>
+        <li>Film modunda ses ve görüntü birlikte gelsin diye görüntü bilerek geciktirilir. Oyun / sunum modunda görüntü daha hızlıdır, ses görüntünün gerisinde kalabilir.</li>
+        <li>İlk iki satır Feyluno 0.9.6, son iki satır 0.9.5 sürümüyle ölçüldü (Aralık 2026 – Ocak 2027).</li>
+        <li>Aynı Samsung telefon ve tabletle telefonun <span class="nb">Wi-Fi'ı</span> 10 kez kapatılıp açıldı, ekran 10 kez döndürüldü: yansıtma her seferinde kendiliğinden sürdü.</li>
+        <li>Bugüne kadar dört Android cihaz ve iki Google TV modeliyle (Beko, Grundig) denedik. Başka marka ve modellerde henüz denemedik.</li>
+      </ul>
+    </section>
+
+    <section id="bilgi" aria-labelledby="bilgi-b">
+      <h2 id="bilgi-b">Bilmeniz gerekenler</h2>
+      <ul class="bilgi">
+        <li><b>İki mod.</b> “Film” ses ve görüntüyü eşzamanlı verir; “Oyun / sunum” görüntü gecikmesini azaltır.</li>
+        <li><b>Korumalı içerik yansıtılamaz.</b> Film ve dizi uygulamalarının korumalı videoları ile bazı banka ekranları TV'de siyah görünür.</li>
+        <li><b>Gerekenler.</b> Telefon veya tablette Android 10 ve üzeri; Android TV / Google TV'de Android 11 ve üzeri. İki cihaz aynı ağda olmalıdır.</li>
+      </ul>
+    </section>
+
+    <section id="sorular" aria-labelledby="sorular-b">
+      <h2 id="sorular-b">Sık sorulanlar</h2>
+      <div class="ss">
+        <details>
+          <summary>TV telefonda görünmüyor. Ne yapmalıyım?</summary>
+          <div class="yanit">
+            <ul>
+              <li>TV açık ve Feyluno TV uygulaması TV ekranında olmalı. Uygulama arka planda bir dakika kalırsa bağlantı kabul etmeyi bırakır.</li>
+              <li>Telefon ve TV aynı <span class="nb">Wi-Fi</span> ağında olmalı. Modeminizin 2,4 GHz ve 5 GHz için ayrı ağ adı varsa ikisini de aynısına bağlayın.</li>
+              <li>TV ekran koruyucudaysa kumandada bir tuşa basın.</li>
+              <li>Sorun sürerse TV'nin <span class="nb">Wi-Fi'ını</span> kapatıp açın.</li>
+            </ul>
+          </div>
+        </details>
+        <details>
+          <summary>Görüntü takılıyor ya da ses kesiliyor. Ne yapabilirim?</summary>
+          <div class="yanit">
+            <p>TV'yi modeme kabloyla ya da 5 GHz <span class="nb">Wi-Fi</span> ile bağlayın. Kendi ölçümümüzde TV <span class="nb">2,4 GHz'teyken</span> karelerin %8,2'si atıldı; aynı TV <span class="nb">5 GHz'e</span> alınınca bu oran %0,3'e indi.</p>
+            <p>Video izlerken “Film” modunu seçin; ses ve görüntü bu modda birlikte gelir.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Film ya da dizi uygulaması TV'de neden siyah görünüyor?</summary>
+          <div class="yanit">
+            <p>Film ve dizi uygulamalarının korumalı videoları ile bazı banka ekranları ekran paylaşımına kapalıdır; Android bu ekranları hiçbir yansıtma uygulamasına vermez. Bu bir hata değildir ve Feyluno bu korumayı aşmaz.</p>
+            <p>Bazı uygulamalar seslerini de paylaşmaz; o zaman görüntü gelir, ses gelmez.</p>
+          </div>
+        </details>
+        <details>
+          <summary>iPhone ya da iPad ile çalışır mı?</summary>
+          <div class="yanit">
+            <p>Hayır. Feyluno şu an yalnızca Android telefon ve tabletlerden Android TV ve Google TV'ye yansıtır.</p>
+          </div>
+        </details>
+        <details>
+          <summary>İnternet gerekir mi?</summary>
+          <div class="yanit">
+            <p>Görüntü ve ses internete çıkmaz; telefonunuzdan TV'nize kendi ağınız üzerinden gider ve uygulamalar bir sunucuya bağlanmaz. İnternet, uygulamaları Google Play'den indirmek için gerekir.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Ücretli mi?</summary>
+          <div class="yanit">
+            <p>Hayır. Şu anki sürüm ücretsizdir; reklam ve uygulama içi satın alma içermez.</p>
+          </div>
+        </details>
+      </div>
+      <p class="giris">Başka bir sorunuz varsa <a href="mailto:destek@feyluno.com">destek@feyluno.com</a> adresine yazın.</p>
+    </section>
+
   </div>
 </main>
 
-<footer>
+<footer class="koyu">
   <div class="ic">
-    <nav>
+    <nav aria-label="Alt bağlantılar">
+      <a href="/yansitma">Kurulum ve yardım</a>
       <a href="/gizlilik">Gizlilik politikası</a>
       <a href="mailto:destek@feyluno.com">destek@feyluno.com</a>
     </nav>
-    <small>© 2026 Feyluno</small>
+    <small>© 2027 Feyluno</small>
   </div>
 </footer>
 
