@@ -19,7 +19,7 @@
 <meta property="og:image" content="https://feyluno.com/img/paylasim.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Feyluno: bir TV ve bir telefon ekranında yansıtma uygulaması">
+<meta property="og:image:alt" content="Feyluno: telefondaki manzara görüntüsü TV ekranında">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/css/site.css">
 </head>
@@ -56,6 +56,7 @@
         <li><a href="#tv">TV kumandası</a></li>
         <li><a href="#silme">Eşleşmeyi silme</a></li>
         <li><a href="#sorunlar">Sorun giderme</a></li>
+        <li><a href="#olcumler">Ölçümler</a></li>
       </ul>
     </nav>
 
@@ -170,6 +171,55 @@
     <p>Film ve dizi uygulamalarının korumalı videoları ile bazı banka ekranları ekran paylaşımına kapalıdır ve TV'de siyah görünür. Bazı uygulamalar seslerini de paylaşmaz. Bu bir hata değildir; Feyluno bu korumaları aşmaz.</p>
     <h3>“Bu telefonu artık tanımıyor” mesajı</h3>
     <p>Eşleşme TV'den silinmiştir. Telefonda “Yeniden eşleş”e basıp QR kod ya da PIN ile yeniden eşleşin.</p>
+
+  </div>
+
+  <div class="ic ara">
+    <section id="olcumler" aria-labelledby="olcumler-b">
+      <h2 id="olcumler-b">Ölçümler</h2>
+      <p class="giris">Aşağıdakiler kendi cihazlarımızda, evdeki ağda ölçtüğümüz sonuçlardır; iyi çıkmayanlar da buradadır. Sonuçlar başka telefon, TV ve modemlerde farklı çıkabilir.</p>
+      <table class="olcum">
+        <thead>
+          <tr><th scope="col">Telefon / tablet</th><th scope="col">TV ve ağ</th><th scope="col">Film modu</th><th scope="col">Oyun / sunum modu</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Redmi Note 15 Pro<small>Android 15 · 5 GHz <span class="nb">Wi-Fi</span></small></th>
+            <td data-baslik="TV ve ağ">Beko Google TV<small>Android TV 14 · aynı ağda 5 GHz <span class="nb">Wi-Fi</span></small></td>
+            <td data-baslik="Film modu">10 dakikada kopma yok; karelerin %0,3'ü atıldı, 3 ses kesintisi<small>Gecikme yaklaşık 460 ms</small></td>
+            <td data-baslik="Oyun / sunum modu">3 dakikada kopma yok<small>Görüntü gecikmesi yaklaşık 77 ms (medyan)</small></td>
+          </tr>
+          <tr>
+            <th scope="row">Redmi Note 15 Pro<small>Android 15 · 5 GHz <span class="nb">Wi-Fi</span></small></th>
+            <td data-baslik="TV ve ağ">Beko Google TV<small>Android TV 14 · 2,4 GHz <span class="nb">Wi-Fi</span></small></td>
+            <td data-baslik="Film modu">10 dakikada kopma yok, ama karelerin %8,2'si atıldı ve 86 ses kesintisi oldu<small>Gecikme yaklaşık 550 ms</small></td>
+            <td data-baslik="Oyun / sunum modu">Ölçülmedi</td>
+          </tr>
+          <tr>
+            <th scope="row">Samsung Galaxy A37 5G<small>Android 17 · <span class="nb">Wi-Fi</span></small></th>
+            <td data-baslik="TV ve ağ">Beko Google TV<small>Android TV 14 · modeme kabloyla bağlı</small></td>
+            <td data-baslik="Film modu">Yaklaşık 2 dakikada 2 ses kesintisi<small>Gecikme yaklaşık 360 ms (medyan)</small></td>
+            <td data-baslik="Oyun / sunum modu">Görüntü gecikmesi yaklaşık 50 ms (medyan)</td>
+          </tr>
+          <tr>
+            <th scope="row">Samsung Galaxy Tab S10+<small>Android 17 · <span class="nb">Wi-Fi</span></small></th>
+            <td data-baslik="TV ve ağ">Beko Google TV<small>Android TV 14 · modeme kabloyla bağlı</small></td>
+            <td data-baslik="Film modu">Yaklaşık 2 dakikada 4 ses kesintisi<small>Gecikme yaklaşık 345 ms (medyan)</small></td>
+            <td data-baslik="Oyun / sunum modu">Görüntü gecikmesi 50–54 ms (üç ölçümün medyanları)</td>
+          </tr>
+        </tbody>
+      </table>
+      <ul class="dipnot">
+        <li>Gecikme, uygulamanın kendi ölçümüdür: telefondaki yakalamadan TV'nin görüntüyü ekrana vermesine kadar geçen süre. TV panelinin kendi gecikmesi buna dahil değildir.</li>
+        <li>Film modunda ses ve görüntü birlikte gelsin diye görüntü bilerek geciktirilir. Oyun / sunum modunda görüntü daha hızlıdır, ses görüntünün gerisinde kalabilir.</li>
+        <li>İlk iki satır Feyluno 0.9.6, son iki satır 0.9.5 sürümüyle ölçüldü (Aralık 2026 – Ocak 2027).</li>
+        <li>Aynı Samsung telefon ve tabletle telefonun <span class="nb">Wi-Fi'ı</span> 10 kez kapatılıp açıldı, ekran 10 kez döndürüldü: yansıtma her seferinde kendiliğinden sürdü.</li>
+        <li>Bugüne kadar dört Android cihaz ve iki Google TV modeliyle (Beko, Grundig) denedik. Başka marka ve modellerde henüz denemedik.</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="ic metin ara">
 
     <h2 id="destek">Destek</h2>
     <p>Çözemediğiniz bir sorun olursa <a href="mailto:destek@feyluno.com">destek@feyluno.com</a> adresine yazın. Telefonunuzun ve TV'nizin modelini, uygulamanın Ayarlar ekranındaki sürüm numarasını eklerseniz daha hızlı yardımcı olabiliriz.</p>

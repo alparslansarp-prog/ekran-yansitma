@@ -73,3 +73,15 @@ Sayfa açılınca haber verin: adresi kontrol ederim ve mağaza belgelerine "yay
 - Play düğmeleri "yakında" durumunda; uygulamalar herkese açılınca `index.html` içindeki açıklamaya göre bağlantıya
   çevrilir. Kapalı test bağlantısı siteye konmaz.
 - Önizleme görüntüleri: `C:\Yayinlar\Feyluno\site-onizleme` (depoda değil).
+
+### Son tur (2 Ocak 2027, proje sahibinin düzeltmeleri; yine YAYINLANMADI)
+
+- Ana görsel: TV ve yatay telefonda aynı manzara (`site/img/tv-yansitma.jpg`; kaynak
+  `magaza-gorselleri\yukle\1-feyluno-tv\3-ekran-yansitma.png`, QR yok), altında "Temsili görünüm". `paylasim.png` aynı düzende.
+- "Gerçek cihazlarda denedik" ana sayfada üç madde; tablonun tamamı ve dipnotlar `/yansitma#olcumler` altında.
+- Yazı tipleri WOFF2 ve alt küme (Latin + Türkçe + noktalama + →): `inter.woff2` 91 KB (önce 877 KB),
+  `space-grotesk.woff2` 25 KB (önce 137 KB). Araç: fonttools 4.69.1 + brotli 1.2.1 (PyPI, geçici ortam, silindi).
+  ttf dosyaları siteden çıkarıldı; OFL lisans dosyaları duruyor. Uygulamalardaki yazı tipleri değişmedi.
+- Onaylanan metin kararları: "İnternet gerekir mi?" yanıtı, cihaz ve marka adları (yalnız düz yazı), Film gecikmesi
+  sayıları, "Şu anki sürüm ücretsizdir", örnek PIN.
+- Yükleme klasörü sıfırdan yenilendi: 20 dosya, 856 KB. `gizlilik.html` SHA-256 `78834042…`, yayındakiyle aynı.

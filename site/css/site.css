@@ -2,8 +2,8 @@
    gizlilik.html bu dosyayi KULLANMAZ (o sayfa Google incelemesinde, degistirilmez).
    Dis kaynak yok: yazi tipleri ve gorseller ayni alan adindan gelir. */
 
-@font-face { font-family: "Space Grotesk"; src: url("/fonts/space_grotesk.ttf") format("truetype"); font-weight: 300 700; font-display: swap; }
-@font-face { font-family: "Inter"; src: url("/fonts/inter.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Space Grotesk"; src: url("/fonts/space-grotesk.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/fonts/inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 
 :root {
   --turkuaz: #29F8DE; --lacivert: #020459; --ikincil: #474C7C; --acik-metin: #C5CAF5;
@@ -35,7 +35,7 @@ header.ust.kisa { padding-bottom: 3.5rem; }
 .cubuk nav a { text-decoration: none; padding: .35rem 0; border-bottom: 2px solid transparent; }
 .cubuk nav a:hover, .cubuk nav a[aria-current="page"] { border-bottom-color: var(--lacivert); }
 
-.tanitim { display: grid; gap: 2.5rem; margin-top: 2.5rem; align-items: center; }
+.tanitim { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; margin-top: 2.5rem; align-items: center; }
 .tanitim h1 { font-size: clamp(2.2rem, 6.2vw, 3.8rem); }
 .tanitim .ozet { margin-top: 1.2rem; font-size: 1.15rem; max-width: 34rem; }
 .sayfa-basi { margin-top: 2.5rem; max-width: 44rem; }
@@ -43,23 +43,29 @@ header.ust.kisa { padding-bottom: 3.5rem; }
 .sayfa-basi p { margin-top: 1rem; font-size: 1.15rem; }
 
 /* Magaza dugmeleri: yayinlanana kadar devre disi; baglanti degil, tiklanmaz */
-.magaza { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.8rem; }
-.dugme { display: inline-flex; flex-direction: column; justify-content: center; gap: .15rem; min-width: 14.5rem; padding: .8rem 1.2rem; border-radius: 1rem; text-decoration: none; }
+.magaza { display: grid; grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); gap: .8rem; margin-top: 1.8rem; max-width: 34rem; }
+.dugme { display: flex; flex-direction: column; justify-content: flex-start; gap: .15rem; padding: .8rem 1.2rem; border-radius: 1rem; text-decoration: none; }
 .dugme b { font-size: 1.05rem; font-weight: 700; }
 .dugme span { font-size: .88rem; }
 .dugme.yakinda { background: rgba(255, 255, 255, .72); color: var(--lacivert); border: 2px dashed var(--lacivert); cursor: default; }
 .dugme.yakinda .rozet { align-self: flex-start; margin-top: .3rem; padding: .12rem .6rem; border-radius: 1rem; background: var(--lacivert); color: #fff; font-size: .78rem; font-weight: 600; letter-spacing: .02em; }
-.dugme.dolu { background: var(--lacivert); color: #fff; font-weight: 600; flex-direction: row; align-items: center; min-width: 0; }
+.dugme.dolu { display: inline-flex; background: var(--lacivert); color: #fff; font-weight: 600; flex-direction: row; align-items: center; }
 .magaza-not { margin-top: .9rem; font-size: .92rem; max-width: 34rem; }
 
 /* Markasiz cihaz cerceveleri */
-.sahne { position: relative; padding: 0 15% 8% 0; max-width: 34rem; width: 100%; margin: 0 auto; }
+.sahne { max-width: 34rem; width: 100%; margin: 0 auto; }
 .tv { background: var(--cerceve); padding: 1.6%; border-radius: .7rem; box-shadow: 0 1.2rem 2.5rem rgba(2, 4, 89, .28); position: relative; }
 .tv img { width: 100%; border-radius: .3rem; }
 .tv::after { content: ""; position: absolute; left: 38%; right: 38%; bottom: -.55rem; height: .55rem; background: var(--cerceve); border-radius: 0 0 .5rem .5rem; }
 .telefon { background: var(--cerceve); padding: .3rem; border-radius: 1.1rem; box-shadow: 0 .8rem 1.8rem rgba(2, 4, 89, .3); }
 .telefon img { width: 100%; border-radius: .85rem; }
-.sahne .telefon { position: absolute; right: 0; bottom: 0; width: 23%; }
+/* Ana gorsel: ustte TV, altinda yatay telefon; ikisi de ayni goruntuyu gosterir */
+.sahne .alt { display: flex; align-items: flex-start; justify-content: center; gap: 3%; margin-top: -5%; position: relative; }
+.sahne .ok { width: 13%; margin-top: 9%; flex: none; }
+.sahne .telefon.yatay { width: 50%; }
+.telefon.yatay img { aspect-ratio: 1920 / 862; object-fit: cover; }
+.sahne .etiket { display: flex; justify-content: space-between; gap: 1rem; margin-top: .7rem; font-size: .85rem; font-weight: 600; }
+.sahne .temsili { font-weight: 400; }
 
 /* Govde */
 main { margin-top: -2rem; background: #fff; border-radius: 2rem 2rem 0 0; padding: 3.5rem 0 1rem; }
@@ -125,6 +131,7 @@ h2 { font-size: clamp(1.6rem, 4.5vw, 2rem); }
 .metin ul, .metin ol { padding-left: 1.3rem; }
 .metin li { margin-top: .4rem; }
 .metin b, .metin strong { color: var(--lacivert); }
+.ara { margin-top: 3rem; }
 .icindekiler { background: var(--segment); border-radius: 1.2rem; padding: 1.1rem 1.3rem; }
 .icindekiler ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; }
 .icindekiler li { margin: 0; }
@@ -139,7 +146,7 @@ h2 { font-size: clamp(1.6rem, 4.5vw, 2rem); }
 .bulunamadi { text-align: center; padding-top: 2rem; padding-bottom: 4rem; }
 .bulunamadi h1 { font-size: clamp(2rem, 6vw, 3rem); }
 .bulunamadi p { margin-top: 1rem; color: var(--ikincil); }
-.bulunamadi .magaza { justify-content: center; }
+.bulunamadi .magaza { display: flex; justify-content: center; max-width: none; }
 
 footer { margin-top: 4.5rem; background: var(--lacivert); color: #fff; padding: 2.2rem 0; }
 footer .ic { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; align-items: center; }
@@ -155,6 +162,5 @@ footer small { color: var(--acik-metin); font-size: .9rem; }
   .telefon img { border-radius: 1.05rem; }
 }
 @media (max-width: 30rem) {
-  .dugme.yakinda { min-width: 0; width: 100%; }
   .cubuk nav { font-size: .92rem; gap: .2rem 1.1rem; }
 }

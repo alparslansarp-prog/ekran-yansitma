@@ -19,7 +19,7 @@
 <meta property="og:image" content="https://feyluno.com/img/paylasim.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Feyluno: bir TV ve bir telefon ekranında yansıtma uygulaması">
+<meta property="og:image:alt" content="Feyluno: telefondaki manzara görüntüsü TV ekranında">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/css/site.css">
 </head>
@@ -53,10 +53,14 @@
         <p class="magaza-not">Uygulamalar henüz indirilemiyor. Yayınlandığında bu düğmeler Google Play'e götürecek.</p>
       </div>
 
-      <div class="sahne">
-        <div class="tv"><img src="/img/tv-bekleme.png" width="1280" height="720" alt="TV'de Feyluno TV bekleme ekranı: solda telefonla okutulacak QR kod, sağda üç adımlık kurulum yönergesi."></div>
-        <div class="telefon"><img src="/img/telefon-yansitiliyor.png" width="540" height="960" alt="Telefonda Feyluno: “Yansıtılıyor, Oturma Odası” yazısı ve ortada büyük “Durdur” düğmesi."></div>
-      </div>
+      <figure class="sahne">
+        <div class="tv"><img src="/img/tv-yansitma.jpg" width="1280" height="720" alt="TV ekranında, telefondan yansıtılan gün batımında dağ ve göl manzarası."></div>
+        <div class="alt">
+          <svg class="ok" viewBox="0 0 100 100" aria-hidden="true"><path d="M96 62 C 58 62, 34 48, 34 12 M18 32 L34 8 L50 32" fill="none" stroke="#020459" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="telefon yatay"><img src="/img/tv-yansitma.jpg" width="1280" height="720" alt="Yatay tutulan telefonun ekranında aynı manzara."></div>
+        </div>
+        <figcaption class="etiket"><span>Telefondaki görüntü TV'de</span><span class="temsili">Temsili görünüm</span></figcaption>
+      </figure>
     </div>
   </div>
 </header>
@@ -122,45 +126,12 @@
 
     <section id="denedik" aria-labelledby="denedik-b">
       <h2 id="denedik-b">Gerçek cihazlarda denedik</h2>
-      <p class="giris">Aşağıdakiler kendi cihazlarımızda, evdeki ağda ölçtüğümüz sonuçlardır; tahmin değildir. Sonuçlar başka telefon, TV ve modemlerde farklı çıkabilir.</p>
-      <table class="olcum">
-        <thead>
-          <tr><th scope="col">Telefon / tablet</th><th scope="col">TV ve ağ</th><th scope="col">Film modu</th><th scope="col">Oyun / sunum modu</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">Redmi Note 15 Pro<small>Android 15 · 5 GHz <span class="nb">Wi-Fi</span></small></th>
-            <td data-baslik="TV ve ağ">Beko Google TV<small>Android TV 14 · aynı ağda 5 GHz <span class="nb">Wi-Fi</span></small></td>
-            <td data-baslik="Film modu">10 dakikada kopma yok; karelerin %0,3'ü atıldı, 3 ses kesintisi<small>Gecikme yaklaşık 460 ms</small></td>
-            <td data-baslik="Oyun / sunum modu">3 dakikada kopma yok<small>Görüntü gecikmesi yaklaşık 77 ms (medyan)</small></td>
-          </tr>
-          <tr>
-            <th scope="row">Redmi Note 15 Pro<small>Android 15 · 5 GHz <span class="nb">Wi-Fi</span></small></th>
-            <td data-baslik="TV ve ağ">Beko Google TV<small>Android TV 14 · 2,4 GHz <span class="nb">Wi-Fi</span></small></td>
-            <td data-baslik="Film modu">10 dakikada kopma yok, ama karelerin %8,2'si atıldı ve 86 ses kesintisi oldu<small>Gecikme yaklaşık 550 ms</small></td>
-            <td data-baslik="Oyun / sunum modu">Ölçülmedi</td>
-          </tr>
-          <tr>
-            <th scope="row">Samsung Galaxy A37 5G<small>Android 17 · <span class="nb">Wi-Fi</span></small></th>
-            <td data-baslik="TV ve ağ">Beko Google TV<small>Android TV 14 · modeme kabloyla bağlı</small></td>
-            <td data-baslik="Film modu">Yaklaşık 2 dakikada 2 ses kesintisi<small>Gecikme yaklaşık 360 ms (medyan)</small></td>
-            <td data-baslik="Oyun / sunum modu">Görüntü gecikmesi yaklaşık 50 ms (medyan)</td>
-          </tr>
-          <tr>
-            <th scope="row">Samsung Galaxy Tab S10+<small>Android 17 · <span class="nb">Wi-Fi</span></small></th>
-            <td data-baslik="TV ve ağ">Beko Google TV<small>Android TV 14 · modeme kabloyla bağlı</small></td>
-            <td data-baslik="Film modu">Yaklaşık 2 dakikada 4 ses kesintisi<small>Gecikme yaklaşık 345 ms (medyan)</small></td>
-            <td data-baslik="Oyun / sunum modu">Görüntü gecikmesi 50–54 ms (üç ölçümün medyanları)</td>
-          </tr>
-        </tbody>
-      </table>
-      <ul class="dipnot">
-        <li>Gecikme, uygulamanın kendi ölçümüdür: telefondaki yakalamadan TV'nin görüntüyü ekrana vermesine kadar geçen süre. TV panelinin kendi gecikmesi buna dahil değildir.</li>
-        <li>Film modunda ses ve görüntü birlikte gelsin diye görüntü bilerek geciktirilir. Oyun / sunum modunda görüntü daha hızlıdır, ses görüntünün gerisinde kalabilir.</li>
-        <li>İlk iki satır Feyluno 0.9.6, son iki satır 0.9.5 sürümüyle ölçüldü (Aralık 2026 – Ocak 2027).</li>
-        <li>Aynı Samsung telefon ve tabletle telefonun <span class="nb">Wi-Fi'ı</span> 10 kez kapatılıp açıldı, ekran 10 kez döndürüldü: yansıtma her seferinde kendiliğinden sürdü.</li>
-        <li>Bugüne kadar dört Android cihaz ve iki Google TV modeliyle (Beko, Grundig) denedik. Başka marka ve modellerde henüz denemedik.</li>
+      <ul class="bilgi">
+        <li><b>Denediğimiz cihazlar.</b> Redmi Note 15 Pro ve Redmi Note 13 Pro (Android 15), Samsung Galaxy A37 5G ve Galaxy Tab S10+ (Android 17); TV olarak Beko ve Grundig Google TV (Android 14).</li>
+        <li><b>Oyun / sunum modunda görüntü gecikmesi 50–77 ms.</b> Üç cihazla, Beko Google TV'de ölçülen medyan değerler; TV panelinin kendi gecikmesi dahil değildir.</li>
+        <li><b>En iyi sonuç için</b> TV'yi modeme kabloyla ya da 5 GHz <span class="nb">Wi-Fi</span> ile bağlayın.</li>
       </ul>
+      <p class="giris">Sonuçlar cihaza ve ağa göre değişir; başka marka ve modellerde henüz denemedik. <a href="/yansitma#olcumler">Tüm ölçümler</a></p>
     </section>
 
     <section id="bilgi" aria-labelledby="bilgi-b">
